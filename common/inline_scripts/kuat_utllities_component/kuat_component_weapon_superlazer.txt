@@ -1,7 +1,7 @@
 key = $KEY$
 icon = $ICON$
 icon_frame = 1
-size = titanic
+size = $SIZE$
 type = instant
 power = $POWER$
 prio_projectile = yes
@@ -21,11 +21,14 @@ windup = {
 	min = $WINDUP_MIN$
 	max = $WINDUP_MAX$
 }
-firing_arc = @[ $RANGE$ / 20 ]
-min_range = @[ $RANGE$ / 20 ]
+inline_script = {
+	script = kuat_weapon_event/kuat_exe_superlazer_firing_arc_$HAS_FIRING_ARC$
+	FIRING_ARC = $FIRING_ARC$
+}
+min_range = $MIN_RANGE$
 
-accuracy = 0.95
-tracking = 0.05
+accuracy = $ACCURACY$
+tracking = $TRACKING$
 total_fire_time = $TFT$
 range = $RANGE$
 component_set = $SET$
@@ -46,26 +49,12 @@ inline_script = {
 
 target_type = target_enemies
 target_focus = single
-on_hit = {
-	custom_tooltip_with_params = {
-		description = "kuat_instant_killer_desc"
-		description_parameters = { 
-			"range_1" = @[ $RANGE$ / 10 ]
-		}
-	}
-	hidden_effect = {  	
-		if = {
-			limit = { from? = { OR = {
-				is_ship_size = Drift_Flagship
-				is_ship_size = Spt_Flagship
-			} } }
-			from = { repair_shield_amount = -92000000000000 }
-		}
-		kuat_battle_superlazer_raload_modifier = yes	
-		kuat_battle_eternal_aoe_effect = { RANGE = @[ $RANGE$ / 10 ] }
-	}
+inline_script = {
+	script = kuat_weapon_event/kuat_exe_superlazer_on_hit_$ON_HIT_TYPE$
+	RANGE = $RANGE$
 }
-tags = { weapon_type_kuat_superlazer_scale t_slot weapon_type_energy }
+
+tags = { weapon_type_kuat_superlazer_scale $kuat_slot$_slot weapon_type_energy }
 ai_tags = { weapon_role_anti_hull }
 armor_penetration = 10
 shield_penetration = 10
