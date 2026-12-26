@@ -1984,9 +1984,9 @@ fleet_event = {
     }
 }
 
-# === Kuat DC: Hoplite Control/Guardian & Oblivion Lance Events ===
+# === Kuat DC：科巴洛斯指挥链/监护协议与寂灭之矛事件 ===
 
-# a big Drifter ship is destroyed: the Kobalos in that system lose their link when no other one is left
+# 大型流浪者指挥舰被摧毁：若同星系同阵营已无其他存活指挥舰，则切断科巴洛斯连接
 country_event = {
 	id = kuat_extramonster_expand.57
 	hide_window = yes
@@ -2016,7 +2016,7 @@ country_event = {
 	}
 }
 
-# a battle begins: severed Kobalos are steered again when a big ship of their side is there
+# 战斗开始：若同星系存在同阵营存活大型指挥舰，则恢复之前失联的科巴洛斯
 country_event = {
 	id = kuat_extramonster_expand.58
 	hide_window = yes
@@ -2040,7 +2040,7 @@ country_event = {
 	}
 }
 
-# a battle begins where this country has working Kobalos: start the guardian protocol, once for each country and system
+# 战斗开始：若该国在本星系拥有科巴洛斯，则按国家+星系维度启动监护协议（避免重复启动）
 country_event = {
 	id = kuat_extramonster_expand.59
 	hide_window = yes
@@ -2065,12 +2065,12 @@ country_event = {
 				set_timed_star_flag = { flag = kuat_dc_guardian@root days = @kuat_dc_guardian_hold }
 			}
 		}
-		# one day later: severed Kobalos that kuat_extramonster_expand.58 has just restored count as well
+		# 延迟 1 天执行，以便刚被 kuat_extramonster_expand.58 恢复连接的科巴洛斯一并计入强度
 		country_event = { id = kuat_extramonster_expand.60 days = 1 scopes = { from = fromfrom.solar_system } }
 	}
 }
 
-# one round of the protocol (reuses basic_* modifier pool with delta tracking). This = owner of the Kobalos, From = system
+# 监护协议单轮结算（复用标准 basic_* 修正池并做差量追踪）；THIS = 科巴洛斯所属国家，FROM = 目标星系
 country_event = {
 	id = kuat_extramonster_expand.60
 	hide_window = yes
@@ -2152,9 +2152,9 @@ country_event = {
 	}
 }
 
-# Oblivion Lance against a star. Started by kuat_dc_oblivion_fire: charge -> .1 beam -> .2 star destroyed. .3: dreadnought lost before that
+# 寂灭之矛跨星系毁星流程：由 kuat_dc_oblivion_fire 启动 → .61 光束命中 → .62 毁星结算；战损中断为 .63，脚本删舰兜底为 .64
 
-# charged: the beam reaches the star
+# 充能完毕：移除充能光束、生成命中光束并切换为开火形态
 ship_event = {
 	id = kuat_extramonster_expand.61
 	hide_window = yes
@@ -2172,7 +2172,7 @@ ship_event = {
 			}
 		}
 		set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_firing" }
-		# fire as country_event so starkiller_country_destroyed_system_everything receives ROOT = attacker country
+		# 转为 country_event 触发，保证 starkiller_country_destroyed_system_everything 的 ROOT 为攻击方国家
 		owner = {
 			country_event = {
 				id = kuat_extramonster_expand.62
@@ -2183,7 +2183,7 @@ ship_event = {
 	}
 }
 
-# the star is destroyed using the existing Starkiller Base effect (ROOT = attacker country, FROM = dreadnought)
+# 毁星结算：复用弑星者基地毁星效果（ROOT = 攻击方国家，FROM = 无畏舰；不传 STARKILLER_DIPLO 以跳过外交惩罚与宣战）
 country_event = {
 	id = kuat_extramonster_expand.62
 	hide_window = yes
@@ -2251,7 +2251,7 @@ country_event = {
 	}
 }
 
-# on_ship_destroyed_victim. FromFrom = the destroyed ship: the shot is called off
+# 挂于 on_ship_destroyed_victim：FromFrom 为被摧毁的充能无畏舰，中断本次毁星并清理特效与星标
 country_event = {
 	id = kuat_extramonster_expand.63
 	hide_window = yes
@@ -2281,8 +2281,7 @@ country_event = {
 	}
 }
 
-# Fallback watchdog on the target star: cleans up flags and beam effects if the dreadnought is removed by script
-# (e.g. destroy_ship / delete_fleet) where on_ship_destroyed_victim does not fire. FROM = shooter ship
+# 目标恒星定期巡检兜底事件：当无畏舰被脚本直接删除（destroy_ship/delete_fleet，不触发 on_ship_destroyed_victim）时清理残留星标与光束；FROM = 发射舰
 planet_event = {
 	id = kuat_extramonster_expand.64
 	hide_window = yes
@@ -2326,7 +2325,7 @@ planet_event = {
 	}
 }
 
-# --- messages. From = dreadnought (not in .12), FromFrom = system
+# --- 通知弹窗事件（.65 恒星被锁定 / .66 恒星熄灭 / .67 威胁解除）：FROM = 无畏舰（.67 不传），FROMFROM = 目标星系
 country_event = {
 	id = kuat_extramonster_expand.65
 	title = "kuat_extramonster_expand.65.name"

@@ -215,7 +215,8 @@ create_exe_invasion_fleet = {
 	}
 }
 
-#starkiller check effect
+# 弑星者基地毁星公共效果（要求 ROOT 为攻击方国家，作用域为目标星系）
+# 可选参数 STARKILLER_DIPLO = yes：保留弑星者基地原有外交好感惩罚与对火焰基地宣战逻辑；其他武器省略则跳过
 starkiller_country_destroyed_system_everything = {
 	optimize_memory
 	set_update_modifiers_batch = begin
@@ -2336,10 +2337,10 @@ kuat_starbase_jump_in_system = {
 	}
 }
 
-# === Kuat DC: DED, Guardian Protocol, Hoplite & Oblivion Lance Effects ===
-# Base of the CONCORD fleet: the Fortizar of the DED with its garrison beside it. Background only: the citadel has no function and cannot be attacked
-# system scope. OWNER = country, ANGLE and DISTANCE = place in the system, seen from the star. The citadel is 302 long, keep DISTANCE above 200
-# kuat_dc_ded_base = { OWNER = root ANGLE = 75 DISTANCE = 240 }
+# === Kuat DC：DED 驻地、科巴洛斯监护协议与寂灭之矛公共效果 ===
+# 统合部舰队驻地：生成纯布景 DED「铁壁」并在旁部署被动护卫舰队（铁壁无功能且不可攻击）
+# 星系作用域；参数：OWNER（归属国家）、ANGLE/DISTANCE（相对恒星的角度与距离；铁壁模型长约 302，DISTANCE 建议大于 200）
+# 调用示例：kuat_dc_ded_base = { OWNER = root ANGLE = 75 DISTANCE = 240 }
 kuat_dc_ded_base = {
 	spawn_megastructure = {
 		type = kuat_dc_ded_fortizar
@@ -2371,10 +2372,10 @@ kuat_dc_ded_base = {
 	}
 }
 
-# Guardian protocol of the Kobalos Tyrannos: preserves 25%/10% per-ship scaling
-# while reusing the repository's standard basic_$MOD$ (= -1) modifier pool and basic_$MOD$_value variables.
-# Delta tracking avoids double-stacking and never wipes modifiers added by Venator or flagship systems.
-# ROOT = country that owns the Kobalos, scope = ship.
+# 科巴洛斯审判者「监护协议」核心结算：保留每艘 25%/10% 按数量分档（上限见 exe_invasion_variables.txt），
+# 底层复用仓库标准 basic_$MOD$（= -1）修正池与 basic_$MOD$_value 累计变量；
+# 通过差量变量追踪避免重复叠加，且不会清除猎兵/旗舰等系统施加的同类型修正
+# ROOT = 科巴洛斯所属国家，当前作用域 = 目标舰船
 kuat_dc_guardian_apply = {
 	if = {
 		limit = { NOT = { has_modifier = basic_$MOD$ } }
@@ -2436,6 +2437,7 @@ kuat_dc_guardian_apply = {
 	clear_variable = kuat_dc_diff
 }
 
+# 移除监护协议在单个修正项上施加的差量（保留其他系统写入的 basic_* 修正值）
 kuat_dc_guardian_clear_mod = {
 	if = {
 		limit = { NOT = { check_variable = { which = kuat_dc_$ROLE$_delta_$MOD$ value = 0 } } }
@@ -2456,6 +2458,7 @@ kuat_dc_guardian_clear_mod = {
 	}
 }
 
+# 对友军执行监护：按编队强度抵消多项负面修正，并解除混乱/恐惧状态
 kuat_dc_guardian_guard_ship = {
 	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_fire_rate_mult GUARD = yes }
 	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_weapon_damage GUARD = yes }
@@ -2471,6 +2474,7 @@ kuat_dc_guardian_guard_ship = {
 	remove_terrified = yes
 }
 
+# 对敌军执行压制：按编队强度削减多项正面修正
 kuat_dc_guardian_press_ship = {
 	kuat_dc_guardian_apply = { ROLE = press MOD = ship_fire_rate_mult PRESS = yes }
 	kuat_dc_guardian_apply = { ROLE = press MOD = ship_weapon_damage PRESS = yes }
@@ -2480,6 +2484,7 @@ kuat_dc_guardian_press_ship = {
 	kuat_dc_guardian_apply = { ROLE = press MOD = ship_shield_regen_add_perc PRESS = yes }
 }
 
+# 清除监护协议写入友军的监护差量（不误清其他来源修正）
 kuat_dc_guardian_clear_guard = {
 	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_fire_rate_mult }
 	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_weapon_damage }
@@ -2493,6 +2498,7 @@ kuat_dc_guardian_clear_guard = {
 	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_shield_regen_add_perc }
 }
 
+# 清除监护协议写入敌军的压制差量（不误清其他来源修正）
 kuat_dc_guardian_clear_press = {
 	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_fire_rate_mult }
 	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_weapon_damage }
@@ -2502,7 +2508,7 @@ kuat_dc_guardian_clear_press = {
 	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_shield_regen_add_perc }
 }
 
-# ROOT = country, scope = system: counts the working Kobalos and sets both strengths
+# ROOT = 所属国家，当前作用域 = 星系：统计在线科巴洛斯数量并计算、封顶双侧强度
 kuat_dc_guardian_count = {
 	root = {
 		set_variable = { which = kuat_dc_guard_strength value = 0 }
@@ -2531,7 +2537,7 @@ kuat_dc_guardian_count = {
 	}
 }
 
-# ship scope. The ship keeps its place in the fleet: only the design changes
+# 舰船作用域：切断科巴洛斯指挥链（仅切换设计与追加失联惩罚，保持舰队编组位置不变）
 kuat_dc_hoplite_sever = {
 	if = {
 		limit = {
@@ -2548,6 +2554,7 @@ kuat_dc_hoplite_sever = {
 	}
 }
 
+# 舰船作用域：恢复科巴洛斯指挥链，按失联前旗标还原原光环形态设计
 kuat_dc_hoplite_restore = {
 	if = {
 		limit = {
@@ -2579,11 +2586,11 @@ kuat_dc_hoplite_restore = {
 	}
 }
 
-# Oblivion Lance
+# 寂灭之矛（跨星系毁星）
 
-# --- against a star
-# The game turns every ambient object at random. Both star effects face the same invisible marker, so the beam keeps its direction.
-# star scope. Puts the marker beside the star. angle (0-359) = side the beam comes from, the same for every shot. SHIP = the dreadnought
+# --- 对恒星打击逻辑
+# 引擎创建环境物体时会随机朝向；让充能与命中光束都朝向同一个不可见定位标记，以保持光束方向一致
+# 恒星作用域：在恒星旁创建固定方位的不可见标记；参数 SHIP = 发射无畏舰
 kuat_dc_oblivion_set_aim = {
 	create_ambient_object = {
 		type = "kuat_dc_oblivion_marker"
@@ -2597,7 +2604,7 @@ kuat_dc_oblivion_set_aim = {
 	}
 }
 
-# star scope. TYPE = ambient object, SHIP = the dreadnought
+# 恒星作用域：生成并绑定充能/命中光束环境物体；参数 TYPE = 环境物体类型，SHIP = 发射无畏舰
 kuat_dc_oblivion_star_effect = {
 	solar_system = {
 		random_system_ambient_object = {
@@ -2627,8 +2634,9 @@ kuat_dc_oblivion_star_effect = {
 	}
 }
 
-# ship scope. Save the system as event_target:kuat_dc_oblivion_target first.
-# kuat_dc_oblivion_fire = { DAYS = @kuat_dc_oblivion_charge }
+# 舰船作用域：启动跨星系毁星充能（调用前须先将目标星系存为 event_target:kuat_dc_oblivion_target）
+# 同时在目标恒星挂载 5 天巡检兜底事件 kuat_extramonster_expand.64，防止脚本直接删舰留下残留
+# 调用示例：kuat_dc_oblivion_fire = { DAYS = @kuat_dc_oblivion_charge }
 kuat_dc_oblivion_fire = {
 	if = {
 		limit = {
@@ -2671,7 +2679,7 @@ kuat_dc_oblivion_fire = {
 	}
 }
 
-# ship scope. Picks an enemy system that is not a capital, better with colonies, and starts to charge
+# 舰船作用域：自动筛选一个非首都敌对星系（优先有殖民地的星系）并启动充能
 kuat_dc_oblivion_pick_and_fire = {
 	if = {
 		limit = { kuat_dc_oblivion_is_ready = yes }
@@ -2699,7 +2707,7 @@ kuat_dc_oblivion_pick_and_fire = {
 	}
 }
 
-# system scope: clears target flag and active beam/aim effects without requiring the shooter ship to still exist
+# 星系作用域：清理目标星标与全部活跃光束/定位标记（不依赖开火舰船是否仍然存活）
 kuat_dc_oblivion_clear_system = {
 	remove_star_flag = kuat_dc_oblivion_targeted
 	every_system_ambient_object = {
@@ -2713,7 +2721,7 @@ kuat_dc_oblivion_clear_system = {
 	}
 }
 
-# takes the marks and effects of one shot off again. SHIP = the dreadnought
+# 清理指定发射舰在本次打击中留下的全部目标星标与环境特效；参数 SHIP = 发射无畏舰
 kuat_dc_oblivion_clear = {
 	every_system = {
 		limit = { has_star_flag = kuat_dc_oblivion_target@$SHIP$ }
