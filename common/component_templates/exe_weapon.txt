@@ -1175,7 +1175,7 @@ weapon_component_template = {
 	hidden = yes
 }
 
-#fighter
+#fighter - 标准均衡主力（基准火力与生存，快速补员）
 strike_craft_component_template = {
 	inline_script = {
 		script = kuat_utllities_component/kuat_component_weapon_strikecraft
@@ -1201,7 +1201,7 @@ strike_craft_component_template = {
 		kuat_strike_craft = yes
 
 		count = 2
-		regeneration_per_day = 0.20
+		regeneration_per_day = 0.25
 		launch_time = 1
 		engagement_range = 1000
 		accuracy = 1.0
@@ -1211,12 +1211,163 @@ strike_craft_component_template = {
 		shield = 50
 		evasion = 0.75
 		speed = 600
-		rotation_speed = 0.1
+		rotation_speed = 0.12
 		acceleration = 1.0
 
 		kuat_base_type = none
 	}
 	size_damage_factor = 0.1
+	shield_penetration = 1
+	armor_penetration = 1
+	prerequisites = { tr_eternal_concussion_missile }
+	tags = { weapon_type_energy weapon_type_strike_craft l_slot weapon_type_kuat_strikcrafe_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
+	ai_weight = { weight = 10000 }
+}
+
+# TIE防御者 - 重装强攻压制（厚盾重甲、最高单发与总火力、对大舰加成、保持射距输出；短板：速度/闪避/补员较慢、耗能高）
+strike_craft_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_strikecraft
+		KEY = "KUAT_TIE_DEFENDER"
+		ICON = "GFX_ship_part_kuat_tie_defender"
+		ENTITY = "exe_kuat_tie_defender_entity"
+		BEHAVIOR = "EXE_defender_behavior"
+		SIZE = large
+		WEAPON_TYPE = instant
+		MULT = 8
+		TFT = 2.6
+		RANGE = 25
+		SET = "KUAT_TIE_DEFENDER"
+		WEAPON_PROJECTILE = "sws_flack_gun"
+
+		INLINE = kuat_stricrafte_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = yes
+
+		count = 2
+		regeneration_per_day = 0.12
+		launch_time = 1.3
+		engagement_range = 1400
+		accuracy = 1.0
+		tracking = 0.90
+		health = 420
+		armor = 220
+		shield = 260
+		evasion = 0.65
+		speed = 540
+		rotation_speed = 0.09
+		acceleration = 0.85
+
+		kuat_base_type = none
+	}
+	size_damage_factor = 0.25
+	shield_penetration = 1
+	armor_penetration = 1
+	prerequisites = { tr_eternal_concussion_missile }
+	tags = { weapon_type_energy weapon_type_strike_craft l_slot weapon_type_kuat_strikcrafe_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
+	ai_weight = { weight = 10000 }
+}
+
+# TIE猎手 - 护航防空拦截（带盾、优先拦截敌方舰载机与导弹、环绕护航后俯冲猎杀；短板：对大舰爆发不及防御者）
+strike_craft_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_strikecraft
+		KEY = "KUAT_TIE_HUNTER"
+		ICON = "GFX_ship_part_kuat_tie_hunter"
+		ENTITY = "exe_kuat_tie_hunter_entity"
+		BEHAVIOR = "EXE_hunter_behavior"
+		SIZE = large
+		WEAPON_TYPE = point_defence
+		MULT = 3
+		TFT = 2.0
+		RANGE = 25
+		SET = "KUAT_TIE_HUNTER"
+		WEAPON_PROJECTILE = "sws_flack_gun"
+
+		INLINE = kuat_stricrafte_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = yes
+
+		count = 3
+		regeneration_per_day = 0.20
+		launch_time = 0.9
+		engagement_range = 1200
+		accuracy = 1.0
+		tracking = 1.0
+		health = 220
+		armor = 80
+		shield = 120
+		evasion = 0.82
+		speed = 700
+		rotation_speed = 0.22
+		acceleration = 1.35
+
+		kuat_base_type = none
+	}
+	size_damage_factor = 0.08
+	shield_penetration = 1
+	armor_penetration = 1
+	point_defence_targets = { "strike_craft" "missile" }
+	prerequisites = { tr_eternal_concussion_missile }
+	tags = { weapon_type_energy weapon_type_strike_craft l_slot weapon_type_kuat_strikcrafe_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield weapon_role_point_defense }
+	ai_weight = { weight = 10000 }
+}
+
+# TIE截击机 - 高速集群突袭（数量最多、极速与闪避最高、射速与补员最快、贴身缠斗；短板：无护盾、单机脆弱）
+strike_craft_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_strikecraft
+		KEY = "KUAT_TIE_INTERCEPTOR"
+		ICON = "GFX_ship_part_kuat_tie_interceptor"
+		ENTITY = "exe_kuat_tie_interceptor_entity"
+		BEHAVIOR = "EXE_interceptor_behavior"
+		SIZE = large
+		WEAPON_TYPE = instant
+		MULT = 2
+		TFT = 1.6
+		RANGE = 25
+		SET = "KUAT_TIE_INTERCEPTOR"
+		WEAPON_PROJECTILE = "sws_flack_gun"
+
+		INLINE = kuat_stricrafte_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = yes
+
+		count = 4
+		regeneration_per_day = 0.30
+		launch_time = 0.8
+		engagement_range = 900
+		accuracy = 1.0
+		tracking = 1.0
+		health = 160
+		armor = 60
+		shield = 0
+		evasion = 0.90
+		speed = 760
+		rotation_speed = 0.25
+		acceleration = 1.5
+
+		kuat_base_type = none
+	}
+	size_damage_factor = 0.05
 	shield_penetration = 1
 	armor_penetration = 1
 	prerequisites = { tr_eternal_concussion_missile }
