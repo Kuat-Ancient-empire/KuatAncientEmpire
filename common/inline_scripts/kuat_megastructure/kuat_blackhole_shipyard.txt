@@ -1,33 +1,34 @@
-$NAME$ = {
-	entity = $ENTITY$
-	construction_entity = $ENTITY$
+# 黑洞船厂巨舰 1–8 阶段通用完整巨构模板（56 合 1，按 KUAT_SHIP 与 KUAT_STAGE 自动推导名称/实体/造时/造价与阶段逻辑）
+# 参数说明：
+#   KUAT_SHIP     ：巨舰标识（与 @scale_time_* 及实体名一致）
+#   KUAT_STAGE    ：建造阶段（1–8；1 阶段造价 125000，2–8 阶段常规 15625，8 阶段生成舰队）
+#   KUAT_PREV     ：上一阶段巨构 ID（阶段 1 填 none）
+#   KUAT_NEXT     ：下一阶段巨构 ID（阶段 8 填 none）
+#   KUAT_HAS_COST ：阶段 2 是否含合金造价（yes/no；仅 Annihilator_2 原版特例为 no）
+#   KUAT_DESIGN   ：要求的已有舰船设计 ID（阶段 1–2 填 none）
+#   KUAT_FLAGSHIP ：阶段 8 生成旗舰键名（阶段 1–7 填 none）
+#   KUAT_ESCORT   ：阶段 8 生成护航键名（阶段 1–7 填 none）
+#   KUAT_BS       ：阶段 8 生成战列键名（阶段 1–7 填 none）
+#   KUAT_BC       ：阶段 8 生成战巡键名（阶段 1–7 填 none）
+BlackholeShipyard_$KUAT_SHIP$_$KUAT_STAGE$ = {
+	entity = BlackholeShipyard_section_building_$KUAT_SHIP$_$KUAT_STAGE$_entity
+	construction_entity = BlackholeShipyard_section_building_$KUAT_SHIP$_$KUAT_STAGE$_entity
 	portrait = "GFX_megastructure_matter_decompressor_background"
 	place_entity_on_planet_plane = yes
 	show_in_outliner = yes
 	show_galactic_map_icon = yes
-	build_time = $BUILD_TIME$
+	build_time = @scale_time_$KUAT_SHIP$
 	upgrade_desc = hide
 	inline_script = {
-		script = kuat_megastructure/sub/kuat_bhs_upgrade_from_$HAS_UPGRADE_FROM$
-		PREV = $PREV$
-	}
-	inline_script = {
-		script = kuat_megastructure/sub/kuat_bhs_pot_$POT_MODE$
-		DESIGN = $DESIGN$
-	}
-	inline_script = {
-		script = kuat_megastructure/sub/kuat_bhs_cost_$HAS_COST$
-		ALLOYS = $ALLOYS$
-	}
-	on_build_start = {}
-	on_build_cancel = {}
-	inline_script = {
-		script = kuat_megastructure/sub/kuat_bhs_complete_$COMPLETE_MODE$
-		NEXT = $NEXT$
-		FLAGSHIP = $FLAGSHIP$
-		ESCORT = $ESCORT$
-		BS = $BS$
-		BC = $BC$
+		script = kuat_megastructure/sub/kuat_bhs_stage_$KUAT_STAGE$
+		KUAT_PREV = $KUAT_PREV$
+		KUAT_NEXT = $KUAT_NEXT$
+		KUAT_HAS_COST = $KUAT_HAS_COST$
+		KUAT_DESIGN = $KUAT_DESIGN$
+		KUAT_FLAGSHIP = $KUAT_FLAGSHIP$
+		KUAT_ESCORT = $KUAT_ESCORT$
+		KUAT_BS = $KUAT_BS$
+		KUAT_BC = $KUAT_BC$
 	}
 	construction_blocks_and_blocked_by = none
 	ai_weight = { }

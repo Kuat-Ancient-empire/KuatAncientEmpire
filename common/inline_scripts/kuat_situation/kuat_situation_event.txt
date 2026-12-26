@@ -1,3 +1,16 @@
+# 夸特局势事件完整顶层模板（station / area 通用，已合并重复的 station_1 / station_mult 子模板）
+# 参数说明：
+#   TYPE                ：局势类型（station / area）
+#   NAME                ：局势 ID
+#   PICTURE             ：事件配图 GFX ID
+#   EVT_S2              ：阶段 2 触发事件 ID
+#   EVT_S3              ：阶段 3 触发事件 ID
+#   EVT_DONE            ：完成事件 ID（station 模式忽略）
+#   EVT_M1 / M2 / M3    ：月度随机事件 ID（station 模式仅用 M1）
+#   FRIENDLY_PROD_SCOPE ：友好策略产出作用域（owner / target）
+#   KUAT_HAS_MOD_MULT   ：station 完成后修正是否带倍率（no / yes；area 模式忽略）
+#   MOD_MULT            ：修正倍率（KUAT_HAS_MOD_MULT = yes 时生效）
+#   ABORT               ：中止条件子模板（eternal_fleet / target / owner_mismatch）
 $NAME$ = {
 	picture = $PICTURE$
 	complete_icon_frame = GFX_situation_outcome_frame_blue
@@ -5,8 +18,9 @@ $NAME$ = {
 	fail_icon_frame = GFX_situation_outcome_frame_red
 	fail_icon = GFX_situation_outcome_meh
 	inline_script = {
-		script = kuat_situation/sub/kuat_situation_complete_$TYPE$_$MOD_STYLE$
+		script = kuat_situation/sub/kuat_situation_complete_$TYPE$
 		EVT_DONE = $EVT_DONE$
+		KUAT_HAS_MOD_MULT = $KUAT_HAS_MOD_MULT$
 		MOD_MULT = $MOD_MULT$
 	}
 	stages = {
