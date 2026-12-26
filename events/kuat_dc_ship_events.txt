@@ -1,0 +1,151 @@
+namespace = kuat_dc_ships
+
+# a big Drifter ship is destroyed: the Kobalos in that system lose their link when no other one is left
+country_event = {
+	id = kuat_dc_ships.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = fromfrom
+		fromfrom = {
+			kuat_dc_is_drifter_controller = yes
+			exists = solar_system
+		}
+	}
+	immediate = {
+		fromfrom = {
+			set_ship_flag = kuat_dc_controller_lost
+			solar_system = {
+				every_ship_in_system = {
+					limit = {
+						is_ship_size = kuat_dc_drifter_frigate_1
+						exists = owner
+						owner = { is_same_value = root }
+						NOT = { kuat_dc_has_controller_nearby = yes }
+					}
+					kuat_dc_hoplite_sever = yes
+				}
+			}
+		}
+	}
+}
+
+# a battle begins: severed Kobalos are steered again when a big ship of their side is there
+country_event = {
+	id = kuat_dc_ships.2
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = fromfrom
+		any_owned_ship = {
+			is_ship_size = kuat_dc_drifter_frigate_1
+			has_ship_flag = kuat_dc_hoplite_severed
+		}
+	}
+	immediate = {
+		every_owned_ship = {
+			limit = {
+				is_ship_size = kuat_dc_drifter_frigate_1
+				has_ship_flag = kuat_dc_hoplite_severed
+				kuat_dc_has_controller_nearby = yes
+			}
+			kuat_dc_hoplite_restore = yes
+		}
+	}
+}
+
+# a battle begins where this country has working Kobalos: start the guardian protocol, once for each country and system
+country_event = {
+	id = kuat_dc_ships.3
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = fromfrom
+		fromfrom = {
+			exists = solar_system
+			solar_system = {
+				NOT = { has_star_flag = kuat_dc_guardian@root }
+				any_ship_in_system = {
+					is_ship_size = kuat_dc_drifter_frigate_1
+					exists = owner
+					owner = { is_same_value = root }
+				}
+			}
+		}
+	}
+	immediate = {
+		fromfrom = {
+			solar_system = {
+				set_timed_star_flag = { flag = kuat_dc_guardian@root days = @kuat_dc_guardian_hold }
+			}
+		}
+		# one day later: severed Kobalos that kuat_dc_ships.2 has just restored count as well
+		country_event = { id = kuat_dc_ships.4 days = 1 scopes = { from = fromfrom.solar_system } }
+	}
+}
+
+# one round of the protocol. This = owner of the Kobalos, From = system
+country_event = {
+	id = kuat_dc_ships.4
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { exists = from }
+	immediate = {
+		from = {
+			remove_star_flag = kuat_dc_guardian@root
+			if = {
+				limit = {
+					any_ship_in_system = {
+						kuat_dc_is_active_guardian = yes
+						is_in_combat = yes
+						exists = owner
+						owner = { is_same_value = root }
+					}
+				}
+				set_timed_star_flag = { flag = kuat_dc_guardian@root days = @kuat_dc_guardian_hold }
+				kuat_dc_guardian_count = yes
+				every_ship_in_system = {
+					limit = {
+						exists = owner
+						owner = { is_same_value = root }
+						NOT = { has_ship_flag = kuat_dc_hoplite_severed }
+					}
+					kuat_dc_guardian_guard_ship = yes
+				}
+				every_ship_in_system = {
+					limit = {
+						is_in_combat = yes
+						exists = owner
+						owner = {
+							NOT = { is_same_value = root }
+							OR = {
+								is_hostile = root
+								is_at_war_with = root
+							}
+						}
+					}
+					kuat_dc_guardian_press_ship = yes
+				}
+				root = {
+					country_event = { id = kuat_dc_ships.4 days = @kuat_dc_guardian_pulse scopes = { from = root.from } }
+				}
+			}
+			else = {
+				every_ship_in_system = {
+					limit = {
+						exists = owner
+						owner = { is_same_value = root }
+					}
+					kuat_dc_guardian_clear_guard = yes
+				}
+				every_ship_in_system = {
+					limit = {
+						exists = owner
+						NOT = { owner = { is_same_value = root } }
+					}
+					kuat_dc_guardian_clear_press = yes
+				}
+			}
+		}
+	}
+}
