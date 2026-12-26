@@ -1985,11 +1985,10 @@ fleet_event = {
 }
 
 # === Kuat DC: Hoplite Control/Guardian & Oblivion Lance Events ===
-namespace = kuat_dc_ships
 
 # a big Drifter ship is destroyed: the Kobalos in that system lose their link when no other one is left
 country_event = {
-	id = kuat_dc_ships.1
+	id = kuat_extramonster_expand.57
 	hide_window = yes
 	is_triggered_only = yes
 	trigger = {
@@ -2019,7 +2018,7 @@ country_event = {
 
 # a battle begins: severed Kobalos are steered again when a big ship of their side is there
 country_event = {
-	id = kuat_dc_ships.2
+	id = kuat_extramonster_expand.58
 	hide_window = yes
 	is_triggered_only = yes
 	trigger = {
@@ -2043,7 +2042,7 @@ country_event = {
 
 # a battle begins where this country has working Kobalos: start the guardian protocol, once for each country and system
 country_event = {
-	id = kuat_dc_ships.3
+	id = kuat_extramonster_expand.59
 	hide_window = yes
 	is_triggered_only = yes
 	trigger = {
@@ -2066,14 +2065,14 @@ country_event = {
 				set_timed_star_flag = { flag = kuat_dc_guardian@root days = @kuat_dc_guardian_hold }
 			}
 		}
-		# one day later: severed Kobalos that kuat_dc_ships.2 has just restored count as well
-		country_event = { id = kuat_dc_ships.4 days = 1 scopes = { from = fromfrom.solar_system } }
+		# one day later: severed Kobalos that kuat_extramonster_expand.58 has just restored count as well
+		country_event = { id = kuat_extramonster_expand.60 days = 1 scopes = { from = fromfrom.solar_system } }
 	}
 }
 
 # one round of the protocol. This = owner of the Kobalos, From = system
 country_event = {
-	id = kuat_dc_ships.4
+	id = kuat_extramonster_expand.60
 	hide_window = yes
 	is_triggered_only = yes
 	trigger = { exists = from }
@@ -2114,7 +2113,7 @@ country_event = {
 					kuat_dc_guardian_press_ship = yes
 				}
 				root = {
-					country_event = { id = kuat_dc_ships.4 days = @kuat_dc_guardian_pulse scopes = { from = root.from } }
+					country_event = { id = kuat_extramonster_expand.60 days = @kuat_dc_guardian_pulse scopes = { from = root.from } }
 				}
 			}
 			else = {
@@ -2153,13 +2152,12 @@ country_event = {
 	}
 }
 
-namespace = kuat_dc_oblivion
 
 # Oblivion Lance against a star. Started by kuat_dc_oblivion_fire: charge -> .1 beam -> .2 star destroyed. .3: dreadnought lost before that
 
 # charged: the beam reaches the star
 ship_event = {
-	id = kuat_dc_oblivion.1
+	id = kuat_extramonster_expand.61
 	hide_window = yes
 	is_triggered_only = yes
 	trigger = { has_ship_flag = kuat_dc_oblivion_charging }
@@ -2176,13 +2174,13 @@ ship_event = {
 		}
 		set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_firing" }
 		# FROM = own fleet: destroy_star_system leaves the fleet in FROM alone
-		ship_event = { id = kuat_dc_oblivion.2 days = @kuat_dc_oblivion_beam scopes = { from = root.fleet } }
+		ship_event = { id = kuat_extramonster_expand.62 days = @kuat_dc_oblivion_beam scopes = { from = root.fleet } }
 	}
 }
 
 # the star is destroyed
 ship_event = {
-	id = kuat_dc_oblivion.2
+	id = kuat_extramonster_expand.62
 	hide_window = yes
 	is_triggered_only = yes
 	trigger = { has_ship_flag = kuat_dc_oblivion_charging }
@@ -2204,7 +2202,7 @@ ship_event = {
 					limit = { exists = space_owner }
 					space_owner = {
 						country_event = {
-							id = kuat_dc_oblivion.11
+							id = kuat_extramonster_expand.66
 							scopes = {
 								from = root
 								fromfrom = event_target:kuat_dc_oblivion_target
@@ -2244,7 +2242,7 @@ ship_event = {
 
 # on_ship_destroyed_victim. FromFrom = the destroyed ship: the shot is called off
 country_event = {
-	id = kuat_dc_oblivion.3
+	id = kuat_extramonster_expand.63
 	hide_window = yes
 	is_triggered_only = yes
 	trigger = {
@@ -2264,7 +2262,7 @@ country_event = {
 			}
 			event_target:kuat_dc_oblivion_target.space_owner = {
 				country_event = {
-					id = kuat_dc_oblivion.12
+					id = kuat_extramonster_expand.67
 					scopes = { fromfrom = event_target:kuat_dc_oblivion_target }
 				}
 			}
@@ -2275,7 +2273,7 @@ country_event = {
 # Fallback watchdog on the target star: cleans up flags and beam effects if the dreadnought is removed by script
 # (e.g. destroy_ship / delete_fleet) where on_ship_destroyed_victim does not fire. FROM = shooter ship
 planet_event = {
-	id = kuat_dc_oblivion.4
+	id = kuat_extramonster_expand.64
 	hide_window = yes
 	is_triggered_only = yes
 	trigger = {
@@ -2300,7 +2298,7 @@ planet_event = {
 					limit = { exists = space_owner }
 					space_owner = {
 						country_event = {
-							id = kuat_dc_oblivion.12
+							id = kuat_extramonster_expand.67
 							scopes = { fromfrom = prev }
 						}
 					}
@@ -2309,7 +2307,7 @@ planet_event = {
 		}
 		else = {
 			planet_event = {
-				id = kuat_dc_oblivion.4
+				id = kuat_extramonster_expand.64
 				days = 5
 				scopes = { from = from }
 			}
@@ -2319,33 +2317,33 @@ planet_event = {
 
 # --- messages. From = dreadnought (not in .12), FromFrom = system
 country_event = {
-	id = kuat_dc_oblivion.10
-	title = "kuat_dc_oblivion.10.name"
-	desc = "kuat_dc_oblivion.10.desc"
+	id = kuat_extramonster_expand.65
+	title = "kuat_extramonster_expand.65.name"
+	desc = "kuat_extramonster_expand.65.desc"
 	picture = GFX_evt_death_from_above
 	show_sound = event_red_alert
 	location = fromfrom.star
 	is_triggered_only = yes
-	option = { name = "kuat_dc_oblivion.10.a" }
+	option = { name = "kuat_extramonster_expand.65.a" }
 }
 
 country_event = {
-	id = kuat_dc_oblivion.11
-	title = "kuat_dc_oblivion.11.name"
-	desc = "kuat_dc_oblivion.11.desc"
+	id = kuat_extramonster_expand.66
+	title = "kuat_extramonster_expand.66.name"
+	desc = "kuat_extramonster_expand.66.desc"
 	picture = GFX_evt_death_from_above
 	show_sound = event_red_alert
 	location = fromfrom.star
 	is_triggered_only = yes
-	option = { name = "kuat_dc_oblivion.11.a" }
+	option = { name = "kuat_extramonster_expand.66.a" }
 }
 
 country_event = {
-	id = kuat_dc_oblivion.12
-	title = "kuat_dc_oblivion.12.name"
-	desc = "kuat_dc_oblivion.12.desc"
+	id = kuat_extramonster_expand.67
+	title = "kuat_extramonster_expand.67.name"
+	desc = "kuat_extramonster_expand.67.desc"
 	picture = GFX_evt_victorious_army
 	location = fromfrom.star
 	is_triggered_only = yes
-	option = { name = "kuat_dc_oblivion.12.a" }
+	option = { name = "kuat_extramonster_expand.67.a" }
 }
