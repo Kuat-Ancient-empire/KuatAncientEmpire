@@ -2101,23 +2101,33 @@ ship_event = {
 			}
 		}
 		set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_firing" }
-		# FROM = own fleet: destroy_star_system leaves the fleet in FROM alone
-		ship_event = { id = kuat_extramonster_expand.62 days = @kuat_dc_oblivion_beam scopes = { from = root.fleet } }
+		# fire as country_event so starkiller_country_destroyed_system_everything receives ROOT = attacker country
+		owner = {
+			country_event = {
+				id = kuat_extramonster_expand.62
+				days = @kuat_dc_oblivion_beam
+				scopes = { from = root }
+			}
+		}
 	}
 }
 
-# the star is destroyed
-ship_event = {
+# the star is destroyed using the existing Starkiller Base effect (ROOT = attacker country, FROM = dreadnought)
+country_event = {
 	id = kuat_extramonster_expand.62
 	hide_window = yes
 	is_triggered_only = yes
-	trigger = { has_ship_flag = kuat_dc_oblivion_charging }
+	trigger = {
+		exists = from
+		from = { has_ship_flag = kuat_dc_oblivion_charging }
+	}
 	immediate = {
+		from = { save_event_target_as = kuat_dc_oblivion_shooter }
 		random_system = {
-			limit = { has_star_flag = kuat_dc_oblivion_target@root }
+			limit = { has_star_flag = kuat_dc_oblivion_target@event_target:kuat_dc_oblivion_shooter }
 			save_event_target_as = kuat_dc_oblivion_target
 		}
-		kuat_dc_oblivion_clear = { SHIP = root }
+		kuat_dc_oblivion_clear = { SHIP = event_target:kuat_dc_oblivion_shooter }
 		if = {
 			limit = {
 				exists = event_target:kuat_dc_oblivion_target
@@ -2132,13 +2142,13 @@ ship_event = {
 						country_event = {
 							id = kuat_extramonster_expand.66
 							scopes = {
-								from = root
+								from = event_target:kuat_dc_oblivion_shooter
 								fromfrom = event_target:kuat_dc_oblivion_target
 							}
 						}
 					}
 				}
-				destroy_star_system = yes
+				starkiller_country_destroyed_system_everything = yes
 				star = {
 					create_ambient_object = {
 						type = "kuat_dc_oblivion_collapse"
@@ -2155,15 +2165,17 @@ ship_event = {
 				}
 			}
 		}
-		remove_modifier = kuat_dc_oblivion_charging
-		remove_ship_flag = kuat_dc_oblivion_charging
-		set_timed_ship_flag = { flag = kuat_dc_oblivion_cooldown days = @kuat_dc_oblivion_cooldown }
-		if = {
-			limit = { has_ship_flag = kuat_dc_oblivion_is_test_design }
-			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_test" }
-		}
-		else = {
-			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance" }
+		from = {
+			remove_modifier = kuat_dc_oblivion_charging
+			remove_ship_flag = kuat_dc_oblivion_charging
+			set_timed_ship_flag = { flag = kuat_dc_oblivion_cooldown days = @kuat_dc_oblivion_cooldown }
+			if = {
+				limit = { has_ship_flag = kuat_dc_oblivion_is_test_design }
+				set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_test" }
+			}
+			else = {
+				set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance" }
+			}
 		}
 	}
 }
