@@ -2040,17 +2040,17 @@ country_event = {
 	}
 }
 
-# a battle begins where this country has working Kobalos: start the guardian protocol, once for each country and system
+# a battle begins where this country has Kobalos: reuse the standard guardian damage-control protocol (exe_dynamic.10/.9)
 country_event = {
 	id = kuat_extramonster_expand.59
 	hide_window = yes
 	is_triggered_only = yes
 	trigger = {
 		exists = fromfrom
+		NOT = { has_global_flag = kuat_set_forcetrigger_order_enable_crisis_eve_system }
 		fromfrom = {
 			exists = solar_system
 			solar_system = {
-				NOT = { has_star_flag = kuat_dc_guardian@root }
 				any_ship_in_system = {
 					is_ship_size = kuat_dc_drifter_frigate_1
 					exists = owner
@@ -2060,98 +2060,26 @@ country_event = {
 		}
 	}
 	immediate = {
+		# one day later so restored Kobalos and system-wide aura have updated
 		fromfrom = {
-			solar_system = {
-				set_timed_star_flag = { flag = kuat_dc_guardian@root days = @kuat_dc_guardian_hold }
-			}
-		}
-		# one day later: severed Kobalos that kuat_extramonster_expand.58 has just restored count as well
-		country_event = { id = kuat_extramonster_expand.60 days = 1 scopes = { from = fromfrom.solar_system } }
-	}
-}
-
-# one round of the protocol. This = owner of the Kobalos, From = system
-country_event = {
-	id = kuat_extramonster_expand.60
-	hide_window = yes
-	is_triggered_only = yes
-	trigger = { exists = from }
-	immediate = {
-		from = {
-			remove_star_flag = kuat_dc_guardian@root
 			if = {
-				limit = {
-					any_ship_in_system = {
-						kuat_dc_is_active_guardian = yes
-						is_in_combat = yes
-						exists = owner
-						owner = { is_same_value = root }
-					}
-				}
-				set_timed_star_flag = { flag = kuat_dc_guardian@root days = @kuat_dc_guardian_hold }
-				kuat_dc_guardian_count = yes
-				every_ship_in_system = {
-					limit = {
-						exists = owner
-						owner = { is_same_value = root }
-						NOT = { has_ship_flag = kuat_dc_hoplite_severed }
-					}
-					kuat_dc_guardian_guard_ship = yes
-				}
-				every_ship_in_system = {
-					limit = {
-						is_in_combat = yes
-						exists = owner
-						owner = {
-							NOT = { is_same_value = root }
-							OR = {
-								is_hostile = root
-								is_at_war_with = root
-							}
-						}
-					}
-					kuat_dc_guardian_press_ship = yes
-				}
-				root = {
-					country_event = { id = kuat_extramonster_expand.60 days = @kuat_dc_guardian_pulse scopes = { from = root.from } }
-				}
+				limit = { NOT = { has_fleet_flag = is_modifiering_fleet } }
+				set_fleet_flag = is_modifiering_fleet
+				fleet_event = { id = exe_dynamic.10 days = 1 }
 			}
-			else = {
-				every_ship_in_system = {
-					limit = {
-						exists = owner
-						owner = { is_same_value = root }
-					}
-					kuat_dc_guardian_clear_guard = yes
-				}
-				every_ship_in_system = {
-					limit = {
-						exists = owner
-						NOT = { owner = { is_same_value = root } }
-						NOT = {
-							prev = {
-								any_ship_in_system = {
-									kuat_dc_is_active_guardian = yes
-									is_in_combat = yes
-									exists = owner
-									owner = {
-										NOT = { is_same_value = root }
-										OR = {
-											is_hostile = prevprevprev.owner
-											is_at_war_with = prevprevprev.owner
-										}
-									}
-								}
-							}
-						}
-					}
-					kuat_dc_guardian_clear_press = yes
+		}
+		if = {
+			limit = { exists = fromfromfrom }
+			fromfromfrom = {
+				if = {
+					limit = { NOT = { has_fleet_flag = is_modifiering_fleet } }
+					set_fleet_flag = is_modifiering_fleet
+					fleet_event = { id = exe_dynamic.9 days = 1 }
 				}
 			}
 		}
 	}
 }
-
 
 # Oblivion Lance against a star. Started by kuat_dc_oblivion_fire: charge -> .1 beam -> .2 star destroyed. .3: dreadnought lost before that
 

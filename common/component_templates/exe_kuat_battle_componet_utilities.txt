@@ -337,7 +337,7 @@ utility_component_template = {
 }
 
 # Core of a working Kobalos Tyrannos. The severed design does not have it, so the protocol stops with the link
-# armor and shields follow the hull, like the encoder of the Venator in the Kuat mod
+# Reuses kuat_aux_sheild_and_armor_destroyed (same as Venator) and the standard kuat_damage_control_modifier aura (exe_dynamic.9/.10)
 utility_component_template = {
 	key = "KUAT_DC_GUARDIAN_CORE"
 	size = aux
@@ -346,21 +346,16 @@ utility_component_template = {
 	power = 0
 	potential = { is_ship_size = kuat_dc_drifter_frigate_1 }
 	component_set = "KUAT_DC_GUARDIAN_CORE"
-	ship_modifier = {
-		# kuat_base_armor_and_shield divides the hull by this number
-		kuat_enigmatic_encoder_defender = @kuat_dc_guardian_plating_divisor
-		ship_shield_hardening_add = @kuat_dc_guardian_hardening
-		ship_armor_hardening_add = @kuat_dc_guardian_hardening
-	}
-	triggered_ship_modifier = {
-		potential = { always = yes }
-		ship_armor_add = 1
-		multiplier = value:kuat_base_armor_and_shield|kuat_modifier|ship_armor_mult|
-	}
-	triggered_ship_modifier = {
-		potential = { always = yes }
-		ship_shield_add = 1
-		multiplier = value:kuat_base_armor_and_shield|kuat_modifier|ship_shield_mult|
+	inline_script = kuat_weapon_event/kuat_aux_sheild_and_armor_destroyed
+	friendly_aura = {
+		name = "aura_inspiring_presence"
+		system_wide = yes
+		apply_on = ships
+		stack_info = {
+			id = aura_kuat_dc_guardian
+			priority = 20
+		}
+		modifier = { kuat_damage_control_modifier = 0.25 }
 	}
 	ai_weight = { weight = 0 }
 }
