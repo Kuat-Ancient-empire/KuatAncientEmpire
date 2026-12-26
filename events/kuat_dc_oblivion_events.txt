@@ -1,0 +1,140 @@
+namespace = kuat_dc_oblivion
+
+# Oblivion Lance against a star. Started by kuat_dc_oblivion_fire: charge -> .1 beam -> .2 star destroyed. .3: dreadnought lost before that
+
+# charged: the beam reaches the star
+ship_event = {
+	id = kuat_dc_oblivion.1
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_ship_flag = kuat_dc_oblivion_charging }
+	immediate = {
+		every_system = {
+			limit = { has_star_flag = kuat_dc_oblivion_target@root }
+			every_system_ambient_object = {
+				limit = { has_ambient_object_flag = kuat_dc_oblivion_effect@root }
+				destroy_ambient_object = this
+			}
+			star = {
+				kuat_dc_oblivion_star_effect = { TYPE = kuat_dc_oblivion_hit_star SHIP = root }
+			}
+		}
+		set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_firing" }
+		# FROM = own fleet: destroy_star_system leaves the fleet in FROM alone
+		ship_event = { id = kuat_dc_oblivion.2 days = @kuat_dc_oblivion_beam scopes = { from = root.fleet } }
+	}
+}
+
+# the star is destroyed
+ship_event = {
+	id = kuat_dc_oblivion.2
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_ship_flag = kuat_dc_oblivion_charging }
+	immediate = {
+		random_system = {
+			limit = { has_star_flag = kuat_dc_oblivion_target@root }
+			save_event_target_as = kuat_dc_oblivion_target
+		}
+		kuat_dc_oblivion_clear = { SHIP = root }
+		if = {
+			limit = { exists = event_target:kuat_dc_oblivion_target }
+			event_target:kuat_dc_oblivion_target = {
+				if = {
+					limit = { exists = space_owner }
+					space_owner = {
+						country_event = {
+							id = kuat_dc_oblivion.11
+							scopes = {
+								from = root
+								fromfrom = event_target:kuat_dc_oblivion_target
+							}
+						}
+					}
+				}
+				destroy_star_system = yes
+				star = {
+					create_ambient_object = {
+						type = "kuat_dc_oblivion_collapse"
+						play_animation_once = yes
+						location = this
+						use_3d_location = yes
+					}
+					create_ambient_object = {
+						type = "kuat_dc_oblivion_supernova"
+						play_animation_once = yes
+						location = this
+						use_3d_location = yes
+					}
+				}
+			}
+		}
+		remove_modifier = kuat_dc_oblivion_charging
+		remove_ship_flag = kuat_dc_oblivion_charging
+		set_timed_ship_flag = { flag = kuat_dc_oblivion_cooldown days = @kuat_dc_oblivion_cooldown }
+		set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance" }
+	}
+}
+
+# on_ship_destroyed_victim. FromFrom = the destroyed ship: the shot is called off
+country_event = {
+	id = kuat_dc_oblivion.3
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = fromfrom
+		fromfrom = { has_ship_flag = kuat_dc_oblivion_charging }
+	}
+	immediate = {
+		random_system = {
+			limit = { has_star_flag = kuat_dc_oblivion_target@fromfrom }
+			save_event_target_as = kuat_dc_oblivion_target
+		}
+		kuat_dc_oblivion_clear = { SHIP = fromfrom }
+		if = {
+			limit = {
+				exists = event_target:kuat_dc_oblivion_target
+				event_target:kuat_dc_oblivion_target = { exists = space_owner }
+			}
+			event_target:kuat_dc_oblivion_target.space_owner = {
+				country_event = {
+					id = kuat_dc_oblivion.12
+					scopes = { fromfrom = event_target:kuat_dc_oblivion_target }
+				}
+			}
+		}
+	}
+}
+
+# --- messages. From = dreadnought (not in .12), FromFrom = system
+country_event = {
+	id = kuat_dc_oblivion.10
+	title = "kuat_dc_oblivion.10.name"
+	desc = "kuat_dc_oblivion.10.desc"
+	picture = GFX_evt_death_from_above
+	show_sound = event_red_alert
+	location = fromfrom.star
+	is_triggered_only = yes
+	option = { name = "kuat_dc_oblivion.10.a" }
+}
+
+country_event = {
+	id = kuat_dc_oblivion.11
+	title = "kuat_dc_oblivion.11.name"
+	desc = "kuat_dc_oblivion.11.desc"
+	picture = GFX_evt_death_from_above
+	show_sound = event_red_alert
+	location = fromfrom.star
+	is_triggered_only = yes
+	option = { name = "kuat_dc_oblivion.11.a" }
+}
+
+country_event = {
+	id = kuat_dc_oblivion.12
+	title = "kuat_dc_oblivion.12.name"
+	desc = "kuat_dc_oblivion.12.desc"
+	picture = GFX_evt_victorious_army
+	location = fromfrom.star
+	is_triggered_only = yes
+	option = { name = "kuat_dc_oblivion.12.a" }
+}
