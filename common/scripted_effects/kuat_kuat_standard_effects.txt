@@ -2371,6 +2371,166 @@ kuat_dc_ded_base = {
 	}
 }
 
+# Guardian protocol of the Kobalos Tyrannos: preserves 25%/10% per-ship scaling
+# while reusing the repository's standard basic_$MOD$ (= -1) modifier pool and basic_$MOD$_value variables.
+# Delta tracking avoids double-stacking and never wipes modifiers added by Venator or flagship systems.
+# ROOT = country that owns the Kobalos, scope = ship.
+kuat_dc_guardian_apply = {
+	if = {
+		limit = { NOT = { has_modifier = basic_$MOD$ } }
+		clear_variable = basic_$MOD$_value
+		clear_variable = kuat_dc_guard_delta_$MOD$
+		clear_variable = kuat_dc_press_delta_$MOD$
+	}
+	set_variable = { which = kuat_dc_raw value = modifier:$MOD$ }
+	if = {
+		limit = { NOT = { check_variable = { which = kuat_dc_guard_delta_$MOD$ value = 0 } } }
+		change_variable = { which = kuat_dc_raw value = kuat_dc_guard_delta_$MOD$ }
+	}
+	if = {
+		limit = { NOT = { check_variable = { which = kuat_dc_press_delta_$MOD$ value = 0 } } }
+		change_variable = { which = kuat_dc_raw value = kuat_dc_press_delta_$MOD$ }
+	}
+	set_variable = { which = kuat_dc_old_delta value = 0 }
+	if = {
+		limit = { NOT = { check_variable = { which = kuat_dc_$ROLE$_delta_$MOD$ value = 0 } } }
+		set_variable = { which = kuat_dc_old_delta value = kuat_dc_$ROLE$_delta_$MOD$ }
+	}
+	set_variable = { which = kuat_dc_new_delta value = 0 }
+	[[GUARD]
+		if = {
+			limit = { check_variable = { which = kuat_dc_raw value < 0 } }
+			set_variable = { which = kuat_dc_new_delta value = kuat_dc_raw }
+			multiply_variable = { which = kuat_dc_new_delta value = root.kuat_dc_guard_strength }
+		}
+	]
+	[[PRESS]
+		if = {
+			limit = { check_variable = { which = kuat_dc_raw value > 0 } }
+			set_variable = { which = kuat_dc_new_delta value = kuat_dc_raw }
+			multiply_variable = { which = kuat_dc_new_delta value = root.kuat_dc_press_strength }
+		}
+	]
+	set_variable = { which = kuat_dc_diff value = kuat_dc_new_delta }
+	subtract_variable = { which = kuat_dc_diff value = kuat_dc_old_delta }
+	change_variable = { which = basic_$MOD$_value value = kuat_dc_diff }
+	if = {
+		limit = { check_variable = { which = kuat_dc_new_delta value = 0 } }
+		clear_variable = kuat_dc_$ROLE$_delta_$MOD$
+	}
+	else = {
+		set_variable = { which = kuat_dc_$ROLE$_delta_$MOD$ value = kuat_dc_new_delta }
+	}
+	if = {
+		limit = { check_variable = { which = basic_$MOD$_value value = 0 } }
+		remove_modifier = basic_$MOD$
+		clear_variable = basic_$MOD$_value
+	}
+	else = {
+		remove_modifier = basic_$MOD$
+		add_modifier = { modifier = basic_$MOD$ multiplier = basic_$MOD$_value days = @kuat_dc_guardian_hold }
+	}
+	clear_variable = kuat_dc_raw
+	clear_variable = kuat_dc_old_delta
+	clear_variable = kuat_dc_new_delta
+	clear_variable = kuat_dc_diff
+}
+
+kuat_dc_guardian_clear_mod = {
+	if = {
+		limit = { NOT = { check_variable = { which = kuat_dc_$ROLE$_delta_$MOD$ value = 0 } } }
+		if = {
+			limit = { has_modifier = basic_$MOD$ }
+			subtract_variable = { which = basic_$MOD$_value value = kuat_dc_$ROLE$_delta_$MOD$ }
+			if = {
+				limit = { check_variable = { which = basic_$MOD$_value value = 0 } }
+				remove_modifier = basic_$MOD$
+				clear_variable = basic_$MOD$_value
+			}
+			else = {
+				remove_modifier = basic_$MOD$
+				add_modifier = { modifier = basic_$MOD$ multiplier = basic_$MOD$_value days = @kuat_dc_guardian_hold }
+			}
+		}
+		clear_variable = kuat_dc_$ROLE$_delta_$MOD$
+	}
+}
+
+kuat_dc_guardian_guard_ship = {
+	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_fire_rate_mult GUARD = yes }
+	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_weapon_damage GUARD = yes }
+	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_weapon_range_mult GUARD = yes }
+	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_tracking_add GUARD = yes }
+	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_accuracy_add GUARD = yes }
+	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_evasion_mult GUARD = yes }
+	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_speed_mult GUARD = yes }
+	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_hull_regen_add_perc GUARD = yes }
+	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_armor_regen_add_perc GUARD = yes }
+	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_shield_regen_add_perc GUARD = yes }
+	set_confused = no
+	remove_terrified = yes
+}
+
+kuat_dc_guardian_press_ship = {
+	kuat_dc_guardian_apply = { ROLE = press MOD = ship_fire_rate_mult PRESS = yes }
+	kuat_dc_guardian_apply = { ROLE = press MOD = ship_weapon_damage PRESS = yes }
+	kuat_dc_guardian_apply = { ROLE = press MOD = ship_evasion_mult PRESS = yes }
+	kuat_dc_guardian_apply = { ROLE = press MOD = ship_hull_regen_add_perc PRESS = yes }
+	kuat_dc_guardian_apply = { ROLE = press MOD = ship_armor_regen_add_perc PRESS = yes }
+	kuat_dc_guardian_apply = { ROLE = press MOD = ship_shield_regen_add_perc PRESS = yes }
+}
+
+kuat_dc_guardian_clear_guard = {
+	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_fire_rate_mult }
+	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_weapon_damage }
+	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_weapon_range_mult }
+	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_tracking_add }
+	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_accuracy_add }
+	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_evasion_mult }
+	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_speed_mult }
+	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_hull_regen_add_perc }
+	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_armor_regen_add_perc }
+	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_shield_regen_add_perc }
+}
+
+kuat_dc_guardian_clear_press = {
+	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_fire_rate_mult }
+	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_weapon_damage }
+	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_evasion_mult }
+	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_hull_regen_add_perc }
+	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_armor_regen_add_perc }
+	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_shield_regen_add_perc }
+}
+
+# ROOT = country, scope = system: counts the working Kobalos and sets both strengths
+kuat_dc_guardian_count = {
+	root = {
+		set_variable = { which = kuat_dc_guard_strength value = 0 }
+		set_variable = { which = kuat_dc_press_strength value = 0 }
+	}
+	every_ship_in_system = {
+		limit = {
+			kuat_dc_is_active_guardian = yes
+			exists = owner
+			owner = { is_same_value = root }
+		}
+		root = {
+			change_variable = { which = kuat_dc_guard_strength value = @kuat_dc_guard_per_ship }
+			change_variable = { which = kuat_dc_press_strength value = @kuat_dc_press_per_ship }
+		}
+	}
+	root = {
+		if = {
+			limit = { check_variable = { which = kuat_dc_guard_strength value > @kuat_dc_guard_max } }
+			set_variable = { which = kuat_dc_guard_strength value = @kuat_dc_guard_max }
+		}
+		if = {
+			limit = { check_variable = { which = kuat_dc_press_strength value > @kuat_dc_press_max } }
+			set_variable = { which = kuat_dc_press_strength value = @kuat_dc_press_max }
+		}
+	}
+}
+
 # ship scope. The ship keeps its place in the fleet: only the design changes
 kuat_dc_hoplite_sever = {
 	if = {

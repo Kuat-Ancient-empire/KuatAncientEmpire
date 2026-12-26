@@ -298,7 +298,12 @@ utility_component_template = {
 	hidden = yes
 	component_set = "KUAT_ENIGMATIC_ENCODER"
 
-	inline_script = kuat_weapon_event/kuat_aux_sheild_and_armor_destroyed
+	inline_script = {
+		script = kuat_weapon_event/kuat_aux_sheild_and_armor_destroyed
+		DEFENDER = 1
+		HARDENING = 0
+		HAS_EXTRA = yes
+	}
 
 	ai_weight = { weight = 4000 }
 }
@@ -318,7 +323,12 @@ utility_component_template = {
 	size_restriction = { Venator_modifier Venator_modifier_II Venator_modifier_III }
 	component_set = "KUAT_ENIGMATIC_ENCODER"
 
-	inline_script = kuat_weapon_event/kuat_aux_sheild_and_armor_destroyed
+	inline_script = {
+		script = kuat_weapon_event/kuat_aux_sheild_and_armor_destroyed
+		DEFENDER = 1
+		HARDENING = 0
+		HAS_EXTRA = yes
+	}
 
 	ai_weight = { weight = 4000 }
 }
@@ -337,7 +347,7 @@ utility_component_template = {
 }
 
 # Core of a working Kobalos Tyrannos. The severed design does not have it, so the protocol stops with the link
-# Reuses kuat_aux_sheild_and_armor_destroyed (same as Venator) and the standard kuat_damage_control_modifier aura (exe_dynamic.9/.10)
+# Reuses kuat_aux_sheild_and_armor_destroyed (DEFENDER = 2, HARDENING = 0.5, no capital dynamic extras)
 utility_component_template = {
 	key = "KUAT_DC_GUARDIAN_CORE"
 	size = aux
@@ -346,16 +356,11 @@ utility_component_template = {
 	power = 0
 	potential = { is_ship_size = kuat_dc_drifter_frigate_1 }
 	component_set = "KUAT_DC_GUARDIAN_CORE"
-	inline_script = kuat_weapon_event/kuat_aux_sheild_and_armor_destroyed
-	friendly_aura = {
-		name = "aura_inspiring_presence"
-		system_wide = yes
-		apply_on = ships
-		stack_info = {
-			id = aura_kuat_dc_guardian
-			priority = 20
-		}
-		modifier = { kuat_damage_control_modifier = 0.25 }
+	inline_script = {
+		script = kuat_weapon_event/kuat_aux_sheild_and_armor_destroyed
+		DEFENDER = @kuat_dc_guardian_plating_divisor
+		HARDENING = @kuat_dc_guardian_hardening
+		HAS_EXTRA = no
 	}
 	ai_weight = { weight = 0 }
 }

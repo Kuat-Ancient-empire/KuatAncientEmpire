@@ -1,5 +1,9 @@
+# 通用装甲/护盾跟随船体生成模板
+# 参数说明：DEFENDER（船体除数，常规=1，科巴洛斯=2）、HARDENING（固定硬化值，常规=0，科巴洛斯=0.5）、HAS_EXTRA（yes=附带主力舰动态减伤/静态恢复/微硬化，no=仅盾甲与硬化）
 ship_modifier = {
-	kuat_enigmatic_encoder_defender = 1
+	kuat_enigmatic_encoder_defender = $DEFENDER$
+	ship_shield_hardening_add = $HARDENING$
+	ship_armor_hardening_add = $HARDENING$
 }
 
 triggered_ship_modifier = {
@@ -14,13 +18,4 @@ triggered_ship_modifier = {
 	multiplier = value:kuat_base_armor_and_shield|kuat_modifier|ship_shield_mult|
 }
 
-triggered_ship_modifier = {
-	potential = { always = yes }
-	ship_damage_reduction_add = 0.001
-	ship_hull_regen_add_static = 0.004
-	ship_shield_regen_add_static = 0.004
-	ship_shield_hardening_add = 0.00002	
-	ship_armor_regen_add_static = 0.004
-	ship_armor_hardening_add = 0.00002	
-	multiplier = value:kuat_base_armor_and_shield|kuat_modifier|ship_hull_mult|
-}
+inline_script = kuat_weapon_event/sub/kuat_aux_extra_$HAS_EXTRA$
