@@ -1540,3 +1540,176 @@ weapon_component_template = {
 	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
 	ai_weight = { weight = 10000 }
 }
+
+# === Kuat DC: Drifter Frigate Lux Lances & Oblivion Lance ===
+# Guns of the two Drifter frigates (reusing kuat_component_weapon_artellarys). Numbers: common/scripted_variables/exe_invasion_variables.txt
+
+# Kobalos Tyrannos: phalanx, warcry and jammer
+weapon_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_artellarys
+		KEY = "KUAT_DC_LUX_LANCE_HOPLITE"
+		ICON = "GFX_ship_part_de_laser_green_01"
+		SIZE = small
+		WEAPON_TYPE = instant
+		MULT = kuat_dc_hoplite_gun
+		WINDUP_MIN = 9
+		WINDUP_MAX = 11
+		TFT = 19
+		RANGE = 300
+		ACCURACY = 0.80
+		TRACKING = 0.60
+		SET = "DE_BC_LARGE_HEAVY_TURBO"
+		WEAPON_PROJECTILE = "kuat_dc_lux_beam_green_small"
+		INLINE = kuat_exe_base_destroyed_none
+		kuat_damage_max = 1
+		kuat_damage_base = 1
+		kuat_slot = s
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = no
+		kuat_weapon_damage_buff = 1
+		kuat_on_hit_type = none
+		kuat_base_type = none
+	}
+	shield_penetration = 1
+	armor_penetration = 1
+	target_type = target_enemies
+	target_focus = spread
+	hidden = yes
+	tags = { weapon_type_energy }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
+	ai_weight = { weight = 0 }
+}
+
+# Kobalos Tyrannos: mender. Hits friends and repairs them
+weapon_component_template = {
+	key = "KUAT_DC_LUX_MENDER"
+	icon = "GFX_ship_part_de_laser_green_01"
+	icon_frame = 1
+	size = small
+	type = instant
+	power = -5
+	damage = { min = 0 max = 0 }
+	hide_damage_values_from_tooltip = yes
+	windup = { min = 5 max = 15 }
+	total_fire_time = 19
+	range = 300
+	accuracy = 1
+	tracking = 1
+	use_ship_main_target = no
+	target_type = target_allies
+	target_focus = spread
+	on_hit = {
+		hidden_effect = {
+			if = {
+				limit = {
+					exists = this
+					has_hp_percentage < 0.99
+				}
+				repair_percentage = @kuat_dc_mender_beam_hull
+			}
+			else = {
+				repair_armor_amount = @kuat_dc_mender_beam_armor
+				repair_shield_amount = @kuat_dc_mender_beam_shield
+			}
+		}
+		custom_tooltip = "KUAT_DC_LUX_MENDER_TT"
+	}
+	target_weights = {
+		Drift_Flagship = 12
+		Drift_Battleship = 10
+		Drift_Crusier = 8
+		kuat_dc_drifter_frigate_1 = 4
+		kuat_dc_drifter_frigate_2 = 1
+	}
+	component_set = "DE_BC_LARGE_HEAVY_TURBO"
+	projectile_gfx = "kuat_dc_lux_beam_mend"
+	hidden = yes
+	tags = { weapon_type_energy }
+	ai_weight = { weight = 0 }
+}
+
+# fodder frigate
+weapon_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_artellarys
+		KEY = "KUAT_DC_LUX_LANCE_FODDER"
+		ICON = "GFX_ship_part_de_laser_green_01"
+		SIZE = small
+		WEAPON_TYPE = instant
+		MULT = kuat_dc_fodder_gun
+		WINDUP_MIN = 1
+		WINDUP_MAX = 19
+		TFT = 19
+		RANGE = 120
+		ACCURACY = 0.70
+		TRACKING = 0.60
+		SET = "DE_BC_LARGE_HEAVY_TURBO"
+		WEAPON_PROJECTILE = "kuat_dc_lux_beam_green_small"
+		INLINE = kuat_exe_base_destroyed_none
+		kuat_damage_max = 1
+		kuat_damage_base = 1
+		kuat_slot = s
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = no
+		kuat_weapon_damage_buff = 1
+		kuat_on_hit_type = none
+		kuat_base_type = none
+	}
+	shield_penetration = 1
+	armor_penetration = 1
+	target_type = target_enemies
+	target_focus = spread
+	hidden = yes
+	tags = { weapon_type_energy }
+	ai_weight = { weight = 0 }
+}
+
+# Oblivion Lance: superweapon of the Drifter dreadnought. Two uses:
+# in battle: like the Eternal Ray of the Kuat mod, a hit destroys the target and small ships around it (kuat_dc_oblivion_hit)
+# against a star in another system: like the star killer of Ancient Empire (kuat_dc_oblivion_effects.txt, kuat_dc_oblivion_events.txt)
+weapon_component_template = {
+	key = "KUAT_DC_OBLIVION_LANCE"
+	icon = "GFX_kuat_dc_part_oblivion_lance"
+	icon_frame = 1
+	size = titanic
+	type = instant
+	power = -100
+	prio_projectile = yes
+	damage = {
+		min = @kuat_dc_aether_damage
+		max = @kuat_dc_aether_damage
+	}
+	windup = {
+		min = @kuat_dc_oblivion_windup_min
+		max = @kuat_dc_oblivion_windup_max
+	}
+	total_fire_time = @kuat_dc_oblivion_fire_time
+	firing_arc = 40
+	min_range = 40
+	range = @kuat_dc_oblivion_range
+	accuracy = 0.75
+	tracking = 0.05
+	armor_penetration = 10
+	shield_penetration = 10
+	target_type = target_enemies
+	target_focus = single
+	component_set = "KUAT_DC_OBLIVION_LANCE"
+	projectile_gfx = "kuat_dc_oblivion_beam"
+	military_power_multiplier = 0.01
+	ship_limit = 1
+	tags = { weapon_type_energy t_slot }
+	ai_tags = { weapon_role_anti_hull }
+	potential = { is_ship_size = Drift_Flagship }
+	on_hit = {
+		hidden_effect = { kuat_dc_oblivion_hit = yes }
+		custom_tooltip = "KUAT_DC_OBLIVION_LANCE_TT"
+	}
+	ai_weight = { weight = 0 }
+}

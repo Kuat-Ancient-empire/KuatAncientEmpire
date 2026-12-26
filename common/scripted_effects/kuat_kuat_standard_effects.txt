@@ -2333,3 +2333,486 @@ kuat_starbase_jump_in_system = {
 		}
 	}
 }
+
+# === Kuat DC: DED, Guardian Protocol, Hoplite & Oblivion Lance Effects ===
+# Base of the CONCORD fleet: the Fortizar of the DED with its garrison beside it. Background only: the citadel has no function and cannot be attacked
+# system scope. OWNER = country, ANGLE and DISTANCE = place in the system, seen from the star. The citadel is 302 long, keep DISTANCE above 200
+# kuat_dc_ded_base = { OWNER = root ANGLE = 75 DISTANCE = 240 }
+kuat_dc_ded_base = {
+	spawn_megastructure = {
+		type = kuat_dc_ded_fortizar
+		orbit_angle = $ANGLE$
+		orbit_distance = $DISTANCE$
+		owner = $OWNER$
+		init_effect = { save_event_target_as = kuat_dc_ded_citadel }
+	}
+	if = {
+		limit = { exists = event_target:kuat_dc_ded_citadel }
+		create_fleet = {
+			name = "NAME_kuat_dc_ded_garrison"
+			effect = {
+				set_owner = $OWNER$
+				create_ship = { name = "Name_boss_crisis_SPF_BOSS" design = "Name_boss_crisis_SPF_BOSS" prefix = no upgradable = no }
+				while = {
+					count = 2
+					create_ship = { name = "Name_boss_crisis_SP_BOSS" design = "Name_boss_crisis_SP_BOSS" prefix = no upgradable = no }
+				}
+				while = {
+					count = 6
+					create_ship = { name = "Name_boss_crisis_SPC_BOSS" design = "Name_boss_crisis_SPC_BOSS" prefix = no upgradable = no }
+				}
+				set_location = { target = event_target:kuat_dc_ded_citadel distance = 190 angle = 90 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_ded_garrison
+			}
+		}
+	}
+}
+
+# Guardian protocol of the Kobalos Tyrannos, after the Venator of the Kuat mod.
+# ROOT = country that owns the Kobalos, scope = ship. Strengths: country variables kuat_dc_guard_strength / kuat_dc_press_strength
+
+# value of a modifier on this ship without the parts that the protocol itself added
+kuat_dc_guardian_read = {
+	set_variable = { which = kuat_dc_raw value = modifier:$MOD$ }
+	if = {
+		limit = { has_modifier = kuat_dc_guard_$MOD$ }
+		subtract_variable = { which = kuat_dc_raw value = kuat_dc_guard_$MOD$_value }
+	}
+	[[PRESS]
+	if = {
+		limit = { has_modifier = kuat_dc_press_$MOD$ }
+		change_variable = { which = kuat_dc_raw value = kuat_dc_press_$MOD$_value }
+	}
+	]
+}
+
+# friendly ship: a penalty is cancelled in part or in full
+kuat_dc_guardian_guard = {
+	if = {
+		limit = { check_variable = { which = kuat_dc_raw value < 0 } }
+		multiply_variable = { which = kuat_dc_raw value = -1 }
+		multiply_variable = { which = kuat_dc_raw value = root.kuat_dc_guard_strength }
+		set_variable = { which = kuat_dc_guard_$MOD$_value value = kuat_dc_raw }
+		remove_modifier = kuat_dc_guard_$MOD$
+		add_modifier = { modifier = kuat_dc_guard_$MOD$ multiplier = kuat_dc_guard_$MOD$_value days = @kuat_dc_guardian_hold }
+	}
+	else_if = {
+		limit = { has_modifier = kuat_dc_guard_$MOD$ }
+		remove_modifier = kuat_dc_guard_$MOD$
+		clear_variable = kuat_dc_guard_$MOD$_value
+	}
+}
+
+# enemy ship: a bonus is reduced
+kuat_dc_guardian_press = {
+	if = {
+		limit = { check_variable = { which = kuat_dc_raw value > 0 } }
+		multiply_variable = { which = kuat_dc_raw value = root.kuat_dc_press_strength }
+		set_variable = { which = kuat_dc_press_$MOD$_value value = kuat_dc_raw }
+		remove_modifier = kuat_dc_press_$MOD$
+		add_modifier = { modifier = kuat_dc_press_$MOD$ multiplier = kuat_dc_press_$MOD$_value days = @kuat_dc_guardian_hold }
+	}
+	else_if = {
+		limit = { has_modifier = kuat_dc_press_$MOD$ }
+		remove_modifier = kuat_dc_press_$MOD$
+		clear_variable = kuat_dc_press_$MOD$_value
+	}
+}
+
+kuat_dc_guardian_guard_ship = {
+	kuat_dc_guardian_read = { MOD = ship_fire_rate_mult PRESS = yes }
+	kuat_dc_guardian_guard = { MOD = ship_fire_rate_mult }
+	kuat_dc_guardian_read = { MOD = ship_weapon_damage PRESS = yes }
+	kuat_dc_guardian_guard = { MOD = ship_weapon_damage }
+	kuat_dc_guardian_read = { MOD = ship_weapon_range_mult }
+	kuat_dc_guardian_guard = { MOD = ship_weapon_range_mult }
+	kuat_dc_guardian_read = { MOD = ship_tracking_add }
+	kuat_dc_guardian_guard = { MOD = ship_tracking_add }
+	kuat_dc_guardian_read = { MOD = ship_accuracy_add }
+	kuat_dc_guardian_guard = { MOD = ship_accuracy_add }
+	kuat_dc_guardian_read = { MOD = ship_evasion_mult PRESS = yes }
+	kuat_dc_guardian_guard = { MOD = ship_evasion_mult }
+	kuat_dc_guardian_read = { MOD = ship_speed_mult }
+	kuat_dc_guardian_guard = { MOD = ship_speed_mult }
+	kuat_dc_guardian_read = { MOD = ship_hull_regen_add_perc PRESS = yes }
+	kuat_dc_guardian_guard = { MOD = ship_hull_regen_add_perc }
+	kuat_dc_guardian_read = { MOD = ship_armor_regen_add_perc PRESS = yes }
+	kuat_dc_guardian_guard = { MOD = ship_armor_regen_add_perc }
+	kuat_dc_guardian_read = { MOD = ship_shield_regen_add_perc PRESS = yes }
+	kuat_dc_guardian_guard = { MOD = ship_shield_regen_add_perc }
+	clear_variable = kuat_dc_raw
+	set_confused = no
+	remove_terrified = yes
+}
+
+kuat_dc_guardian_press_ship = {
+	kuat_dc_guardian_read = { MOD = ship_fire_rate_mult PRESS = yes }
+	kuat_dc_guardian_press = { MOD = ship_fire_rate_mult }
+	kuat_dc_guardian_read = { MOD = ship_weapon_damage PRESS = yes }
+	kuat_dc_guardian_press = { MOD = ship_weapon_damage }
+	kuat_dc_guardian_read = { MOD = ship_evasion_mult PRESS = yes }
+	kuat_dc_guardian_press = { MOD = ship_evasion_mult }
+	kuat_dc_guardian_read = { MOD = ship_hull_regen_add_perc PRESS = yes }
+	kuat_dc_guardian_press = { MOD = ship_hull_regen_add_perc }
+	kuat_dc_guardian_read = { MOD = ship_armor_regen_add_perc PRESS = yes }
+	kuat_dc_guardian_press = { MOD = ship_armor_regen_add_perc }
+	kuat_dc_guardian_read = { MOD = ship_shield_regen_add_perc PRESS = yes }
+	kuat_dc_guardian_press = { MOD = ship_shield_regen_add_perc }
+	clear_variable = kuat_dc_raw
+}
+
+# the protocol ends: take its modifiers off again
+kuat_dc_guardian_clear_guard = {
+	if = {
+		limit = { has_modifier = kuat_dc_guard_ship_fire_rate_mult }
+		remove_modifier = kuat_dc_guard_ship_fire_rate_mult
+		clear_variable = kuat_dc_guard_ship_fire_rate_mult_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_guard_ship_weapon_damage }
+		remove_modifier = kuat_dc_guard_ship_weapon_damage
+		clear_variable = kuat_dc_guard_ship_weapon_damage_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_guard_ship_weapon_range_mult }
+		remove_modifier = kuat_dc_guard_ship_weapon_range_mult
+		clear_variable = kuat_dc_guard_ship_weapon_range_mult_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_guard_ship_tracking_add }
+		remove_modifier = kuat_dc_guard_ship_tracking_add
+		clear_variable = kuat_dc_guard_ship_tracking_add_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_guard_ship_accuracy_add }
+		remove_modifier = kuat_dc_guard_ship_accuracy_add
+		clear_variable = kuat_dc_guard_ship_accuracy_add_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_guard_ship_evasion_mult }
+		remove_modifier = kuat_dc_guard_ship_evasion_mult
+		clear_variable = kuat_dc_guard_ship_evasion_mult_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_guard_ship_speed_mult }
+		remove_modifier = kuat_dc_guard_ship_speed_mult
+		clear_variable = kuat_dc_guard_ship_speed_mult_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_guard_ship_hull_regen_add_perc }
+		remove_modifier = kuat_dc_guard_ship_hull_regen_add_perc
+		clear_variable = kuat_dc_guard_ship_hull_regen_add_perc_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_guard_ship_armor_regen_add_perc }
+		remove_modifier = kuat_dc_guard_ship_armor_regen_add_perc
+		clear_variable = kuat_dc_guard_ship_armor_regen_add_perc_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_guard_ship_shield_regen_add_perc }
+		remove_modifier = kuat_dc_guard_ship_shield_regen_add_perc
+		clear_variable = kuat_dc_guard_ship_shield_regen_add_perc_value
+	}
+}
+
+kuat_dc_guardian_clear_press = {
+	if = {
+		limit = { has_modifier = kuat_dc_press_ship_fire_rate_mult }
+		remove_modifier = kuat_dc_press_ship_fire_rate_mult
+		clear_variable = kuat_dc_press_ship_fire_rate_mult_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_press_ship_weapon_damage }
+		remove_modifier = kuat_dc_press_ship_weapon_damage
+		clear_variable = kuat_dc_press_ship_weapon_damage_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_press_ship_evasion_mult }
+		remove_modifier = kuat_dc_press_ship_evasion_mult
+		clear_variable = kuat_dc_press_ship_evasion_mult_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_press_ship_hull_regen_add_perc }
+		remove_modifier = kuat_dc_press_ship_hull_regen_add_perc
+		clear_variable = kuat_dc_press_ship_hull_regen_add_perc_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_press_ship_armor_regen_add_perc }
+		remove_modifier = kuat_dc_press_ship_armor_regen_add_perc
+		clear_variable = kuat_dc_press_ship_armor_regen_add_perc_value
+	}
+	if = {
+		limit = { has_modifier = kuat_dc_press_ship_shield_regen_add_perc }
+		remove_modifier = kuat_dc_press_ship_shield_regen_add_perc
+		clear_variable = kuat_dc_press_ship_shield_regen_add_perc_value
+	}
+}
+
+# ROOT = country, scope = system: counts the working Kobalos and sets both strengths
+kuat_dc_guardian_count = {
+	root = {
+		set_variable = { which = kuat_dc_guard_strength value = 0 }
+		set_variable = { which = kuat_dc_press_strength value = 0 }
+	}
+	every_ship_in_system = {
+		limit = {
+			kuat_dc_is_active_guardian = yes
+			exists = owner
+			owner = { is_same_value = root }
+		}
+		root = {
+			change_variable = { which = kuat_dc_guard_strength value = @kuat_dc_guard_per_ship }
+			change_variable = { which = kuat_dc_press_strength value = @kuat_dc_press_per_ship }
+		}
+	}
+	root = {
+		if = {
+			limit = { check_variable = { which = kuat_dc_guard_strength value > @kuat_dc_guard_max } }
+			set_variable = { which = kuat_dc_guard_strength value = @kuat_dc_guard_max }
+		}
+		if = {
+			limit = { check_variable = { which = kuat_dc_press_strength value > @kuat_dc_press_max } }
+			set_variable = { which = kuat_dc_press_strength value = @kuat_dc_press_max }
+		}
+	}
+}
+
+# ship scope. The ship keeps its place in the fleet: only the design changes
+kuat_dc_hoplite_sever = {
+	if = {
+		limit = {
+			is_ship_size = kuat_dc_drifter_frigate_1
+			NOT = { has_ship_flag = kuat_dc_hoplite_severed }
+		}
+		if = { limit = { has_component = "KUAT_DC_AURA_PHALANX" } set_ship_flag = kuat_dc_hoplite_was_phalanx }
+		if = { limit = { has_component = "KUAT_DC_AURA_WARCRY" } set_ship_flag = kuat_dc_hoplite_was_warcry }
+		if = { limit = { has_component = "KUAT_DC_AURA_MENDER" } set_ship_flag = kuat_dc_hoplite_was_mender }
+		if = { limit = { has_component = "KUAT_DC_AURA_JAMMER" } set_ship_flag = kuat_dc_hoplite_was_jammer }
+		set_ship_flag = kuat_dc_hoplite_severed
+		set_ship_design = { design = "NAME_kuat_dc_hoplite_severed" }
+		add_modifier = { modifier = kuat_dc_hoplite_severed days = -1 }
+	}
+}
+
+kuat_dc_hoplite_restore = {
+	if = {
+		limit = {
+			is_ship_size = kuat_dc_drifter_frigate_1
+			has_ship_flag = kuat_dc_hoplite_severed
+		}
+		remove_modifier = kuat_dc_hoplite_severed
+		remove_ship_flag = kuat_dc_hoplite_severed
+		if = {
+			limit = { has_ship_flag = kuat_dc_hoplite_was_phalanx }
+			remove_ship_flag = kuat_dc_hoplite_was_phalanx
+			set_ship_design = { design = "NAME_kuat_dc_hoplite_phalanx" }
+		}
+		else_if = {
+			limit = { has_ship_flag = kuat_dc_hoplite_was_warcry }
+			remove_ship_flag = kuat_dc_hoplite_was_warcry
+			set_ship_design = { design = "NAME_kuat_dc_hoplite_warcry" }
+		}
+		else_if = {
+			limit = { has_ship_flag = kuat_dc_hoplite_was_mender }
+			remove_ship_flag = kuat_dc_hoplite_was_mender
+			set_ship_design = { design = "NAME_kuat_dc_hoplite_mender" }
+		}
+		else_if = {
+			limit = { has_ship_flag = kuat_dc_hoplite_was_jammer }
+			remove_ship_flag = kuat_dc_hoplite_was_jammer
+			set_ship_design = { design = "NAME_kuat_dc_hoplite_jammer" }
+		}
+	}
+}
+
+# Oblivion Lance
+
+# --- in battle, called by on_hit. THIS / ROOT = ship that was hit, FROM = dreadnought
+kuat_dc_oblivion_hit = {
+	if = {
+		limit = {
+			exists = from
+			from = { exists = controller }
+			exists = solar_system
+		}
+		solar_system = {
+			every_ship_in_system = {
+				limit = {
+					NOT = { is_same_value = root }
+					is_in_combat = yes
+					is_disabled = no
+					# ships that are protected against area weapons (same modifier as in the Kuat mod and Ancient Empire)
+					NOT = { check_modifier_value = { modifier = ag_ship_aoe_damage_reduction value > 0 } }
+					distance = {
+						source = root
+						max_distance <= @kuat_dc_oblivion_blast_radius
+						same_solar_system = yes
+					}
+					exists = controller
+					controller = { is_hostile = root.from.controller }
+				}
+				if = {
+					limit = { has_max_hp < @kuat_dc_oblivion_blast_hull }
+					kuat_dc_oblivion_destroy_ship = yes
+				}
+				else = { reduce_hp_percent = @kuat_dc_oblivion_blast_loss }
+			}
+		}
+		kuat_dc_oblivion_destroy_ship = yes
+	}
+}
+
+# ship scope. The kill counts for the dreadnought. Ships that cannot die (set_disable_at_health) are only disabled
+kuat_dc_oblivion_destroy_ship = {
+	if = {
+		limit = { is_disabled = no }
+		repair_shield_amount = -92000000000000
+		repair_armor_amount = -92000000000000
+		damage_ship = {
+			amount = 92000000000000
+			attacker = root.from
+		}
+	}
+}
+
+# --- against a star
+# The game turns every ambient object at random. Both star effects face the same invisible marker, so the beam keeps its direction.
+# star scope. Puts the marker beside the star. angle (0-359) = side the beam comes from, the same for every shot. SHIP = the dreadnought
+kuat_dc_oblivion_set_aim = {
+	create_ambient_object = {
+		type = "kuat_dc_oblivion_marker"
+		location = this
+		use_3d_location = yes
+	}
+	last_created_ambient_object = {
+		set_ambient_object_flag = kuat_dc_oblivion_aim@$SHIP$
+		set_ambient_object_flag = kuat_dc_oblivion_aim_active
+		set_location = { target = prev distance = 200 angle = 90 }
+	}
+}
+
+# star scope. TYPE = ambient object, SHIP = the dreadnought
+kuat_dc_oblivion_star_effect = {
+	solar_system = {
+		random_system_ambient_object = {
+			limit = { has_ambient_object_flag = kuat_dc_oblivion_aim@$SHIP$ }
+			save_event_target_as = kuat_dc_oblivion_aim
+		}
+	}
+	if = {
+		limit = { exists = event_target:kuat_dc_oblivion_aim }
+		create_ambient_object = {
+			type = "$TYPE$"
+			location = this
+			use_3d_location = yes
+			entity_face_object = event_target:kuat_dc_oblivion_aim
+		}
+	}
+	else = {
+		create_ambient_object = {
+			type = "$TYPE$"
+			location = this
+			use_3d_location = yes
+		}
+	}
+	last_created_ambient_object = {
+		set_ambient_object_flag = kuat_dc_oblivion_effect@$SHIP$
+		set_ambient_object_flag = kuat_dc_oblivion_effect_active
+	}
+}
+
+# ship scope. Save the system as event_target:kuat_dc_oblivion_target first.
+# kuat_dc_oblivion_fire = { DAYS = @kuat_dc_oblivion_charge }
+kuat_dc_oblivion_fire = {
+	if = {
+		limit = {
+			kuat_dc_oblivion_is_ready = yes
+			exists = solar_system
+			exists = event_target:kuat_dc_oblivion_target
+			event_target:kuat_dc_oblivion_target = { kuat_dc_oblivion_valid_target = yes }
+			NOT = { solar_system = { is_same_value = event_target:kuat_dc_oblivion_target } }
+		}
+		save_event_target_as = kuat_dc_oblivion_ship
+		set_ship_flag = kuat_dc_oblivion_charging
+		set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_charging" }
+		add_modifier = { modifier = kuat_dc_oblivion_charging days = -1 }
+		event_target:kuat_dc_oblivion_target = {
+			set_star_flag = kuat_dc_oblivion_targeted
+			set_star_flag = kuat_dc_oblivion_target@event_target:kuat_dc_oblivion_ship
+			star = {
+				kuat_dc_oblivion_set_aim = { SHIP = event_target:kuat_dc_oblivion_ship }
+				kuat_dc_oblivion_star_effect = { TYPE = kuat_dc_oblivion_charge_star SHIP = event_target:kuat_dc_oblivion_ship }
+				planet_event = {
+					id = kuat_dc_oblivion.4
+					days = 5
+					scopes = { from = event_target:kuat_dc_oblivion_ship }
+				}
+			}
+			if = {
+				limit = { exists = space_owner }
+				space_owner = {
+					country_event = {
+						id = kuat_dc_oblivion.10
+						scopes = {
+							from = event_target:kuat_dc_oblivion_ship
+							fromfrom = event_target:kuat_dc_oblivion_target
+						}
+					}
+				}
+			}
+		}
+		ship_event = { id = kuat_dc_oblivion.1 days = $DAYS$ }
+	}
+}
+
+# ship scope. Picks an enemy system that is not a capital, better with colonies, and starts to charge
+kuat_dc_oblivion_pick_and_fire = {
+	if = {
+		limit = { kuat_dc_oblivion_is_ready = yes }
+		save_event_target_as = kuat_dc_oblivion_shooter
+		random_system = {
+			limit = {
+				kuat_dc_oblivion_valid_target = yes
+				is_capital_system = no
+				exists = space_owner
+				space_owner = {
+					is_country_type = default
+					is_hostile = event_target:kuat_dc_oblivion_shooter.owner
+				}
+			}
+			weights = {
+				base = 1
+				modifier = {
+					factor = 5
+					any_system_planet = { is_colony = yes }
+				}
+			}
+			save_event_target_as = kuat_dc_oblivion_target
+		}
+		kuat_dc_oblivion_fire = { DAYS = @kuat_dc_oblivion_charge }
+	}
+}
+
+# system scope: clears target flag and active beam/aim effects without requiring the shooter ship to still exist
+kuat_dc_oblivion_clear_system = {
+	remove_star_flag = kuat_dc_oblivion_targeted
+	every_system_ambient_object = {
+		limit = {
+			OR = {
+				has_ambient_object_flag = kuat_dc_oblivion_effect_active
+				has_ambient_object_flag = kuat_dc_oblivion_aim_active
+			}
+		}
+		destroy_ambient_object = this
+	}
+}
+
+# takes the marks and effects of one shot off again. SHIP = the dreadnought
+kuat_dc_oblivion_clear = {
+	every_system = {
+		limit = { has_star_flag = kuat_dc_oblivion_target@$SHIP$ }
+		remove_star_flag = kuat_dc_oblivion_target@$SHIP$
+		kuat_dc_oblivion_clear_system = yes
+	}
+}

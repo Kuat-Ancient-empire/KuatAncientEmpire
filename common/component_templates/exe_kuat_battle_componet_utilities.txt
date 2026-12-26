@@ -322,3 +322,175 @@ utility_component_template = {
 
 	ai_weight = { weight = 4000 }
 }
+
+# === Kuat DC: Drifter / Sleeper Utilities & Auras ===
+# small reactor for the light Drifter and Sleeper hulls
+utility_component_template = {
+	key = "KUAT_DC_LIGHT_REACTOR"
+	size = small
+	icon = "GFX_ship_part_reactor_5"
+	icon_frame = 1
+	power = 1000
+	component_set = "power_core"
+	hidden = yes
+	ai_weight = { weight = 0 }
+}
+
+# Core of a working Kobalos Tyrannos. The severed design does not have it, so the protocol stops with the link
+# armor and shields follow the hull, like the encoder of the Venator in the Kuat mod
+utility_component_template = {
+	key = "KUAT_DC_GUARDIAN_CORE"
+	size = aux
+	icon = "GFX_kuat_dc_part_guardian_core"
+	icon_frame = 1
+	power = 0
+	potential = { is_ship_size = kuat_dc_drifter_frigate_1 }
+	component_set = "KUAT_DC_GUARDIAN_CORE"
+	ship_modifier = {
+		# kuat_base_armor_and_shield divides the hull by this number
+		kuat_enigmatic_encoder_defender = @kuat_dc_guardian_plating_divisor
+		ship_shield_hardening_add = @kuat_dc_guardian_hardening
+		ship_armor_hardening_add = @kuat_dc_guardian_hardening
+	}
+	triggered_ship_modifier = {
+		potential = { always = yes }
+		ship_armor_add = 1
+		multiplier = value:kuat_base_armor_and_shield|kuat_modifier|ship_armor_mult|
+	}
+	triggered_ship_modifier = {
+		potential = { always = yes }
+		ship_shield_add = 1
+		multiplier = value:kuat_base_armor_and_shield|kuat_modifier|ship_shield_mult|
+	}
+	ai_weight = { weight = 0 }
+}
+
+# Aura components of the Drifters (for Kobalos Tyrannos and big Drifter ships)
+utility_component_template = {
+	key = "KUAT_DC_AURA_PHALANX"
+	size = aux
+	icon = "GFX_kuat_dc_part_phalanx_field"
+	icon_frame = 1
+	power = 0
+	potential = {
+		OR = {
+			is_ship_size = kuat_dc_drifter_frigate_1
+			is_ship_size = Drift_Crusier
+			is_ship_size = Drift_Battleship
+			is_ship_size = Drift_Flagship
+		}
+	}
+	component_set = "KUAT_DC_AURA_PHALANX"
+	friendly_aura = {
+		name = "aura_kuat_dc_phalanx"
+		system_wide = yes
+		apply_on = ships
+		stack_info = {
+			id = kuat_dc_phalanx
+			priority = 20
+		}
+		modifier = {
+			ship_damage_reduction_mult = @kuat_dc_phalanx_damage_reduction
+			ship_shield_hardening_add = @kuat_dc_phalanx_hardening
+			ship_armor_hardening_add = @kuat_dc_phalanx_hardening
+		}
+	}
+	ai_weight = { weight = 0 }
+}
+
+utility_component_template = {
+	key = "KUAT_DC_AURA_WARCRY"
+	size = aux
+	icon = "GFX_kuat_dc_part_warcry_beacon"
+	icon_frame = 1
+	power = 0
+	potential = {
+		OR = {
+			is_ship_size = kuat_dc_drifter_frigate_1
+			is_ship_size = Drift_Crusier
+			is_ship_size = Drift_Battleship
+			is_ship_size = Drift_Flagship
+		}
+	}
+	component_set = "KUAT_DC_AURA_WARCRY"
+	friendly_aura = {
+		name = "aura_kuat_dc_warcry"
+		system_wide = yes
+		apply_on = ships
+		stack_info = {
+			id = kuat_dc_warcry
+			priority = 20
+		}
+		modifier = {
+			ship_fire_rate_mult = @kuat_dc_warcry_fire_rate
+			ship_weapon_range_mult = @kuat_dc_warcry_range
+			ship_tracking_add = @kuat_dc_warcry_tracking
+		}
+	}
+	ai_weight = { weight = 0 }
+}
+
+utility_component_template = {
+	key = "KUAT_DC_AURA_MENDER"
+	size = aux
+	icon = "GFX_kuat_dc_part_regeneration_field"
+	icon_frame = 1
+	power = 0
+	potential = {
+		OR = {
+			is_ship_size = kuat_dc_drifter_frigate_1
+			is_ship_size = Drift_Crusier
+			is_ship_size = Drift_Battleship
+			is_ship_size = Drift_Flagship
+		}
+	}
+	component_set = "KUAT_DC_AURA_MENDER"
+	friendly_aura = {
+		name = "aura_kuat_dc_mender"
+		system_wide = yes
+		apply_on = ships
+		stack_info = {
+			id = kuat_dc_mender
+			priority = 20
+		}
+		modifier = {
+			ship_hull_regen_add_perc = @kuat_dc_mender_regen
+			ship_armor_regen_add_perc = @kuat_dc_mender_regen
+			ship_shield_regen_add_perc = @kuat_dc_mender_regen
+		}
+	}
+	ai_weight = { weight = 0 }
+}
+
+utility_component_template = {
+	key = "KUAT_DC_AURA_JAMMER"
+	size = aux
+	icon = "GFX_kuat_dc_part_stasis_web"
+	icon_frame = 1
+	power = 0
+	potential = {
+		OR = {
+			is_ship_size = kuat_dc_drifter_frigate_1
+			is_ship_size = Drift_Crusier
+			is_ship_size = Drift_Battleship
+			is_ship_size = Drift_Flagship
+		}
+	}
+	component_set = "KUAT_DC_AURA_JAMMER"
+	hostile_aura = {
+		name = "aura_kuat_dc_jammer"
+		system_wide = yes
+		apply_on = ships
+		stack_info = {
+			id = kuat_dc_jammer
+			priority = 20
+		}
+		modifier = {
+			ship_fire_rate_mult = @kuat_dc_jammer_fire_rate
+			ship_evasion_mult = @kuat_dc_jammer_evasion
+			ship_speed_mult = @kuat_dc_jammer_speed
+			ship_shield_regen_add_perc = @kuat_dc_jammer_shield_regen
+		}
+	}
+	ai_weight = { weight = 0 }
+}
