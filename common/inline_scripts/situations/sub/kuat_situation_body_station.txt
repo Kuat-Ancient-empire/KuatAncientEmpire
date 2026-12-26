@@ -1,0 +1,63 @@
+inline_script = {
+	script = situations/kuat_situation_approach
+	NAME = situation_hositile_altitude_station
+	BG = GFX_situation_approach_bg_red
+	HAS_RESOURCES = yes
+	HAS_ALLOYS = no
+	ALLOYS = 0
+	PROD_SCOPE = owner
+	UPKEEP = 0.25
+	UPKEEP_SCOPE = owner
+	STAGE_CHECK = stage_1
+	SET_FLAG = no
+	TARGET_MOD = no
+}
+inline_script = {
+	script = situations/kuat_situation_approach
+	NAME = situation_netural_altitude_station
+	BG = GFX_situation_approach_bg_yellow
+	HAS_RESOURCES = yes
+	HAS_ALLOYS = yes
+	ALLOYS = 1
+	PROD_SCOPE = owner
+	UPKEEP = 0.25
+	UPKEEP_SCOPE = owner
+	STAGE_CHECK = stage_1
+	SET_FLAG = no
+	TARGET_MOD = no
+}
+inline_script = {
+	script = situations/kuat_situation_approach
+	NAME = situation_friendly_altitude_station
+	BG = GFX_situation_approach_bg_green
+	HAS_RESOURCES = yes
+	HAS_ALLOYS = yes
+	ALLOYS = 2
+	PROD_SCOPE = $FRIENDLY_PROD_SCOPE$
+	UPKEEP = 0.25
+	UPKEEP_SCOPE = owner
+	STAGE_CHECK = stage_1
+	SET_FLAG = no
+	TARGET_MOD = no
+}
+on_monthly = {
+	random_events = {
+		80 = 0
+		20 = $EVT_M1$
+	}
+}
+monthly_progress = {
+	base = 10
+	modifier = {
+		add = 12
+		desc = "situation_kuat_flagship_accept_us_desc"
+		current_situation_approach = situation_netural_altitude_station
+		has_situation_flag = kuat_counrsey
+	}
+	modifier = {
+		add = 20
+		desc = "situation_kuat_flagship_friendly_us_desc"
+		current_situation_approach = situation_friendly_altitude_station
+		has_situation_flag = kuat_acception_ai
+	}
+}

@@ -1,0 +1,51 @@
+inline_script = {
+	script = situations/kuat_situation_approach
+	NAME = situation_enlarge_research
+	BG = GFX_situation_approach_bg_green
+	HAS_RESOURCES = yes
+	HAS_ALLOYS = no
+	ALLOYS = 0
+	PROD_SCOPE = owner
+	UPKEEP = 0.25
+	UPKEEP_SCOPE = owner
+	STAGE_CHECK = stage_1
+	SET_FLAG = no
+	TARGET_MOD = no
+}
+inline_script = {
+	script = situations/kuat_situation_approach
+	NAME = situation_reduce_research
+	BG = GFX_situation_approach_bg_yellow
+	HAS_RESOURCES = yes
+	HAS_ALLOYS = no
+	ALLOYS = 0
+	PROD_SCOPE = owner
+	UPKEEP = 0.125
+	UPKEEP_SCOPE = owner
+	STAGE_CHECK = stage_1
+	SET_FLAG = no
+	TARGET_MOD = no
+}
+on_monthly = {
+	random_events = {
+		40 = 0
+		20 = $EVT_M1$
+		20 = $EVT_M2$
+		20 = $EVT_M3$
+	}
+}
+monthly_progress = {
+	base = 9.6
+	modifier = {
+		add = 3.4
+		desc = "situation_facility_research_processing_faster_desc"
+		current_situation_approach = situation_enlarge_research
+		has_situation_flag = kuat_research_quickly
+	}
+	modifier = {
+		add = -3.4
+		desc = "situation_facility_research_processing_slower_desc"
+		current_situation_approach = situation_reduce_research
+		has_situation_flag = kuat_research_slowly
+	}
+}
