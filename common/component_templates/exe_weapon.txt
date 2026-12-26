@@ -1712,3 +1712,106 @@ weapon_component_template = {
 	potential = { is_ship_size = Drift_Flagship }
 	ai_weight = { weight = 0 }
 }
+
+# === Kuat DC：CONCORD 舰载机（苍鹰山号与 Sacribis 使用） ===
+# 数值参考 TIE 猎手与 TIE 防御者，仅供事件设计装配（hidden、无科技前置）
+# 蜻蜓战斗机：优先拦截敌方舰载机与导弹；行为复用 EXE_fighters_behavior（盘旋缠斗）
+strike_craft_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_strikecraft
+		KEY = "KUAT_DC_CONCORD_DRAGONFLY"
+		ICON = "GFX_kuat_dc_part_concord_dragonfly"
+		ENTITY = "kuat_dc_concord_dragonfly_entity"
+		BEHAVIOR = "EXE_fighters_behavior"
+		SIZE = large
+		WEAPON_TYPE = point_defence
+		MULT = 3
+		TFT = 2.0
+		RANGE = 25
+		SET = "KUAT_DC_CONCORD_DRAGONFLY"
+		WEAPON_PROJECTILE = "strike_craft_laser_1"
+
+		INLINE = kuat_stricrafte_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = yes
+
+		count = 4
+		regeneration_per_day = 0.25
+		launch_time = 0.9
+		engagement_range = 1200
+		accuracy = 1.0
+		tracking = 1.0
+		health = 220
+		armor = 80
+		shield = 120
+		evasion = 0.82
+		speed = 700
+		rotation_speed = 0.22
+		acceleration = 1.3
+
+		kuat_base_type = none
+	}
+	size_damage_factor = 0.05
+	point_defence_targets = { "strike_craft" "missile" }
+	shield_penetration = 1
+	armor_penetration = 1
+	hidden = yes
+	tags = { weapon_type_energy weapon_type_strike_craft l_slot weapon_type_kuat_strikcrafe_scale }
+	ai_tags = { weapon_role_point_defense }
+	ai_weight = { weight = 0 }
+}
+
+# 螳螂轰炸机：慢而耐打，专打大型舰船；行为复用 EXE_hunter_behavior（反复俯冲穿越）
+strike_craft_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_strikecraft
+		KEY = "KUAT_DC_CONCORD_MANTIS"
+		ICON = "GFX_kuat_dc_part_concord_mantis"
+		ENTITY = "kuat_dc_concord_mantis_entity"
+		BEHAVIOR = "EXE_hunter_behavior"
+		SIZE = large
+		WEAPON_TYPE = instant
+		MULT = 12
+		TFT = 3.0
+		RANGE = 30
+		SET = "KUAT_DC_CONCORD_MANTIS"
+		WEAPON_PROJECTILE = "kuat_dc_concord_bomber_beam"
+
+		INLINE = kuat_stricrafte_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = yes
+
+		count = 3
+		regeneration_per_day = 0.12
+		launch_time = 1.4
+		engagement_range = 1200
+		accuracy = 1.0
+		tracking = 0.6
+		health = 420
+		armor = 220
+		shield = 260
+		evasion = 0.6
+		speed = 520
+		rotation_speed = 0.1
+		acceleration = 0.85
+
+		kuat_base_type = none
+	}
+	size_damage_factor = 0.25
+	shield_penetration = 1
+	armor_penetration = 1
+	hidden = yes
+	tags = { weapon_type_energy weapon_type_strike_craft l_slot weapon_type_kuat_strikcrafe_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
+	ai_weight = { weight = 0 }
+}

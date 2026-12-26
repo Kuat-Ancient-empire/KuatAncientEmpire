@@ -1,0 +1,61 @@
+# CONCORD 航母「苍鹰山号」实体；框架 scale = 3.75 时舰长约 180
+entity = {
+	name = "kuat_dc_concord_hawk_mountain_frame_entity"
+	pdxmesh = "arthropoid_01_titan_frame_mesh"
+	default_state = "idle"
+	scale = 3.75
+	state = { name = "idle" animation = "idle"
+
+		start_event = { trigger_once = yes sound = { soundeffect = "amb_titan_ship_hum_01" } }
+		start_event = { trigger_once = yes sound = { soundeffect = "amb_titan_ship_hum_02" } }
+		start_event = { trigger_once = yes sound = { soundeffect = "amb_titan_ship_hum_03" } }
+
+	}
+	state = { name = "moving" animation = "idle"
+		event =  { trigger_once = yes sound = { soundeffect = "moving_out_titan" } }
+	}
+	state = { name = "death" animation = "death" looping = no
+		event = { time = 2.5 node = "explosion_locator_01" particle = "kuat_s_explosion_particle" keep_particle = yes trigger_once = yes sound = { soundeffect = "ship_explosion" } }
+		event = { time = 3.5 node = "explosion_locator_02" particle = "kuat_s_explosion_particle" keep_particle = yes trigger_once = yes sound = { soundeffect = "ship_explosion" } }
+		event = { time = 5.5 node = "explosion_locator_03" particle = "kuat_s_explosion_particle" keep_particle = yes trigger_once = yes sound = { soundeffect = "ship_explosion" } }
+		event = { time = 7.5 node = "explosion_locator_04" particle = "kuat_s_explosion_particle" keep_particle = yes trigger_once = yes sound = { soundeffect = "ship_explosion" } }
+		event = { time = 9.5 node = "explosion_locator_05" particle = "kuat_s_explosion_particle" keep_particle = yes trigger_once = yes sound = { soundeffect = "ship_explosion" } }
+		event = { time = 12.5 node = "ship_main" particle = "kuat_sd_explosion_particle" keep_particle = yes trigger_once = yes sound = { soundeffect = "amb_titan_ship_death" } }
+	}
+}
+
+entity = {
+	name = "kuat_dc_concord_hawk_mountain_section_entity"
+	pdxmesh = "kuat_dc_concord_hawk_mountain_mesh"
+	default_state = idle
+
+	# 舰载机出击点 9–24（1–8 已在模型内）：9–20 甲板跑道，21–22 两侧闸门，23–24 升降台
+	locator = { name = "strike_craft_09" position = { 1.05 2.75 -21.0 } }
+	locator = { name = "strike_craft_10" position = { -1.05 2.75 -21.0 } }
+	locator = { name = "strike_craft_11" position = { 1.05 2.75 -18.3 } }
+	locator = { name = "strike_craft_12" position = { -1.05 2.75 -18.3 } }
+	locator = { name = "strike_craft_13" position = { 1.05 2.75 -15.6 } }
+	locator = { name = "strike_craft_14" position = { -1.05 2.75 -15.6 } }
+	locator = { name = "strike_craft_15" position = { 1.05 2.75 -10.4 } }
+	locator = { name = "strike_craft_16" position = { -1.05 2.75 -10.4 } }
+	locator = { name = "strike_craft_17" position = { 1.05 2.75 -7.8 } }
+	locator = { name = "strike_craft_18" position = { -1.05 2.75 -7.8 } }
+	locator = { name = "strike_craft_19" position = { 1.05 2.75 -5.2 } }
+	locator = { name = "strike_craft_20" position = { -1.05 2.75 -5.2 } }
+	locator = { name = "strike_craft_21" position = { 4.3 0.4 8.6 } }
+	locator = { name = "strike_craft_22" position = { -4.3 0.4 8.6 } }
+	locator = { name = "strike_craft_23" position = { 1.5 2.8 6.6 } }
+	locator = { name = "strike_craft_24" position = { 1.5 2.8 11.6 } }
+
+	state = { name = "idle"
+		start_event = { trigger_once = yes sound = { soundeffect = "amb_titan_ship_hum_01" } }
+	}
+	state = { name = "moving"  state_time = 5
+		event =  { trigger_once = yes sound = { soundeffect = "moving_out_titan" } }
+	}
+	state = { name = "death"  state_time = 5 looping = no }
+	# 保留贴图中的灯光颜色，不随帝国旗帜重新着色
+	game_data = {
+		emissive_recolor_crunch = 0.0
+	}
+}

@@ -1067,3 +1067,100 @@ country_event = {
 		}
 	}
 }
+
+# --- CONCORD 航母与舰载机测试事件（控制台手动触发，不会在正常对局中自动触发）
+# event kuat_testing.35 - 测试：生成己方苍鹰山号（24 队舰载机）对抗 1 战列 + 4 巡洋敌军
+country_event = {
+	id = kuat_testing.35
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		create_country = {
+			name = "NAME_kuat_dc_test_enemy"
+			type = faction
+			auto_delete = yes
+			flag = {
+				icon = { category = "Drft" file = "Logo_faction_drifters.dds" }
+				background = { category = "backgrounds" file = "00_solid.dds" }
+				colors = { "black" "black" "null" "null" }
+			}
+			effect = {
+				save_event_target_as = kuat_dc_test_enemy
+				establish_communications_no_message = root
+				set_faction_hostility = { target = root set_hostile = yes }
+			}
+		}
+		create_fleet = {
+			name = "NAME_kuat_dc_concord_hawk_mountain"
+			effect = {
+				set_owner = root
+				create_ship = { name = "NAME_kuat_dc_concord_hawk_mountain" design = "NAME_kuat_dc_concord_hawk_mountain" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 90 angle = 200 }
+				set_fleet_stance = aggressive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "Name_boss_crisis_DB_BOSS"
+			effect = {
+				set_owner = event_target:kuat_dc_test_enemy
+				create_ship = { name = "Name_boss_crisis_DB_BOSS" design = "Name_boss_crisis_DB_BOSS" prefix = no upgradable = no }
+				while = {
+					count = 4
+					create_ship = { name = "Name_boss_crisis_DC_BOSS" design = "Name_boss_crisis_DC_BOSS" prefix = no upgradable = no }
+				}
+				set_location = { target = root.capital_scope distance = 260 angle = 200 }
+				set_fleet_stance = aggressive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+	}
+}
+
+# event kuat_testing.36 - 测试：生成己方 Sacribis（6 队舰载机）对抗 1 战列 + 4 巡洋敌军
+country_event = {
+	id = kuat_testing.36
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		create_country = {
+			name = "NAME_kuat_dc_test_enemy"
+			type = faction
+			auto_delete = yes
+			flag = {
+				icon = { category = "Drft" file = "Logo_faction_drifters.dds" }
+				background = { category = "backgrounds" file = "00_solid.dds" }
+				colors = { "black" "black" "null" "null" }
+			}
+			effect = {
+				save_event_target_as = kuat_dc_test_enemy
+				establish_communications_no_message = root
+				set_faction_hostility = { target = root set_hostile = yes }
+			}
+		}
+		create_fleet = {
+			name = "Name_boss_crisis_SPF_BOSS"
+			effect = {
+				set_owner = root
+				create_ship = { name = "Name_boss_crisis_SPF_BOSS" design = "Name_boss_crisis_SPF_BOSS" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 90 angle = 200 }
+				set_fleet_stance = aggressive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "Name_boss_crisis_DB_BOSS"
+			effect = {
+				set_owner = event_target:kuat_dc_test_enemy
+				create_ship = { name = "Name_boss_crisis_DB_BOSS" design = "Name_boss_crisis_DB_BOSS" prefix = no upgradable = no }
+				while = {
+					count = 4
+					create_ship = { name = "Name_boss_crisis_DC_BOSS" design = "Name_boss_crisis_DC_BOSS" prefix = no upgradable = no }
+				}
+				set_location = { target = root.capital_scope distance = 260 angle = 200 }
+				set_fleet_stance = aggressive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+	}
+}
