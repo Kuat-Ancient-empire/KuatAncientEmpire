@@ -1,0 +1,36 @@
+# Base of the CONCORD fleet: the Fortizar of the DED with its garrison beside it. Background only: the citadel has no function and cannot be attacked
+# system scope. OWNER = country, ANGLE and DISTANCE = place in the system, seen from the star. The citadel is 302 long, keep DISTANCE above 200
+# kuat_dc_ded_base = { OWNER = root ANGLE = 75 DISTANCE = 240 }
+kuat_dc_ded_base = {
+	spawn_megastructure = {
+		type = kuat_dc_ded_fortizar
+		orbit_angle = $ANGLE$
+		orbit_distance = $DISTANCE$
+		owner = $OWNER$
+	}
+	random_system_megastructure = {
+		limit = { is_megastructure_type = kuat_dc_ded_fortizar }
+		save_event_target_as = kuat_dc_ded_citadel
+	}
+	if = {
+		limit = { exists = event_target:kuat_dc_ded_citadel }
+		create_fleet = {
+			name = "NAME_kuat_dc_ded_garrison"
+			effect = {
+				set_owner = $OWNER$
+				create_ship = { name = "Name_boss_crisis_SPF_BOSS" design = "Name_boss_crisis_SPF_BOSS" prefix = no upgradable = no }
+				while = {
+					count = 2
+					create_ship = { name = "Name_boss_crisis_SP_BOSS" design = "Name_boss_crisis_SP_BOSS" prefix = no upgradable = no }
+				}
+				while = {
+					count = 6
+					create_ship = { name = "Name_boss_crisis_SPC_BOSS" design = "Name_boss_crisis_SPC_BOSS" prefix = no upgradable = no }
+				}
+				set_location = { target = event_target:kuat_dc_ded_citadel distance = 190 angle = 90 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_ded_garrison
+			}
+		}
+	}
+}
