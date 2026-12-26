@@ -38,7 +38,12 @@ ship_event = {
 		}
 		kuat_dc_oblivion_clear = { SHIP = root }
 		if = {
-			limit = { exists = event_target:kuat_dc_oblivion_target }
+			limit = {
+				exists = event_target:kuat_dc_oblivion_target
+				event_target:kuat_dc_oblivion_target = {
+					NOT = { kuat_dc_oblivion_is_protected_system = yes }
+				}
+			}
 			event_target:kuat_dc_oblivion_target = {
 				if = {
 					limit = { exists = space_owner }
@@ -72,7 +77,13 @@ ship_event = {
 		remove_modifier = kuat_dc_oblivion_charging
 		remove_ship_flag = kuat_dc_oblivion_charging
 		set_timed_ship_flag = { flag = kuat_dc_oblivion_cooldown days = @kuat_dc_oblivion_cooldown }
-		set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance" }
+		if = {
+			limit = { has_ship_flag = kuat_dc_oblivion_is_test_design }
+			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_test" }
+		}
+		else = {
+			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance" }
+		}
 	}
 }
 
@@ -101,6 +112,51 @@ country_event = {
 					id = kuat_dc_oblivion.12
 					scopes = { fromfrom = event_target:kuat_dc_oblivion_target }
 				}
+			}
+		}
+	}
+}
+
+# Fallback watchdog on the target star: cleans up flags and beam effects if the dreadnought is removed by script
+# (e.g. destroy_ship / delete_fleet) where on_ship_destroyed_victim does not fire. FROM = shooter ship
+planet_event = {
+	id = kuat_dc_oblivion.4
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = solar_system
+		solar_system = { has_star_flag = kuat_dc_oblivion_targeted }
+	}
+	immediate = {
+		if = {
+			limit = {
+				OR = {
+					NOT = { exists = from }
+					from = { NOT = { has_ship_flag = kuat_dc_oblivion_charging } }
+				}
+			}
+			solar_system = {
+				if = {
+					limit = { exists = from }
+					remove_star_flag = kuat_dc_oblivion_target@from
+				}
+				kuat_dc_oblivion_clear_system = yes
+				if = {
+					limit = { exists = space_owner }
+					space_owner = {
+						country_event = {
+							id = kuat_dc_oblivion.12
+							scopes = { fromfrom = prev }
+						}
+					}
+				}
+			}
+		}
+		else = {
+			planet_event = {
+				id = kuat_dc_oblivion.4
+				days = 5
+				scopes = { from = from }
 			}
 		}
 	}

@@ -80,7 +80,15 @@ country_event = {
 			}
 		}
 		if = {
-			limit = { exists = event_target:kuat_dc_oblivion_target }
+			limit = {
+				exists = event_target:kuat_dc_oblivion_target
+				event_target:kuat_dc_oblivion_target = {
+					OR = {
+						NOT = { exists = space_owner }
+						space_owner = { NOT = { is_same_value = root } }
+					}
+				}
+			}
 			country_event = {
 				id = kuat_dc_oblivion.10
 				scopes = { from = event_target:kuat_dc_test_shooter fromfrom = event_target:kuat_dc_oblivion_target }
@@ -134,7 +142,15 @@ country_event = {
 			}
 		}
 		if = {
-			limit = { exists = event_target:kuat_dc_oblivion_target }
+			limit = {
+				exists = event_target:kuat_dc_oblivion_target
+				event_target:kuat_dc_oblivion_target = {
+					OR = {
+						NOT = { exists = space_owner }
+						space_owner = { NOT = { is_same_value = root } }
+					}
+				}
+			}
 			country_event = {
 				id = kuat_dc_oblivion.10
 				scopes = { from = event_target:kuat_dc_test_shooter fromfrom = event_target:kuat_dc_oblivion_target }
@@ -152,6 +168,21 @@ country_event = {
 		every_system = {
 			every_ship_in_system = {
 				limit = { has_ship_flag = kuat_dc_oblivion_charging }
+				save_event_target_as = kuat_dc_test_aborted_ship
+				random_system = {
+					limit = { has_star_flag = kuat_dc_oblivion_target@event_target:kuat_dc_test_aborted_ship }
+					remove_star_flag = kuat_dc_oblivion_target@event_target:kuat_dc_test_aborted_ship
+					kuat_dc_oblivion_clear_system = yes
+					if = {
+						limit = { exists = space_owner }
+						space_owner = {
+							country_event = {
+								id = kuat_dc_oblivion.12
+								scopes = { fromfrom = prev }
+							}
+						}
+					}
+				}
 				destroy_ship = this
 			}
 		}
@@ -183,7 +214,13 @@ country_event = {
 			name = "NAME_kuat_dc_drift_flagship_lance"
 			effect = {
 				set_owner = root
-				create_ship = { name = "NAME_kuat_dc_drift_flagship_lance" design = "NAME_kuat_dc_drift_flagship_lance_test" prefix = no upgradable = no }
+				create_ship = {
+					name = "NAME_kuat_dc_drift_flagship_lance"
+					design = "NAME_kuat_dc_drift_flagship_lance_test"
+					prefix = no
+					upgradable = no
+					effect = { set_ship_flag = kuat_dc_oblivion_is_test_design }
+				}
 				set_location = { target = root.capital_scope distance = 90 angle = 200 }
 				set_fleet_stance = aggressive
 				set_fleet_flag = kuat_dc_test_fleet

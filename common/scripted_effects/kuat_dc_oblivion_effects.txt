@@ -5,6 +5,7 @@ kuat_dc_oblivion_hit = {
 	if = {
 		limit = {
 			exists = from
+			from = { exists = controller }
 			exists = solar_system
 		}
 		solar_system = {
@@ -38,10 +39,10 @@ kuat_dc_oblivion_hit = {
 kuat_dc_oblivion_destroy_ship = {
 	if = {
 		limit = { is_disabled = no }
-		repair_shield_amount = -1000000000
-		repair_armor_amount = -1000000000
+		repair_shield_amount = -92000000000000
+		repair_armor_amount = -92000000000000
 		damage_ship = {
-			amount = 1000000000
+			amount = 92000000000000
 			attacker = root.from
 		}
 	}
@@ -58,6 +59,7 @@ kuat_dc_oblivion_set_aim = {
 	}
 	last_created_ambient_object = {
 		set_ambient_object_flag = kuat_dc_oblivion_aim@$SHIP$
+		set_ambient_object_flag = kuat_dc_oblivion_aim_active
 		set_location = { target = prev distance = 200 angle = 90 }
 	}
 }
@@ -86,7 +88,10 @@ kuat_dc_oblivion_star_effect = {
 			use_3d_location = yes
 		}
 	}
-	last_created_ambient_object = { set_ambient_object_flag = kuat_dc_oblivion_effect@$SHIP$ }
+	last_created_ambient_object = {
+		set_ambient_object_flag = kuat_dc_oblivion_effect@$SHIP$
+		set_ambient_object_flag = kuat_dc_oblivion_effect_active
+	}
 }
 
 # ship scope. Save the system as event_target:kuat_dc_oblivion_target first.
@@ -110,6 +115,11 @@ kuat_dc_oblivion_fire = {
 			star = {
 				kuat_dc_oblivion_set_aim = { SHIP = event_target:kuat_dc_oblivion_ship }
 				kuat_dc_oblivion_star_effect = { TYPE = kuat_dc_oblivion_charge_star SHIP = event_target:kuat_dc_oblivion_ship }
+				planet_event = {
+					id = kuat_dc_oblivion.4
+					days = 5
+					scopes = { from = event_target:kuat_dc_oblivion_ship }
+				}
 			}
 			if = {
 				limit = { exists = space_owner }
@@ -156,20 +166,25 @@ kuat_dc_oblivion_pick_and_fire = {
 	}
 }
 
+# system scope: clears target flag and active beam/aim effects without requiring the shooter ship to still exist
+kuat_dc_oblivion_clear_system = {
+	remove_star_flag = kuat_dc_oblivion_targeted
+	every_system_ambient_object = {
+		limit = {
+			OR = {
+				has_ambient_object_flag = kuat_dc_oblivion_effect_active
+				has_ambient_object_flag = kuat_dc_oblivion_aim_active
+			}
+		}
+		destroy_ambient_object = this
+	}
+}
+
 # takes the marks and effects of one shot off again. SHIP = the dreadnought
 kuat_dc_oblivion_clear = {
 	every_system = {
 		limit = { has_star_flag = kuat_dc_oblivion_target@$SHIP$ }
 		remove_star_flag = kuat_dc_oblivion_target@$SHIP$
-		remove_star_flag = kuat_dc_oblivion_targeted
-		every_system_ambient_object = {
-			limit = {
-				OR = {
-					has_ambient_object_flag = kuat_dc_oblivion_effect@$SHIP$
-					has_ambient_object_flag = kuat_dc_oblivion_aim@$SHIP$
-				}
-			}
-			destroy_ambient_object = this
-		}
+		kuat_dc_oblivion_clear_system = yes
 	}
 }

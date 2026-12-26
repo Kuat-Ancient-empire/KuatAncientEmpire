@@ -9,12 +9,22 @@ kuat_dc_oblivion_is_ready = {
 	}
 }
 
-# system scope: can the star of this system be shot. A system with the flag kuat_dc_oblivion_immune is safe (hive and military base have it)
+# system scope: reuse Starkiller Base system protection rules (plus Kuat core/initial systems and cracked stars)
+kuat_dc_oblivion_is_protected_system = {
+	OR = {
+		is_star_class = sc_kuat
+		kuat_is_kuat_system = yes
+		has_star_flag = kuat_cannot_be_hit_by_starkillerbase
+		has_star_flag = kuat_galatic_empire_e_area_system
+		has_star_flag = star_cracked
+	}
+}
+
+# system scope: can the star of this system be shot
 kuat_dc_oblivion_valid_target = {
 	any_system_planet = { is_primary_star = yes }
 	NOR = {
-		has_star_flag = star_cracked
-		has_star_flag = kuat_dc_oblivion_immune
+		kuat_dc_oblivion_is_protected_system = yes
 		has_star_flag = kuat_dc_oblivion_targeted
 	}
 }

@@ -142,6 +142,22 @@ country_event = {
 					limit = {
 						exists = owner
 						NOT = { owner = { is_same_value = root } }
+						NOT = {
+							prev = {
+								any_ship_in_system = {
+									kuat_dc_is_active_guardian = yes
+									is_in_combat = yes
+									exists = owner
+									owner = {
+										NOT = { is_same_value = root }
+										OR = {
+											is_hostile = prevprevprev.owner
+											is_at_war_with = prevprevprev.owner
+										}
+									}
+								}
+							}
+						}
 					}
 					kuat_dc_guardian_clear_press = yes
 				}
