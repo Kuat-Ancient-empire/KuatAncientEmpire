@@ -2628,54 +2628,6 @@ kuat_dc_hoplite_restore = {
 
 # Oblivion Lance
 
-# --- in battle, called by on_hit. THIS / ROOT = ship that was hit, FROM = dreadnought
-kuat_dc_oblivion_hit = {
-	if = {
-		limit = {
-			exists = from
-			from = { exists = controller }
-			exists = solar_system
-		}
-		solar_system = {
-			every_ship_in_system = {
-				limit = {
-					NOT = { is_same_value = root }
-					is_in_combat = yes
-					is_disabled = no
-					# ships that are protected against area weapons (same modifier as in the Kuat mod and Ancient Empire)
-					NOT = { check_modifier_value = { modifier = ag_ship_aoe_damage_reduction value > 0 } }
-					distance = {
-						source = root
-						max_distance <= @kuat_dc_oblivion_blast_radius
-						same_solar_system = yes
-					}
-					exists = controller
-					controller = { is_hostile = root.from.controller }
-				}
-				if = {
-					limit = { has_max_hp < @kuat_dc_oblivion_blast_hull }
-					kuat_dc_oblivion_destroy_ship = yes
-				}
-				else = { reduce_hp_percent = @kuat_dc_oblivion_blast_loss }
-			}
-		}
-		kuat_dc_oblivion_destroy_ship = yes
-	}
-}
-
-# ship scope. The kill counts for the dreadnought. Ships that cannot die (set_disable_at_health) are only disabled
-kuat_dc_oblivion_destroy_ship = {
-	if = {
-		limit = { is_disabled = no }
-		repair_shield_amount = -92000000000000
-		repair_armor_amount = -92000000000000
-		damage_ship = {
-			amount = 92000000000000
-			attacker = root.from
-		}
-	}
-}
-
 # --- against a star
 # The game turns every ambient object at random. Both star effects face the same invisible marker, so the beam keeps its direction.
 # star scope. Puts the marker beside the star. angle (0-359) = side the beam comes from, the same for every shot. SHIP = the dreadnought

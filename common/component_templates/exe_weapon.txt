@@ -1671,45 +1671,42 @@ weapon_component_template = {
 	ai_weight = { weight = 0 }
 }
 
-# Oblivion Lance: superweapon of the Drifter dreadnought. Two uses:
-# in battle: like the Eternal Ray of the Kuat mod, a hit destroys the target and small ships around it (kuat_dc_oblivion_hit)
-# against a star in another system: like the star killer of Ancient Empire (kuat_dc_oblivion_effects.txt, kuat_dc_oblivion_events.txt)
+# Oblivion Lance: superweapon of the Drifter dreadnought (reusing kuat_component_weapon_superlazer).
+# Against a star in another system: see kuat_dc_oblivion_fire in kuat_kuat_standard_effects.txt and kuat_extramonster_expand.61-.67
 weapon_component_template = {
-	key = "KUAT_DC_OBLIVION_LANCE"
-	icon = "GFX_kuat_dc_part_oblivion_lance"
-	icon_frame = 1
-	size = titanic
-	type = instant
-	power = -100
-	prio_projectile = yes
-	damage = {
-		min = @kuat_dc_aether_damage
-		max = @kuat_dc_aether_damage
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_superlazer
+		KEY = "KUAT_DC_OBLIVION_LANCE"
+		ICON = "GFX_kuat_dc_part_oblivion_lance"
+		SIZE = titanic
+		POWER = -100
+		MULT = 200000
+		WINDUP_MIN = 200
+		WINDUP_MAX = 200
+		HAS_FIRING_ARC = yes
+		FIRING_ARC = @[ 800 / 20 ]
+		MIN_RANGE = @[ 800 / 20 ]
+		ACCURACY = 0.75
+		TRACKING = 0.05
+		TFT = 500
+		RANGE = 800
+		SET = "KUAT_DC_OBLIVION_LANCE"
+		WEAPON_PROJECTILE = "kuat_dc_oblivion_beam"
+
+		INLINE = kuat_exe_superlazer_destroyed
+		kuat_damage_max = 92000000000000
+		kuat_weapon_damage_buff = 1
+		kuat_slot = t
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = no
+
+		kuat_base_type = aoe
+		ON_HIT_TYPE = aoe
 	}
-	windup = {
-		min = @kuat_dc_oblivion_windup_min
-		max = @kuat_dc_oblivion_windup_max
-	}
-	total_fire_time = @kuat_dc_oblivion_fire_time
-	firing_arc = 40
-	min_range = 40
-	range = @kuat_dc_oblivion_range
-	accuracy = 0.75
-	tracking = 0.05
-	armor_penetration = 10
-	shield_penetration = 10
-	target_type = target_enemies
-	target_focus = single
-	component_set = "KUAT_DC_OBLIVION_LANCE"
-	projectile_gfx = "kuat_dc_oblivion_beam"
-	military_power_multiplier = 0.01
 	ship_limit = 1
-	tags = { weapon_type_energy t_slot }
-	ai_tags = { weapon_role_anti_hull }
 	potential = { is_ship_size = Drift_Flagship }
-	on_hit = {
-		hidden_effect = { kuat_dc_oblivion_hit = yes }
-		custom_tooltip = "KUAT_DC_OBLIVION_LANCE_TT"
-	}
 	ai_weight = { weight = 0 }
 }
