@@ -1,0 +1,180 @@
+# console tests only, nothing fires them by itself. The file can be deleted at any time
+namespace = kuat_dc_test
+
+# event kuat_dc_test.13 - the four kinds of the Kobalos Tyrannos (phalanx, warcry, mender, jammer) and one fodder frigate
+country_event = {
+	id = kuat_dc_test.13
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		create_fleet = {
+			name = "NAME_kuat_dc_hoplite_phalanx"
+			effect = {
+				set_owner = root
+				create_ship = { name = "NAME_kuat_dc_hoplite_phalanx" design = "NAME_kuat_dc_hoplite_phalanx" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 40 angle = 60 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "NAME_kuat_dc_hoplite_warcry"
+			effect = {
+				set_owner = root
+				create_ship = { name = "NAME_kuat_dc_hoplite_warcry" design = "NAME_kuat_dc_hoplite_warcry" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 40 angle = 90 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "NAME_kuat_dc_hoplite_mender"
+			effect = {
+				set_owner = root
+				create_ship = { name = "NAME_kuat_dc_hoplite_mender" design = "NAME_kuat_dc_hoplite_mender" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 40 angle = 120 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "NAME_kuat_dc_hoplite_jammer"
+			effect = {
+				set_owner = root
+				create_ship = { name = "NAME_kuat_dc_hoplite_jammer" design = "NAME_kuat_dc_hoplite_jammer" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 40 angle = 150 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "NAME_kuat_dc_drifter_frigate_2_drifter"
+			effect = {
+				set_owner = root
+				create_ship = { name = "NAME_kuat_dc_drifter_frigate_2_drifter" design = "NAME_kuat_dc_drifter_frigate_2_drifter" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 40 angle = 180 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+	}
+}
+
+# event kuat_dc_test.14 - a mixed Drifter fleet of your own: 1 cruiser, 4 Kobalos, 20 fodder frigates
+country_event = {
+	id = kuat_dc_test.14
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		create_fleet = {
+			name = "Name_boss_crisis_DC_BOSS"
+			effect = {
+				set_owner = root
+				create_ship = { name = "Name_boss_crisis_DC_BOSS" design = "Name_boss_crisis_DC_BOSS" prefix = no upgradable = no }
+				create_ship = { name = "NAME_kuat_dc_hoplite_phalanx" design = "NAME_kuat_dc_hoplite_phalanx" prefix = no upgradable = no }
+				create_ship = { name = "NAME_kuat_dc_hoplite_warcry" design = "NAME_kuat_dc_hoplite_warcry" prefix = no upgradable = no }
+				create_ship = { name = "NAME_kuat_dc_hoplite_mender" design = "NAME_kuat_dc_hoplite_mender" prefix = no upgradable = no }
+				create_ship = { name = "NAME_kuat_dc_hoplite_jammer" design = "NAME_kuat_dc_hoplite_jammer" prefix = no upgradable = no }
+				while = {
+					count = 20
+					create_ship = { name = "NAME_kuat_dc_drifter_frigate_2_drifter" design = "NAME_kuat_dc_drifter_frigate_2_drifter" prefix = no upgradable = no }
+				}
+				set_location = { target = root.capital_scope distance = 90 angle = 200 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+	}
+}
+
+# event kuat_dc_test.15 - the same fleet as an enemy in the home system. Destroy the cruiser to see the Kobalos lose their link
+country_event = {
+	id = kuat_dc_test.15
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		create_country = {
+			name = "NAME_kuat_dc_test_enemy"
+			type = faction
+			auto_delete = yes
+			flag = {
+				icon = { category = "Drft" file = "Logo_faction_drifters.dds" }
+				background = { category = "backgrounds" file = "00_solid.dds" }
+				colors = { "black" "black" "null" "null" }
+			}
+			effect = {
+				save_event_target_as = kuat_dc_test_enemy
+				establish_communications_no_message = root
+				set_faction_hostility = { target = root set_hostile = yes }
+			}
+		}
+		create_fleet = {
+			name = "Name_boss_crisis_DC_BOSS"
+			effect = {
+				set_owner = event_target:kuat_dc_test_enemy
+				create_ship = { name = "Name_boss_crisis_DC_BOSS" design = "Name_boss_crisis_DC_BOSS" prefix = no upgradable = no }
+				create_ship = { name = "NAME_kuat_dc_hoplite_phalanx" design = "NAME_kuat_dc_hoplite_phalanx" prefix = no upgradable = no }
+				create_ship = { name = "NAME_kuat_dc_hoplite_warcry" design = "NAME_kuat_dc_hoplite_warcry" prefix = no upgradable = no }
+				create_ship = { name = "NAME_kuat_dc_hoplite_mender" design = "NAME_kuat_dc_hoplite_mender" prefix = no upgradable = no }
+				create_ship = { name = "NAME_kuat_dc_hoplite_jammer" design = "NAME_kuat_dc_hoplite_jammer" prefix = no upgradable = no }
+				while = {
+					count = 20
+					create_ship = { name = "NAME_kuat_dc_drifter_frigate_2_drifter" design = "NAME_kuat_dc_drifter_frigate_2_drifter" prefix = no upgradable = no }
+				}
+				set_location = { target = root.capital_scope distance = 260 angle = 200 }
+				set_fleet_stance = aggressive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+	}
+}
+
+# event kuat_dc_test.16 - cuts the link of your own Kobalos by hand, fire it again to restore it
+country_event = {
+	id = kuat_dc_test.16
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = {
+				any_owned_ship = {
+					is_ship_size = kuat_dc_drifter_frigate_1
+					has_ship_flag = kuat_dc_hoplite_severed
+				}
+			}
+			every_owned_ship = {
+				limit = { is_ship_size = kuat_dc_drifter_frigate_1 }
+				kuat_dc_hoplite_restore = yes
+			}
+		}
+		else = {
+			every_owned_ship = {
+				limit = { is_ship_size = kuat_dc_drifter_frigate_1 }
+				kuat_dc_hoplite_sever = yes
+			}
+		}
+	}
+}
+
+# event kuat_dc_test.17 - heavy penalties on all your test ships for 360 days, fire it again to take them off.
+# In battle the working Kobalos cancel them
+country_event = {
+	id = kuat_dc_test.17
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { any_owned_ship = { has_modifier = kuat_dc_test_suppressed } }
+			every_owned_ship = {
+				limit = { has_modifier = kuat_dc_test_suppressed }
+				remove_modifier = kuat_dc_test_suppressed
+			}
+		}
+		else = {
+			every_owned_ship = {
+				limit = { fleet = { has_fleet_flag = kuat_dc_test_fleet } }
+				add_modifier = { modifier = kuat_dc_test_suppressed days = 360 }
+			}
+		}
+	}
+}

@@ -1,0 +1,28 @@
+# Core of a working Kobalos Tyrannos. The severed design does not have it, so the protocol stops with the link
+# armor and shields follow the hull, like the encoder of the Venator in the Kuat mod
+utility_component_template = {
+	key = "KUAT_DC_GUARDIAN_CORE"
+	size = aux
+	icon = "GFX_kuat_dc_part_guardian_core"
+	icon_frame = 1
+	power = 0
+	potential = { is_ship_size = kuat_dc_drifter_frigate_1 }
+	component_set = "KUAT_DC_GUARDIAN_CORE"
+	ship_modifier = {
+		# kuat_base_armor_and_shield divides the hull by this number
+		kuat_enigmatic_encoder_defender = @kuat_dc_guardian_plating_divisor
+		ship_shield_hardening_add = @kuat_dc_guardian_hardening
+		ship_armor_hardening_add = @kuat_dc_guardian_hardening
+	}
+	triggered_ship_modifier = {
+		potential = { always = yes }
+		ship_armor_add = 1
+		multiplier = value:kuat_base_armor_and_shield|kuat_modifier|ship_armor_mult|
+	}
+	triggered_ship_modifier = {
+		potential = { always = yes }
+		ship_shield_add = 1
+		multiplier = value:kuat_base_armor_and_shield|kuat_modifier|ship_shield_mult|
+	}
+	ai_weight = { weight = 0 }
+}
