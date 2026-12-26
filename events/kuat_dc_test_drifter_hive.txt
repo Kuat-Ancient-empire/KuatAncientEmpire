@@ -1,0 +1,132 @@
+# console tests only, nothing fires them by itself. The file can be deleted at any time
+namespace = kuat_dc_test
+
+# event kuat_dc_test.22 - new system with the Drifter hive and the Jove observatory, Drifter livery
+country_event = {
+	id = kuat_dc_test.22
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { exists = event_target:kuat_dc_drifter_hive_star }
+			clear_global_event_target = kuat_dc_drifter_hive_star
+		}
+		capital_scope = {
+			solar_system = {
+				save_event_target_as = kuat_dc_drifter_hive_anchor
+				spawn_system = {
+					min_distance >= 12
+					max_distance <= 40
+					initializer = kuat_dc_drifter_hive_system
+					hyperlane = no
+				}
+			}
+		}
+		if = {
+			limit = { exists = event_target:kuat_dc_drifter_hive_star }
+			event_target:kuat_dc_drifter_hive_star = {
+				set_surveyed = { surveyed = yes surveyor = root }
+				solar_system = {
+					add_hyperlane = { from = this to = event_target:kuat_dc_drifter_hive_anchor }
+					spawn_megastructure = {
+						type = kuat_dc_drifter_hive_drifter
+						coords_from = event_target:kuat_dc_drifter_hive_star
+						owner = root
+					}
+					spawn_megastructure = {
+						type = kuat_dc_jove_observatory_drifter
+						orbit_angle = 220
+						orbit_distance = 62
+						owner = root
+					}
+				}
+			}
+			clear_global_event_target = kuat_dc_drifter_hive_star
+		}
+		else = { log = "kuat_dc_test: no room for a new system within 40 units of the home system, the hive was not created" }
+	}
+}
+
+# event kuat_dc_test.23 - new system with the Drifter hive and the Jove observatory, original colours
+country_event = {
+	id = kuat_dc_test.23
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { exists = event_target:kuat_dc_drifter_hive_star }
+			clear_global_event_target = kuat_dc_drifter_hive_star
+		}
+		capital_scope = {
+			solar_system = {
+				save_event_target_as = kuat_dc_drifter_hive_anchor
+				spawn_system = {
+					min_distance >= 12
+					max_distance <= 40
+					initializer = kuat_dc_drifter_hive_system
+					hyperlane = no
+				}
+			}
+		}
+		if = {
+			limit = { exists = event_target:kuat_dc_drifter_hive_star }
+			event_target:kuat_dc_drifter_hive_star = {
+				set_surveyed = { surveyed = yes surveyor = root }
+				solar_system = {
+					add_hyperlane = { from = this to = event_target:kuat_dc_drifter_hive_anchor }
+					spawn_megastructure = {
+						type = kuat_dc_drifter_hive_native
+						coords_from = event_target:kuat_dc_drifter_hive_star
+						owner = root
+					}
+					spawn_megastructure = {
+						type = kuat_dc_jove_observatory_native
+						orbit_angle = 220
+						orbit_distance = 62
+						owner = root
+					}
+				}
+			}
+			clear_global_event_target = kuat_dc_drifter_hive_star
+		}
+		else = { log = "kuat_dc_test: no room for a new system within 40 units of the home system, the hive was not created" }
+	}
+}
+
+# event kuat_dc_test.24 - Jove station in the home system, Drifter livery
+country_event = {
+	id = kuat_dc_test.24
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		capital_scope = {
+			solar_system = {
+				spawn_megastructure = {
+					type = kuat_dc_jove_station_drifter
+					orbit_angle = 255
+					orbit_distance = 130
+					owner = root
+				}
+			}
+		}
+	}
+}
+
+# event kuat_dc_test.25 - Jove station in the home system, original colours
+country_event = {
+	id = kuat_dc_test.25
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		capital_scope = {
+			solar_system = {
+				spawn_megastructure = {
+					type = kuat_dc_jove_station_jove
+					orbit_angle = 285
+					orbit_distance = 130
+					owner = root
+				}
+			}
+		}
+	}
+}
