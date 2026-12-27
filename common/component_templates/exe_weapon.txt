@@ -1714,7 +1714,7 @@ weapon_component_template = {
 }
 
 # === 委托者级星际无畏舰专用武器 ===
-# 主炮：复用 kuat_component_weapon_artellarys 模板（注意 MULT 不能带 @ 前缀），MULT=16 为断言者主炮单门 2 倍伤害
+# 主炮：复用 kuat_component_weapon_artellarys 模板（注意 MULT 不能带 @ 前缀），倍率由 @kuat_miii_main_turbo_mult 统一管理
 weapon_component_template = {
 	inline_script = {
 		script = kuat_utllities_component/kuat_component_weapon_artellarys
@@ -1814,7 +1814,7 @@ weapon_component_template = {
 	}
 }
 
-# 断言者专属重型涡轮激光炮：从共用 CSSD（MULT=8）独立拆出并下调至 @kuat_assertor_turbo_mult（6），以免误伤其他舰船
+# 断言者专属重型涡轮激光炮：从共用 CSSD（MULT=8）独立拆出并由 @kuat_assertor_turbo_mult 管理，以免误伤其他舰船
 weapon_component_template = {
 	inline_script = {
 		script = kuat_utllities_component/kuat_component_weapon_artellarys
@@ -1851,6 +1851,291 @@ weapon_component_template = {
 	size_damage_factor = 0.2
 	hidden = yes
 	tags = { weapon_type_energy l_slot weapon_type_kuat_artellarys_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
+	ai_weight = { weight = 10000 }
+}
+
+# === 迫令者 / 突进者星际无畏舰专属武器与舰载机（方案 A 重平衡） ===
+# 沿用现有图标/弹道/模型/飞行行为并独立拆分，避免改动共用 CSSD 或 TIE_* 波及遗赠者/执行者/日蚀等其他舰船。
+# 迫令者专属重型涡轮激光炮（39 门，倍率 @kuat_compellor_turbo_mult=38）
+weapon_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_artellarys
+		KEY = "ED_LARGE_HEAVY_TURBO_COMPELLOR"
+		ICON = "GFX_ship_part_sws_octuple_turbolaser_green_05"
+		SIZE = large
+		WEAPON_TYPE = instant
+		MULT = kuat_compellor_turbo_mult
+		WINDUP_MIN = 9
+		WINDUP_MAX = 11
+		TFT = 19
+		RANGE = 300
+		ACCURACY = 0.75
+		TRACKING = 0.50
+		SET = "ED_LARGE_HEAVY_TURBO_COMPELLOR"
+		WEAPON_PROJECTILE = "sws_ultraheavy_turbolaser_green"
+
+		INLINE = kuat_artilleary_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = no
+
+		kuat_on_hit_type = none
+		kuat_base_type = none
+	}
+	target_type = target_enemies
+	target_focus = spread
+	shield_penetration = 1
+	armor_penetration = 1
+	size_damage_factor = 0.2
+	hidden = yes
+	tags = { weapon_type_energy l_slot weapon_type_kuat_artellarys_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
+	ai_weight = { weight = 10000 }
+}
+
+# 突进者专属重型涡轮激光炮（32 门，倍率 @kuat_impellor_turbo_mult=20）
+weapon_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_artellarys
+		KEY = "ED_LARGE_HEAVY_TURBO_IMPELLOR"
+		ICON = "GFX_ship_part_sws_octuple_turbolaser_green_05"
+		SIZE = large
+		WEAPON_TYPE = instant
+		MULT = kuat_impellor_turbo_mult
+		WINDUP_MIN = 9
+		WINDUP_MAX = 11
+		TFT = 19
+		RANGE = 300
+		ACCURACY = 0.75
+		TRACKING = 0.50
+		SET = "ED_LARGE_HEAVY_TURBO_IMPELLOR"
+		WEAPON_PROJECTILE = "sws_ultraheavy_turbolaser_green"
+
+		INLINE = kuat_artilleary_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = no
+
+		kuat_on_hit_type = none
+		kuat_base_type = none
+	}
+	target_type = target_enemies
+	target_focus = spread
+	shield_penetration = 1
+	armor_penetration = 1
+	size_damage_factor = 0.2
+	hidden = yes
+	tags = { weapon_type_energy l_slot weapon_type_kuat_artellarys_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
+	ai_weight = { weight = 10000 }
+}
+
+# 突进者专属 TIE 防御者中队（6 队，倍率 @kuat_impellor_tie_defender_mult=28，隐藏超旗专属）
+strike_craft_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_strikecraft
+		KEY = "KUAT_IMPELLOR_TIE_DEFENDER"
+		ICON = "GFX_ship_part_kuat_tie_defender"
+		ENTITY = "exe_kuat_tie_defender_entity"
+		BEHAVIOR = "EXE_defender_behavior"
+		SIZE = large
+		WEAPON_TYPE = instant
+		MULT = kuat_impellor_tie_defender_mult
+		TFT = 2.6
+		RANGE = 25
+		SET = "KUAT_IMPELLOR_TIE_DEFENDER"
+		WEAPON_PROJECTILE = "sws_flack_gun"
+
+		INLINE = kuat_stricrafte_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = yes
+
+		count = 2
+		regeneration_per_day = 0.12
+		launch_time = 1.3
+		engagement_range = 1400
+		accuracy = 1.0
+		tracking = 0.90
+		health = 420
+		armor = 220
+		shield = 260
+		evasion = 0.65
+		speed = 540
+		rotation_speed = 0.09
+		acceleration = 0.85
+
+		kuat_base_type = none
+	}
+	size_damage_factor = 0.25
+	shield_penetration = 1
+	armor_penetration = 1
+	hidden = yes
+	tags = { weapon_type_energy weapon_type_strike_craft l_slot weapon_type_kuat_strikcrafe_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
+	ai_weight = { weight = 10000 }
+}
+
+# 突进者专属 TIE 猎手中队（4 队，倍率 @kuat_impellor_tie_hunter_mult=10.5，隐藏超旗专属，保留反导防空）
+strike_craft_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_strikecraft
+		KEY = "KUAT_IMPELLOR_TIE_HUNTER"
+		ICON = "GFX_ship_part_kuat_tie_hunter"
+		ENTITY = "exe_kuat_tie_hunter_entity"
+		BEHAVIOR = "EXE_hunter_behavior"
+		SIZE = large
+		WEAPON_TYPE = point_defence
+		MULT = kuat_impellor_tie_hunter_mult
+		TFT = 2.0
+		RANGE = 25
+		SET = "KUAT_IMPELLOR_TIE_HUNTER"
+		WEAPON_PROJECTILE = "sws_flack_gun"
+
+		INLINE = kuat_stricrafte_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = yes
+
+		count = 3
+		regeneration_per_day = 0.20
+		launch_time = 0.9
+		engagement_range = 1200
+		accuracy = 1.0
+		tracking = 1.0
+		health = 220
+		armor = 80
+		shield = 120
+		evasion = 0.82
+		speed = 700
+		rotation_speed = 0.22
+		acceleration = 1.35
+
+		kuat_base_type = none
+	}
+	size_damage_factor = 0.08
+	shield_penetration = 1
+	armor_penetration = 1
+	point_defence_targets = { "strike_craft" "missile" }
+	hidden = yes
+	tags = { weapon_type_energy weapon_type_strike_craft l_slot weapon_type_kuat_strikcrafe_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield weapon_role_point_defense }
+	ai_weight = { weight = 10000 }
+}
+
+# 突进者专属 TIE 截击机中队（4 队，倍率 @kuat_impellor_tie_interceptor_mult=7，隐藏超旗专属）
+strike_craft_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_strikecraft
+		KEY = "KUAT_IMPELLOR_TIE_INTERCEPTOR"
+		ICON = "GFX_ship_part_kuat_tie_interceptor"
+		ENTITY = "exe_kuat_tie_interceptor_entity"
+		BEHAVIOR = "EXE_interceptor_behavior"
+		SIZE = large
+		WEAPON_TYPE = instant
+		MULT = kuat_impellor_tie_interceptor_mult
+		TFT = 1.6
+		RANGE = 25
+		SET = "KUAT_IMPELLOR_TIE_INTERCEPTOR"
+		WEAPON_PROJECTILE = "sws_flack_gun"
+
+		INLINE = kuat_stricrafte_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = yes
+
+		count = 4
+		regeneration_per_day = 0.30
+		launch_time = 0.8
+		engagement_range = 900
+		accuracy = 1.0
+		tracking = 1.0
+		health = 160
+		armor = 60
+		shield = 0
+		evasion = 0.90
+		speed = 760
+		rotation_speed = 0.25
+		acceleration = 1.5
+
+		kuat_base_type = none
+	}
+	size_damage_factor = 0.05
+	shield_penetration = 1
+	armor_penetration = 1
+	hidden = yes
+	tags = { weapon_type_energy weapon_type_strike_craft l_slot weapon_type_kuat_strikcrafe_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
+	ai_weight = { weight = 10000 }
+}
+
+# 突进者专属 TIE 战斗机中队（2 队，倍率 @kuat_impellor_tie_fighter_mult=14，隐藏超旗专属）
+strike_craft_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_strikecraft
+		KEY = "KUAT_IMPELLOR_TIE_FIGHTER"
+		ICON = "GFX_ship_part_kuat_tie_fighter"
+		ENTITY = "exe_kuat_01_fighter_entity"
+		BEHAVIOR = "EXE_fighters_behavior"
+		SIZE = large
+		WEAPON_TYPE = instant
+		MULT = kuat_impellor_tie_fighter_mult
+		TFT = 2
+		RANGE = 25
+		SET = "KUAT_IMPELLOR_TIE_FIGHTER"
+		WEAPON_PROJECTILE = "sws_flack_gun"
+
+		INLINE = kuat_stricrafte_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = yes
+
+		count = 2
+		regeneration_per_day = 0.25
+		launch_time = 1
+		engagement_range = 1000
+		accuracy = 1.0
+		tracking = 1.0
+		health = 250
+		armor = 100
+		shield = 50
+		evasion = 0.75
+		speed = 600
+		rotation_speed = 0.12
+		acceleration = 1.0
+
+		kuat_base_type = none
+	}
+	size_damage_factor = 0.1
+	shield_penetration = 1
+	armor_penetration = 1
+	hidden = yes
+	tags = { weapon_type_energy weapon_type_strike_craft l_slot weapon_type_kuat_strikcrafe_scale }
 	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
 	ai_weight = { weight = 10000 }
 }
