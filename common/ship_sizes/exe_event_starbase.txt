@@ -808,6 +808,87 @@ Spt_Crusier = {
 	required_component_set = "ship_aura_components"
 }
 
+# === Kuat DC：DED「铁壁」 ===
+# DED「铁壁」（EVE Fortizar）：方舟级固定星堡，定位参照「永恒堡垒」exe_megastructure_starbase，不能移动
+# 没有套用 kuat_megastarbase_common_properties 和 kuat_megastarbase_common_ship_modifier，原因：
+#   铁壁船体归零就被击毁（can_disable = no），不走巨型星堡的瘫痪与恢复流程，
+#   也不计入 kuat_standardship_system_categores = 7（巨型星堡专用脚本不会作用于它），并且搭载自己的殖民地
+kuat_dc_ded_fortizar = {
+	accepts_all_modifiers = yes
+	automation_icon = GFX_fleet_order_auto_explore_arkship
+	available_to_everyone = yes
+	can_be_inspected = yes
+	can_disable = no
+	carries_colony = pc_kuat_dc_ded_citadel
+	class = shipclass_starbase
+	collects_stockpile_from = { shipclass_starbase shipclass_constructor }
+	collects_stockpile_to_country = yes
+	combat_size_multiplier = @kuat_boss_fleet_slot_size
+	construction_type = starbase_shipyard
+	display_attack_neutral_fleet_button = no
+	enable_3dview_in_ship_browser = no
+	enable_default_design = no
+	fleet_slot_size = @kuat_boss_fleet_slot_size
+	hero_ship = {
+		hero_ship_fleet_background = "GFX_arkship_fleetview_military"
+		custom_class_text_color = B
+	}
+	icon = ship_size_military_arkship_tier_3
+	icon_frame = 7
+	is_designable = no
+	map_counter_icon = ship_counter_128
+	map_icon_override = {
+		normal = GFX_ship_icons_type_arkship
+		mixed = GFX_ship_icons_type_arkship_mixed
+		cloaked = GFX_ship_icons_type_arkship_cloaked
+		encamped = GFX_ship_icons_type_arkship_encamped
+	}
+	never_lost = yes
+	on_click_sound = "arkship_military_selection"
+	ship_class_icon_frame = 35
+	size_multiplier = @kuat_boss_size_multiplier_2
+	takes_name_from_ship_design = yes
+	uses_name_prefix = no
+	is_space_object = yes
+	max_speed = 0
+	rotation_speed = 0
+	acceleration = 0
+	collision_radius = 24
+	arkship_picture = "arkship_military"
+	inline_script = {
+		script = kuat_ship_size/kuat_megastarbase_common_modifier
+		TIER = 4
+	}
+	ship_modifier = {
+		ship_starbase_stockpile_collection_rate_add = @arkship_collection_rate_add_625
+		arkship_harvest_resources_produces_mult = 1
+		ship_shield_hardening_add = 2
+		ship_armor_hardening_add = 2
+		ship_weapon_range_mult = 1
+		ship_target_weight_mult = -0.75
+		ship_starting_experience_add = 11100
+		ag_ship_aoe_damage_reduction = 1
+	}
+	entity = kuat_dc_ded_fortizar_frame_entity
+	default_behavior = EXE_STATIONARY
+	max_hitpoints = @kuat_boss_max_hitpoints_4
+	section_slots = {
+		"mid" = { locator = "part1" }
+		"1" = { locator = "part1" }
+		"2" = { locator = "part1" }
+		"3" = { locator = "part1" }
+		"4" = { locator = "part1" }
+		"5" = { locator = "part1" }
+		"6" = { locator = "part1" }
+	}
+	num_target_locators = 8
+	required_component_set = "power_core"
+	required_component_set = "ftl_components"
+	required_component_set = "sensor_components"
+	required_component_set = "combat_computers"
+	required_component_set = "ship_aura_components"
+}
+
 # === Kuat DC：冬眠者/流浪者轻型船体与枢纽站 ===
 # 冬眠者巡洋舰（测试船体，不可建造）
 kuat_dc_sleeper_cruiser = {

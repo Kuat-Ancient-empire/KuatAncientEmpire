@@ -2338,36 +2338,62 @@ kuat_starbase_jump_in_system = {
 }
 
 # === Kuat DC：DED 驻地、科巴洛斯监护协议与寂灭之矛公共效果 ===
-# 统合部舰队驻地：生成纯布景 DED「铁壁」并在旁部署被动护卫舰队（铁壁无功能且不可攻击）
-# 星系作用域；参数：OWNER（归属国家）、ANGLE/DISTANCE（相对恒星的角度与距离；铁壁模型长约 302，DISTANCE 建议大于 200）
+# 以下两个效果都是星系作用域；参数：OWNER（归属国家，必须有主物种）、ANGLE/DISTANCE（相对恒星的角度与距离；铁壁长约 302，DISTANCE 要大于 200）
+# 只生成 DED「铁壁」（可作战的方舟级星堡），之后可用 event_target:kuat_dc_ded_citadel（舰队）引用
+# 注意：方舟级舰船没有殖民地会被引擎每天清除，殖民地由 create_ship 自动建立
+# 调用示例：kuat_dc_ded_spawn_citadel = { OWNER = root ANGLE = 75 DISTANCE = 240 }
+kuat_dc_ded_spawn_citadel = {
+	star = { save_event_target_as = kuat_dc_ded_star }
+	create_fleet = {
+		name = "NAME_kuat_dc_ded_fortizar"
+		settings = { spawn_debris = no can_disband = no }
+		effect = {
+			set_owner = $OWNER$
+			create_ship = { name = "NAME_kuat_dc_ded_fortizar" design = "NAME_kuat_dc_ded_fortizar" prefix = no upgradable = no }
+			set_location = { target = event_target:kuat_dc_ded_star distance = $DISTANCE$ angle = $ANGLE$ }
+			set_fleet_flag = kuat_dc_ded_citadel
+			save_event_target_as = kuat_dc_ded_citadel
+			every_owned_ship = {
+				starbase? = {
+					set_starbase_module = { slot = 1 module = kuat_dc_ded_fortizar_arkship_engineering_bay }
+					set_starbase_module = { slot = 2 module = kuat_dc_ded_fortizar_arkship_docking_bay }
+					set_starbase_module = { slot = 3 module = kuat_dc_ded_fortizar_arkship_sensor_array }
+					set_starbase_module = { slot = 4 module = kuat_dc_ded_fortizar_arkship_habitation_module }
+					set_ship_construction_type = starbase_shipyard
+				}
+				# 驻军人口和首府建筑。殖民地随方舟自动建立，但引擎默认给的首府建筑不适用于居住站区划
+				colony? = {
+					if = {
+						limit = { NOT = { has_building = building_hab_capital } }
+						add_building = building_hab_capital
+					}
+					create_pop_group = { species = owner_main_species size = 1000 }
+				}
+			}
+		}
+	}
+}
+
+# 统合部舰队驻地：铁壁和旁边的被动驻防舰队（1 艘 Sacribis、2 艘元帅级、6 艘执法者级）
 # 调用示例：kuat_dc_ded_base = { OWNER = root ANGLE = 75 DISTANCE = 240 }
 kuat_dc_ded_base = {
-	spawn_megastructure = {
-		type = kuat_dc_ded_fortizar
-		orbit_angle = $ANGLE$
-		orbit_distance = $DISTANCE$
-		owner = $OWNER$
-		init_effect = { save_event_target_as = kuat_dc_ded_citadel }
-	}
-	if = {
-		limit = { exists = event_target:kuat_dc_ded_citadel }
-		create_fleet = {
-			name = "NAME_kuat_dc_ded_garrison"
-			effect = {
-				set_owner = $OWNER$
-				create_ship = { name = "Name_boss_crisis_SPF_BOSS" design = "Name_boss_crisis_SPF_BOSS" prefix = no upgradable = no }
-				while = {
-					count = 2
-					create_ship = { name = "Name_boss_crisis_SP_BOSS" design = "Name_boss_crisis_SP_BOSS" prefix = no upgradable = no }
-				}
-				while = {
-					count = 6
-					create_ship = { name = "Name_boss_crisis_SPC_BOSS" design = "Name_boss_crisis_SPC_BOSS" prefix = no upgradable = no }
-				}
-				set_location = { target = event_target:kuat_dc_ded_citadel distance = 190 angle = 90 }
-				set_fleet_stance = passive
-				set_fleet_flag = kuat_dc_ded_garrison
+	kuat_dc_ded_spawn_citadel = { OWNER = $OWNER$ ANGLE = $ANGLE$ DISTANCE = $DISTANCE$ }
+	create_fleet = {
+		name = "NAME_kuat_dc_ded_garrison"
+		effect = {
+			set_owner = $OWNER$
+			create_ship = { name = "Name_boss_crisis_SPF_BOSS" design = "Name_boss_crisis_SPF_BOSS" prefix = no upgradable = no }
+			while = {
+				count = 2
+				create_ship = { name = "Name_boss_crisis_SP_BOSS" design = "Name_boss_crisis_SP_BOSS" prefix = no upgradable = no }
 			}
+			while = {
+				count = 6
+				create_ship = { name = "Name_boss_crisis_SPC_BOSS" design = "Name_boss_crisis_SPC_BOSS" prefix = no upgradable = no }
+			}
+			set_location = { target = event_target:kuat_dc_ded_citadel distance = 190 angle = 90 }
+			set_fleet_stance = passive
+			set_fleet_flag = kuat_dc_ded_garrison
 		}
 	}
 }
@@ -2615,7 +2641,7 @@ kuat_dc_oblivion_star_effect = {
 	if = {
 		limit = { exists = event_target:kuat_dc_oblivion_aim }
 		create_ambient_object = {
-			type = "$TYPE$"
+			type = $TYPE$	# 参数不能带引号，否则引擎替换后残留 $，物体建不出来
 			location = this
 			use_3d_location = yes
 			entity_face_object = event_target:kuat_dc_oblivion_aim
@@ -2623,7 +2649,7 @@ kuat_dc_oblivion_star_effect = {
 	}
 	else = {
 		create_ambient_object = {
-			type = "$TYPE$"
+			type = $TYPE$	# 参数不能带引号，否则引擎替换后残留 $，物体建不出来
 			location = this
 			use_3d_location = yes
 		}

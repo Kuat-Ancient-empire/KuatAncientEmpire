@@ -333,6 +333,50 @@ utility_component_template = {
 	ai_weight = { weight = 4000 }
 }
 
+# === Kuat DC：DED「铁壁」组件 ===
+# 占位跃迁引擎：满足必需组件要求，但不能航行也不能跃迁（EXE_STARBASE_JUMP_DRIVE_1 可以跃迁，所以没有沿用）
+utility_component_template = {
+	key = "KUAT_DC_DED_ANCHOR"
+	size = small
+	icon = "GFX_ship_part_exe_jump_drive_1"
+	icon_frame = 1
+	power = -15
+	hidden = yes
+	ftl = no
+	jumpdrive = no
+	ai_weight = { weight = 0 }
+	component_set = "ftl_components"
+}
+
+# 指挥核心：敌方舰队不能穿过星系，全星系友军射速和射程各 +25%，铁壁自身武器伤害 +100%
+utility_component_template = {
+	key = "KUAT_DC_DED_CITADEL_CORE"
+	size = medium
+	icon = "GFX_executor_ship_part_aux_system"
+	icon_frame = 1
+	power = -100
+	hidden = yes
+	component_set = "ship_aura_components"
+	ftl_inhibitor = yes
+	friendly_aura = {
+		name = "aura_kuat_dc_ded_citadel"
+		system_wide = yes
+		apply_on = ships
+		stack_info = {
+			id = kuat_dc_aura_ded_citadel
+			priority = 10
+		}
+		modifier = {
+			ship_fire_rate_mult = 0.25
+			ship_weapon_range_mult = 0.25
+		}
+	}
+	ship_modifier = {
+		weapon_type_energy_weapon_damage_mult = 1
+		weapon_type_explosive_weapon_damage_mult = 1
+	}
+}
+
 # === Kuat DC：流浪者/冬眠者通用辅助与光环组件 ===
 # 轻型流浪者与冬眠者舰船专用小型反应堆
 utility_component_template = {
