@@ -221,6 +221,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_fleet = {
 			name = "NAME_kuat_dc_sleeper_cruiser_drifter"
 			effect = {
@@ -268,6 +269,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_fleet = {
 			name = "NAME_kuat_dc_sleeper_battlecruiser_drifter"
 			effect = {
@@ -315,6 +317,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_fleet = {
 			name = "NAME_kuat_dc_sleeper_battleship_drifter"
 			effect = {
@@ -455,6 +458,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_fleet = {
 			name = "NAME_kuat_dc_sleeper_hub_drifter"
 			effect = {
@@ -628,30 +632,55 @@ country_event = {
 }
 
 # 以下均为控制台手动测试事件，不会在正常对局中自动触发（已并入本文件，切勿删除本文件）
-# event kuat_testing.27 - 测试：在首都星系生成统合部驻地（DED 铁壁及护卫舰队，可看方舟界面）
+# event kuat_testing.27 - 测试：在新星系生成 CONCORD 舰队驻地，DED「铁壁」占据中心，外围是三座「空堡」和驻防舰队（己方，可打开方舟界面）
 country_event = {
 	id = kuat_testing.27
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
+		if = {
+			limit = { exists = event_target:kuat_dc_ded_base_star }
+			clear_global_event_target = kuat_dc_ded_base_star
+		}
 		capital_scope = {
 			solar_system = {
-				kuat_dc_ded_base = { OWNER = root ANGLE = 75 DISTANCE = 240 }
-				every_fleet_in_system = {
-					limit = { OR = { has_fleet_flag = kuat_dc_ded_garrison has_fleet_flag = kuat_dc_ded_citadel } }
-					set_fleet_flag = kuat_dc_test_fleet
+				save_event_target_as = kuat_dc_ded_base_anchor
+				spawn_system = {
+					min_distance >= 12
+					max_distance <= 40
+					initializer = kuat_dc_ded_base_system
+					hyperlane = no
 				}
 			}
 		}
+		if = {
+			limit = { exists = event_target:kuat_dc_ded_base_star }
+			event_target:kuat_dc_ded_base_star = {
+				set_surveyed = { surveyed = yes surveyor = root }
+				solar_system = {
+					add_hyperlane = { from = this to = event_target:kuat_dc_ded_base_anchor }
+					every_system_planet = { set_surveyed = { surveyed = yes surveyor = root } }
+					kuat_dc_ded_base = { OWNER = root ANGLE = 0 DISTANCE = -1 }
+					every_fleet_in_system = {
+						limit = { OR = { has_fleet_flag = kuat_dc_ded_garrison has_fleet_flag = kuat_dc_ded_citadel has_fleet_flag = kuat_dc_ded_astrahus } }
+						set_fleet_flag = kuat_dc_test_fleet
+					}
+				}
+			}
+			clear_global_event_target = kuat_dc_ded_base_star
+		}
+		else = { log = "kuat_dc_test: no room for a new system within 40 units of the home system, the DED base was not created" }
 	}
 }
 
-# event kuat_testing.28 - 测试：己方铁壁单独迎战 1 艘流浪者战列舰、2 艘巡洋舰和 20 艘散兵（看炮塔转向、导弹和光束）
+# event kuat_testing.28 - 测试：在新星系里，己方铁壁单独迎战 1 艘流浪者战列舰、2 艘巡洋舰和 20 艘散兵（看炮塔转向、导弹和光束）
 country_event = {
 	id = kuat_testing.28
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_country = {
 			name = "NAME_kuat_dc_test_enemy"
 			type = faction
@@ -663,36 +692,60 @@ country_event = {
 			}
 			effect = {
 				save_event_target_as = kuat_dc_test_enemy
+				kuat_dc_grant_full_command = yes
 				establish_communications_no_message = root
 				set_faction_hostility = { target = root set_hostile = yes }
 			}
 		}
+		if = {
+			limit = { exists = event_target:kuat_dc_ded_base_star }
+			clear_global_event_target = kuat_dc_ded_base_star
+		}
 		capital_scope = {
 			solar_system = {
-				kuat_dc_ded_spawn_citadel = { OWNER = root ANGLE = 75 DISTANCE = 240 }
+				save_event_target_as = kuat_dc_ded_base_anchor
+				spawn_system = {
+					min_distance >= 12
+					max_distance <= 40
+					initializer = kuat_dc_ded_base_system
+					hyperlane = no
+				}
 			}
 		}
-		event_target:kuat_dc_ded_citadel = {
-			set_fleet_flag = kuat_dc_test_fleet
-		}
-		create_fleet = {
-			name = "Name_boss_crisis_DB_BOSS"
-			effect = {
-				set_owner = event_target:kuat_dc_test_enemy
-				create_ship = { name = "Name_boss_crisis_DB_BOSS" design = "Name_boss_crisis_DB_BOSS" prefix = no upgradable = no }
-				while = {
-					count = 2
-					create_ship = { name = "Name_boss_crisis_DC_BOSS" design = "Name_boss_crisis_DC_BOSS" prefix = no upgradable = no }
+		if = {
+			limit = { exists = event_target:kuat_dc_ded_base_star }
+			event_target:kuat_dc_ded_base_star = {
+				set_surveyed = { surveyed = yes surveyor = root }
+				solar_system = {
+					add_hyperlane = { from = this to = event_target:kuat_dc_ded_base_anchor }
+					every_system_planet = { set_surveyed = { surveyed = yes surveyor = root } }
+					kuat_dc_ded_spawn_citadel = { OWNER = root ANGLE = 0 DISTANCE = -1 }
 				}
-				while = {
-					count = 20
-					create_ship = { name = "NAME_kuat_dc_drifter_frigate_2_drifter" design = "NAME_kuat_dc_drifter_frigate_2_drifter" prefix = no upgradable = no }
-				}
-				set_location = { target = event_target:kuat_dc_ded_citadel distance = 230 angle = 60 }
-				set_fleet_stance = aggressive
+			}
+			event_target:kuat_dc_ded_citadel = {
 				set_fleet_flag = kuat_dc_test_fleet
 			}
+			create_fleet = {
+				name = "Name_boss_crisis_DB_BOSS"
+				effect = {
+					set_owner = event_target:kuat_dc_test_enemy
+					create_ship = { name = "Name_boss_crisis_DB_BOSS" design = "Name_boss_crisis_DB_BOSS" prefix = no upgradable = no }
+					while = {
+						count = 2
+						create_ship = { name = "Name_boss_crisis_DC_BOSS" design = "Name_boss_crisis_DC_BOSS" prefix = no upgradable = no }
+					}
+					while = {
+						count = 20
+						create_ship = { name = "NAME_kuat_dc_drifter_frigate_2_drifter" design = "NAME_kuat_dc_drifter_frigate_2_drifter" prefix = no upgradable = no }
+					}
+					set_location = { target = event_target:kuat_dc_ded_citadel distance = 230 angle = 60 }
+					set_fleet_stance = aggressive
+					set_fleet_flag = kuat_dc_test_fleet
+				}
+			}
+			clear_global_event_target = kuat_dc_ded_base_star
 		}
+		else = { log = "kuat_dc_test: no room for a new system within 40 units of the home system, the DED base was not created" }
 	}
 }
 
@@ -702,6 +755,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_country = {
 			name = "NAME_kuat_dc_test_enemy"
 			type = faction
@@ -713,6 +767,7 @@ country_event = {
 			}
 			effect = {
 				save_event_target_as = kuat_dc_test_enemy
+				kuat_dc_grant_full_command = yes
 				establish_communications_no_message = root
 				set_faction_hostility = { target = root set_hostile = yes }
 			}
@@ -759,6 +814,86 @@ country_event = {
 	}
 }
 
+# event kuat_testing.37 - 测试：在母星系生成 DED「空堡」（按深空擎天堡的模板），点选可看恒星基地界面
+country_event = {
+	id = kuat_testing.37
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		kuat_dc_grant_full_command = yes
+		capital_scope = {
+			solar_system = {
+				kuat_dc_ded_spawn_astrahus = { OWNER = root ANGLE = 75 DISTANCE = 200 }
+			}
+		}
+		event_target:kuat_dc_ded_astrahus = {
+			set_fleet_flag = kuat_dc_test_fleet
+		}
+	}
+}
+
+# event kuat_testing.38 - 测试：在母星系里，己方空堡单独迎战 1 艘流浪者战列舰、2 艘巡洋舰和 20 艘散兵（看炮塔转向、导弹和光束）
+country_event = {
+	id = kuat_testing.38
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		kuat_dc_grant_full_command = yes
+		create_country = {
+			name = "NAME_kuat_dc_test_enemy"
+			type = faction
+			auto_delete = yes
+			flag = {
+				icon = { category = "Drft" file = "Logo_faction_drifters.dds" }
+				background = { category = "backgrounds" file = "00_solid.dds" }
+				colors = { "black" "black" "null" "null" }
+			}
+			effect = {
+				save_event_target_as = kuat_dc_test_enemy
+				kuat_dc_grant_full_command = yes
+				establish_communications_no_message = root
+				set_faction_hostility = { target = root set_hostile = yes }
+			}
+		}
+		capital_scope = {
+			solar_system = {
+				kuat_dc_ded_spawn_astrahus = { OWNER = root ANGLE = 75 DISTANCE = 200 }
+			}
+		}
+		event_target:kuat_dc_ded_astrahus = {
+			set_fleet_flag = kuat_dc_test_fleet
+		}
+		create_fleet = {
+			name = "Name_boss_crisis_DB_BOSS"
+			effect = {
+				set_owner = event_target:kuat_dc_test_enemy
+				create_ship = { name = "Name_boss_crisis_DB_BOSS" design = "Name_boss_crisis_DB_BOSS" prefix = no upgradable = no }
+				while = {
+					count = 2
+					create_ship = { name = "Name_boss_crisis_DC_BOSS" design = "Name_boss_crisis_DC_BOSS" prefix = no upgradable = no }
+				}
+				while = {
+					count = 20
+					create_ship = { name = "NAME_kuat_dc_drifter_frigate_2_drifter" design = "NAME_kuat_dc_drifter_frigate_2_drifter" prefix = no upgradable = no }
+				}
+				set_location = { target = event_target:kuat_dc_ded_astrahus distance = 180 angle = 60 }
+				set_fleet_stance = aggressive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+	}
+}
+
+# event kuat_testing.39 - 测试：只把己方舰队指挥上限提高到 1000（其他生成舰船的测试会自动做这一步）
+country_event = {
+	id = kuat_testing.39
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		kuat_dc_grant_full_command = yes
+	}
+}
+
 # 以下均为控制台手动测试事件，不会在正常对局中自动触发（已并入本文件，切勿删除本文件）
 # event kuat_testing.13 - 测试：生成四种形态科巴洛斯审判者与一艘流浪者散兵
 country_event = {
@@ -766,6 +901,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_fleet = {
 			name = "NAME_kuat_dc_hoplite_phalanx"
 			effect = {
@@ -825,6 +961,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_fleet = {
 			name = "Name_boss_crisis_DC_BOSS"
 			effect = {
@@ -852,6 +989,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_country = {
 			name = "NAME_kuat_dc_test_enemy"
 			type = faction
@@ -863,6 +1001,7 @@ country_event = {
 			}
 			effect = {
 				save_event_target_as = kuat_dc_test_enemy
+				kuat_dc_grant_full_command = yes
 				establish_communications_no_message = root
 				set_faction_hostility = { target = root set_hostile = yes }
 			}
@@ -946,6 +1085,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_country = {
 			name = "NAME_kuat_dc_test_enemy"
 			type = faction
@@ -957,6 +1097,7 @@ country_event = {
 			}
 			effect = {
 				save_event_target_as = kuat_dc_test_enemy
+				kuat_dc_grant_full_command = yes
 				establish_communications_no_message = root
 				set_faction_hostility = { target = root set_hostile = yes }
 			}
@@ -994,6 +1135,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_fleet = {
 			name = "NAME_kuat_dc_drift_flagship_lance"
 			effect = {
@@ -1041,6 +1183,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_country = {
 			name = "NAME_kuat_dc_test_enemy"
 			type = faction
@@ -1052,6 +1195,7 @@ country_event = {
 			}
 			effect = {
 				save_event_target_as = kuat_dc_test_enemy
+				kuat_dc_grant_full_command = yes
 				establish_communications_no_message = root
 				set_faction_hostility = { target = root set_hostile = yes }
 			}
@@ -1133,6 +1277,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_country = {
 			name = "NAME_kuat_dc_test_enemy"
 			type = faction
@@ -1144,6 +1289,7 @@ country_event = {
 			}
 			effect = {
 				save_event_target_as = kuat_dc_test_enemy
+				kuat_dc_grant_full_command = yes
 				establish_communications_no_message = root
 				set_faction_hostility = { target = root set_hostile = yes }
 			}
@@ -1188,6 +1334,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_country = {
 			name = "NAME_kuat_dc_test_enemy"
 			type = faction
@@ -1199,6 +1346,7 @@ country_event = {
 			}
 			effect = {
 				save_event_target_as = kuat_dc_test_enemy
+				kuat_dc_grant_full_command = yes
 				establish_communications_no_message = root
 				set_faction_hostility = { target = root set_hostile = yes }
 			}
@@ -1236,6 +1384,7 @@ country_event = {
 	hide_window = yes
 	is_triggered_only = yes
 	immediate = {
+		kuat_dc_grant_full_command = yes
 		create_country = {
 			name = "NAME_kuat_dc_test_enemy"
 			type = faction
@@ -1247,6 +1396,7 @@ country_event = {
 			}
 			effect = {
 				save_event_target_as = kuat_dc_test_enemy
+				kuat_dc_grant_full_command = yes
 				establish_communications_no_message = root
 				set_faction_hostility = { target = root set_hostile = yes }
 			}

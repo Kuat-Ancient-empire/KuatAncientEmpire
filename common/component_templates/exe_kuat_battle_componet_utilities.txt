@@ -333,12 +333,12 @@ utility_component_template = {
 	ai_weight = { weight = 4000 }
 }
 
-# === Kuat DC：DED「铁壁」组件 ===
+# === Kuat DC：DED「铁壁」和「空堡」组件 ===
 # 占位跃迁引擎：满足必需组件要求，但不能航行也不能跃迁（EXE_STARBASE_JUMP_DRIVE_1 可以跃迁，所以没有沿用）
 utility_component_template = {
 	key = "KUAT_DC_DED_ANCHOR"
 	size = small
-	icon = "GFX_ship_part_exe_jump_drive_1"
+	icon = "GFX_kuat_dc_part_concord_drive"
 	icon_frame = 1
 	power = -15
 	hidden = yes
@@ -348,11 +348,11 @@ utility_component_template = {
 	component_set = "ftl_components"
 }
 
-# 指挥核心：敌方舰队不能穿过星系，全星系友军射速和射程各 +25%，铁壁自身武器伤害 +100%
+# 指挥核心：敌方舰队不能穿过星系，全星系友军射速和射程各 +25%
 utility_component_template = {
 	key = "KUAT_DC_DED_CITADEL_CORE"
 	size = medium
-	icon = "GFX_executor_ship_part_aux_system"
+	icon = "GFX_kuat_dc_part_concord_command_core"
 	icon_frame = 1
 	power = -100
 	hidden = yes
@@ -371,9 +371,30 @@ utility_component_template = {
 			ship_weapon_range_mult = 0.25
 		}
 	}
-	ship_modifier = {
-		weapon_type_energy_weapon_damage_mult = 1
-		weapon_type_explosive_weapon_damage_mult = 1
+}
+
+# 「空堡」的指挥核心：各 +15%；同一星系里有铁壁时，以铁壁的光环为准，不叠加
+utility_component_template = {
+	key = "KUAT_DC_DED_CITADEL_CORE_M"
+	size = medium
+	icon = "GFX_kuat_dc_part_concord_command_core"
+	icon_frame = 1
+	power = -100
+	hidden = yes
+	component_set = "ship_aura_components"
+	ftl_inhibitor = yes
+	friendly_aura = {
+		name = "aura_kuat_dc_ded_citadel_m"
+		system_wide = yes
+		apply_on = ships
+		stack_info = {
+			id = kuat_dc_aura_ded_citadel
+			priority = 5
+		}
+		modifier = {
+			ship_fire_rate_mult = 0.15
+			ship_weapon_range_mult = 0.15
+		}
 	}
 }
 

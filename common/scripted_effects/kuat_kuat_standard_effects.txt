@@ -2338,10 +2338,10 @@ kuat_starbase_jump_in_system = {
 }
 
 # === Kuat DC：DED 驻地、科巴洛斯监护协议与寂灭之矛公共效果 ===
-# 以下两个效果都是星系作用域；参数：OWNER（归属国家，必须有主物种）、ANGLE/DISTANCE（相对恒星的角度与距离；铁壁长约 302，DISTANCE 要大于 200）
-# 只生成 DED「铁壁」（可作战的方舟级星堡），之后可用 event_target:kuat_dc_ded_citadel（舰队）引用
-# 注意：方舟级舰船没有殖民地会被引擎每天清除，殖民地由 create_ship 自动建立
-# 调用示例：kuat_dc_ded_spawn_citadel = { OWNER = root ANGLE = 75 DISTANCE = 240 }
+# 星系作用域。OWNER = 国家，ANGLE、DISTANCE = 相对恒星的角度和距离。铁壁模型长约 1519，合 152 个轨道单位（1 个轨道单位 = 10 个模型单位），要放在专门星系 kuat_dc_ded_base_system 的中心：ANGLE = 0 DISTANCE = -1（与夸特的永恒堡垒相同）
+
+# 只生成铁壁。之后可用 event_target:kuat_dc_ded_citadel（舰队）引用
+# 调用示例：kuat_dc_ded_spawn_citadel = { OWNER = root ANGLE = 0 DISTANCE = -1 }
 kuat_dc_ded_spawn_citadel = {
 	star = { save_event_target_as = kuat_dc_ded_star }
 	create_fleet = {
@@ -2374,10 +2374,15 @@ kuat_dc_ded_spawn_citadel = {
 	}
 }
 
-# 统合部舰队驻地：铁壁和旁边的被动驻防舰队（1 艘 Sacribis、2 艘元帅级、6 艘执法者级）
-# 调用示例：kuat_dc_ded_base = { OWNER = root ANGLE = 75 DISTANCE = 240 }
+# 铁壁、外围三座空堡、驻防舰队和巡逻舰队，用于专门星系 kuat_dc_ded_base_system。调用示例：kuat_dc_ded_base = { OWNER = root ANGLE = 0 DISTANCE = -1 }
 kuat_dc_ded_base = {
 	kuat_dc_ded_spawn_citadel = { OWNER = $OWNER$ ANGLE = $ANGLE$ DISTANCE = $DISTANCE$ }
+	# 三座空堡互隔 120 度。铁壁船头船尾离中心约 76 个轨道单位，距离不要小于 110
+	kuat_dc_ded_spawn_astrahus = { OWNER = $OWNER$ ANGLE = 30 DISTANCE = 180 }
+	kuat_dc_ded_spawn_astrahus = { OWNER = $OWNER$ ANGLE = 150 DISTANCE = 180 }
+	kuat_dc_ded_spawn_astrahus = { OWNER = $OWNER$ ANGLE = 270 DISTANCE = 180 }
+	# 超过舰队指挥上限的舰船会被引擎逐日拆走，上限最高 1000（COMMAND_LIMIT_MAX），所以分成两支：驻防舰队 960，巡逻舰队 160
+	# 所属国家的指挥上限不够时，先对它调用 kuat_dc_grant_full_command = yes
 	create_fleet = {
 		name = "NAME_kuat_dc_ded_garrison"
 		effect = {
@@ -2388,13 +2393,60 @@ kuat_dc_ded_base = {
 				create_ship = { name = "Name_boss_crisis_SP_BOSS" design = "Name_boss_crisis_SP_BOSS" prefix = no upgradable = no }
 			}
 			while = {
-				count = 6
+				count = 4
 				create_ship = { name = "Name_boss_crisis_SPC_BOSS" design = "Name_boss_crisis_SPC_BOSS" prefix = no upgradable = no }
 			}
-			set_location = { target = event_target:kuat_dc_ded_citadel distance = 190 angle = 90 }
+			set_location = { target = event_target:kuat_dc_ded_citadel distance = 150 angle = 90 }
 			set_fleet_stance = passive
 			set_fleet_flag = kuat_dc_ded_garrison
 		}
+	}
+	create_fleet = {
+		name = "NAME_kuat_dc_ded_patrol"
+		effect = {
+			set_owner = $OWNER$
+			while = {
+				count = 2
+				create_ship = { name = "Name_boss_crisis_SPC_BOSS" design = "Name_boss_crisis_SPC_BOSS" prefix = no upgradable = no }
+			}
+			set_location = { target = event_target:kuat_dc_ded_citadel distance = 150 angle = 210 }
+			set_fleet_stance = passive
+			set_fleet_flag = kuat_dc_ded_garrison
+		}
+	}
+}
+
+# 只生成「空堡」（前线基地，模型宽约 150，合 15 个轨道单位，DISTANCE 只要避开恒星和行星）。之后可用 event_target:kuat_dc_ded_astrahus（舰队）引用
+# 按深空擎天堡的模板，不是方舟，不需要殖民地和主物种。create_ship 会自动带上恒星基地
+# 星系作用域，参数同上。调用示例：kuat_dc_ded_spawn_astrahus = { OWNER = root ANGLE = 75 DISTANCE = 150 }
+kuat_dc_ded_spawn_astrahus = {
+	star = { save_event_target_as = kuat_dc_ded_star }
+	create_fleet = {
+		name = "NAME_kuat_dc_ded_astrahus"
+		settings = { spawn_debris = no can_disband = no }
+		effect = {
+			set_owner = $OWNER$
+			create_ship = { name = "NAME_kuat_dc_ded_astrahus" design = "NAME_kuat_dc_ded_astrahus" prefix = no upgradable = no }
+			set_location = { target = event_target:kuat_dc_ded_star distance = $DISTANCE$ angle = $ANGLE$ }
+			set_fleet_flag = kuat_dc_ded_astrahus
+			save_event_target_as = kuat_dc_ded_astrahus
+			every_owned_ship = {
+				starbase? = {
+					set_starbase_building = { slot = 1 building = kuat_dc_ded_astrahus_supply_depot }
+					set_starbase_building = { slot = 2 building = kuat_dc_ded_astrahus_fire_control }
+					set_starbase_building = { slot = 3 building = kuat_dc_ded_astrahus_defense_grid }
+					set_starbase_building = { slot = 4 building = kuat_dc_ded_astrahus_sensor_array }
+				}
+			}
+		}
+	}
+}
+
+# 国家作用域。测试事件生成舰队前调用，让该国指挥上限达到 1000。剧情里的国家要带满编舰队时也可以调用
+kuat_dc_grant_full_command = {
+	if = {
+		limit = { NOT = { has_modifier = kuat_dc_full_command } }
+		add_modifier = { modifier = kuat_dc_full_command days = -1 }
 	}
 }
 

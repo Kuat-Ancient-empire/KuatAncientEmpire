@@ -96,7 +96,7 @@ kuat_ded_white_hole_system_10 = {
 	planet = { count = { min = 2 max = 10 } orbit_distance = 20 orbit_angle = { min = 90 max = 270 } change_orbit = 10 moon = { count = { min = 0 max = 1 } orbit_angle = { min = 90 max = 270 } orbit_distance = 5 } }
 }
 
-# === Kuat DC：冬眠者军事基地与流浪者主巢星系初始化（仅事件/测试生成） ===
+# === Kuat DC：冬眠者军事基地、流浪者主巢与 DED 基地星系初始化（仅事件/测试生成） ===
 # 无可见恒星与行星：军事基地枢纽站位于星系中央
 kuat_dc_sleeper_base_system = {
 	name = "NAME_kuat_dc_sleeper_base_system"
@@ -137,5 +137,36 @@ kuat_dc_drifter_hive_system = {
 		size = 20
 		has_ring = no
 		init_effect = { save_global_event_target_as = kuat_dc_drifter_hive_star }
+	}
+}
+
+# DED 基地：没有可见恒星，「铁壁」占据星系中心，三座「空堡」在外围 30、150、270 度
+kuat_dc_ded_base_system = {
+	name = "NAME_kuat_dc_ded_base_system"
+	class = "sc_kuat_dc_void"
+	prevent_anomalies = yes
+	flags = { kuat_dc_ded_base_system }
+	init_effect = {
+		kuat_execution_all_system_protecal_flags = { type = set }
+	}
+
+	planet = {
+		count = 1
+		class = pc_kuat_dc_void_star
+		orbit_distance = 0
+		orbit_angle = 0
+		size = 20
+		has_ring = no
+		init_effect = { save_global_event_target_as = kuat_dc_ded_base_star }
+	}
+
+	# 外圈行星：星系半径由最外侧的行星决定，没有它，舰队会直接出现在铁壁里面
+	planet = {
+		count = 1
+		class = pc_frozen
+		orbit_distance = 300
+		orbit_angle = 210
+		size = 12
+		has_ring = no
 	}
 }
