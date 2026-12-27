@@ -337,10 +337,34 @@ country_event = {
 			owner = root
 		} }
 		remove_global_flag = kuat_system_selector_1_opened
-		create_ship_design = { design = "NAME_KUAT_COMPELLOR" }
-		add_ship_design = last_created_design
-		create_ship_design = { design = "NAME_KUAT_IMPELLOR" }
-		add_ship_design = last_created_design		
+		# 弑星者基地奖励按本局银河帝国阵营发放：夸特系 = 断言者 + 突进者；监督者系 = 迫令者 + 委托者级
+		switch = {
+			trigger = has_global_flag
+			has_origin_eternalthrone = {
+				if = {
+					limit = { NOT = { has_existing_ship_design = kuat_assertor } }
+					create_ship_design = { design = "NAME_KUAT_ASSERTOR" }
+					add_ship_design = last_created_design
+				}
+				if = {
+					limit = { NOT = { has_existing_ship_design = kuat_impellor } }
+					create_ship_design = { design = "NAME_KUAT_IMPELLOR" }
+					add_ship_design = last_created_design
+				}
+			}
+			default = {
+				if = {
+					limit = { NOT = { has_existing_ship_design = kuat_compellor } }
+					create_ship_design = { design = "NAME_KUAT_COMPELLOR" }
+					add_ship_design = last_created_design
+				}
+				if = {
+					limit = { NOT = { has_existing_ship_design = kuat_mandator_iii } }
+					create_ship_design = { design = "NAME_KUAT_MANDATOR_III" }
+					add_ship_design = last_created_design
+				}
+			}
+		}
 	}
 	option = { name = kuat_starkiller.10.a }
 }

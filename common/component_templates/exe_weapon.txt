@@ -1712,3 +1712,145 @@ weapon_component_template = {
 	potential = { is_ship_size = Drift_Flagship }
 	ai_weight = { weight = 0 }
 }
+
+# === 委托者级星际无畏舰专用武器 ===
+# 主炮：复用 kuat_component_weapon_artellarys 模板（注意 MULT 不能带 @ 前缀），MULT=16 为断言者主炮单门 2 倍伤害
+weapon_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_artellarys
+		KEY = "ED_LARGE_HEAVY_TURBO_MIII"
+		ICON = "GFX_ship_part_sws_quad_turbolaser_green_05"
+		SIZE = large
+		WEAPON_TYPE = instant
+		MULT = kuat_miii_main_turbo_mult
+		WINDUP_MIN = 9
+		WINDUP_MAX = 11
+		TFT = 19
+		RANGE = 300
+		ACCURACY = 0.75
+		TRACKING = 0.50
+		SET = "ED_LARGE_HEAVY_TURBO_MIII"
+		WEAPON_PROJECTILE = "sws_ultraheavy_turbolaser_green"
+
+		INLINE = kuat_artilleary_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = no
+
+		kuat_on_hit_type = none
+		kuat_base_type = none
+	}
+	target_type = target_enemies
+	target_focus = spread
+	shield_penetration = 1
+	armor_penetration = 1
+	size_damage_factor = 0.2
+	hidden = yes
+	tags = { weapon_type_energy l_slot weapon_type_kuat_artellarys_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
+	ai_weight = { weight = 10000 }
+}
+
+# 副炮震荡导弹：独立写法原因——kuat_component_weapon_artellarys 不含导弹飞行/耐久字段，
+# 而 kuat_template_common_weapon 强制绑定科技解锁与常规建造权重，不适合隐藏超级旗舰专属武器；
+# 伤害循环增伤继续复用 kuat_weapon_event/kuat_missle_weapon_destroyed，弹道与图标复用现有震荡导弹资产。
+weapon_component_template = {
+	key = "KUAT_MIII_CONCUSSION_MISSILE"
+	icon = "GFX_ship_part_etim_concussion_missile"
+	icon_frame = 1
+	size = torpedo
+	type = missile
+	power = -60
+	damage = {
+		min = @kuat_miii_missile_damage
+		max = @kuat_miii_missile_damage
+	}
+	hull_damage = 1
+	shield_damage = 1
+	shield_penetration = 1
+	armor_damage = 1
+	armor_penetration = 1
+	windup = {
+		min = 10
+		max = 90
+	}
+	total_fire_time = 50
+	range = 300
+	min_range = 10
+	accuracy = 0.75
+	tracking = 0.25
+	size_damage_factor = 0.5
+	missile_speed = 25
+	missile_evasion = 0.10
+	missile_shield = 100
+	missile_armor = 50
+	missile_health = 25
+	missile_retarget_range = 150
+	component_set = "KUAT_MIII_CONCUSSION_MISSILE"
+	projectile_gfx = "exe_medium_concussion_missile"
+	target_type = target_enemies
+	target_focus = spread
+	military_power_multiplier = 0.1
+	hidden = yes
+	tags = { weapon_type_kinetic weapon_type_energy weapon_type_kuat_missile_ki_scale g_slot }
+	ai_tags = { weapon_role_anti_hull }
+	ai_weight = { weight = 10000 }
+
+	inline_script = {
+		script = kuat_weapon_event/kuat_missle_weapon_destroyed
+		kuat_damage_max = @kuat_miii_missile_total_damage_max
+		kuat_damage_base = @kuat_miii_missile_damage
+		kuat_weapon_damage_buff = 1
+		kuat_slot = g
+		kuat_energy = yes
+		kuat_kinetic = yes
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = no
+	}
+}
+
+# 断言者专属重型涡轮激光炮：从共用 CSSD（MULT=8）独立拆出并下调至 @kuat_assertor_turbo_mult（6），以免误伤其他舰船
+weapon_component_template = {
+	inline_script = {
+		script = kuat_utllities_component/kuat_component_weapon_artellarys
+		KEY = "ED_LARGE_HEAVY_TURBO_ASSERTOR"
+		ICON = "GFX_ship_part_sws_quad_turbolaser_green_05"
+		SIZE = large
+		WEAPON_TYPE = instant
+		MULT = kuat_assertor_turbo_mult
+		WINDUP_MIN = 9
+		WINDUP_MAX = 11
+		TFT = 19
+		RANGE = 300
+		ACCURACY = 0.75
+		TRACKING = 0.50
+		SET = "ED_LARGE_HEAVY_TURBO_ASSERTOR"
+		WEAPON_PROJECTILE = "sws_ultraheavy_turbolaser_green"
+
+		INLINE = kuat_artilleary_weapon_destroyed
+		kuat_weapon_damage_buff = 1
+		kuat_slot = l
+		kuat_energy = yes
+		kuat_kinetic = no
+		kuat_explosive = no
+		kuat_point_defense = no
+		kuat_strike_craft = no
+
+		kuat_on_hit_type = none
+		kuat_base_type = none
+	}
+	target_type = target_enemies
+	target_focus = spread
+	shield_penetration = 1
+	armor_penetration = 1
+	size_damage_factor = 0.2
+	hidden = yes
+	tags = { weapon_type_energy l_slot weapon_type_kuat_artellarys_scale }
+	ai_tags = { weapon_role_anti_armor weapon_role_anti_shield }
+	ai_weight = { weight = 10000 }
+}

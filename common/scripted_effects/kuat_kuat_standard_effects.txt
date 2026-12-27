@@ -133,6 +133,10 @@ create_exe_invasion_fleet = {
 				set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
 				kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
 			} } }]
+			[[Mandator_III] while = { count = $Mandator_III$ create_ship = { fleet_cache_recalc = no design = NAME_KUAT_MANDATOR_III effect = {
+				set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
+				kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
+			} } }]
 			[[Annihilator] while = { count = $Annihilator$ create_ship = { fleet_cache_recalc = no design = NAME_KUAT_Annihilator effect = {
 				set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
 				kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
@@ -968,29 +972,48 @@ kuat_origin_give_all_ship_and_tech = {
 		add_ship_design = last_created_design
 	}
 	if = {
-		limit = { NOT = { has_existing_ship_design = kuat_compellor } }
-		create_ship_design = { design = "NAME_KUAT_COMPELLOR" }
-		add_ship_design = last_created_design
-	}
-	if = {
-		limit = { NOT = { has_existing_ship_design = kuat_impellor } }
-		create_ship_design = { design = "NAME_KUAT_IMPELLOR" }
-		add_ship_design = last_created_design
-	}
-	if = {
-		limit = { NOT = { has_existing_ship_design = kuat_assertor } }
-		create_ship_design = { design = "NAME_KUAT_ASSERTOR" }
-		add_ship_design = last_created_design
-	}
-	if = {
 		limit = { NOT = { has_existing_ship_design = kuat_legator } }
 		create_ship_design = { design = "NAME_KUAT_LAGATOR" }
 		add_ship_design = last_created_design
 	}
+	# 日蚀为夸特与监督者议会两个阵营共有的超级旗舰
 	if = {
 		limit = { NOT = { has_existing_ship_design = kuat_eclipse } }
 		create_ship_design = { design = "Name_boss_eclipse" }
 		add_ship_design = last_created_design
+	}
+	# 区分阵营的超级旗舰分流（仅在持有既有击杀标识 kuat_galatic_empire_ge_invasion_killer 时发放；未击败直接不给）：
+	# - 击败夸特主导的银河帝国（has_origin_eternalthrone）：断言者（kuat_assertor） + 突进者（kuat_impellor）
+	# - 击败监督者议会主导的银河帝国（default）：委托者级（kuat_mandator_iii） + 迫令者（kuat_compellor）
+	if = {
+		limit = { has_country_flag = kuat_galatic_empire_ge_invasion_killer }
+		switch = {
+			trigger = has_global_flag
+			has_origin_eternalthrone = {
+				if = {
+					limit = { NOT = { has_existing_ship_design = kuat_impellor } }
+					create_ship_design = { design = "NAME_KUAT_IMPELLOR" }
+					add_ship_design = last_created_design
+				}
+				if = {
+					limit = { NOT = { has_existing_ship_design = kuat_assertor } }
+					create_ship_design = { design = "NAME_KUAT_ASSERTOR" }
+					add_ship_design = last_created_design
+				}
+			}
+			default = {
+				if = {
+					limit = { NOT = { has_existing_ship_design = kuat_compellor } }
+					create_ship_design = { design = "NAME_KUAT_COMPELLOR" }
+					add_ship_design = last_created_design
+				}
+				if = {
+					limit = { NOT = { has_existing_ship_design = kuat_mandator_iii } }
+					create_ship_design = { design = "NAME_KUAT_MANDATOR_III" }
+					add_ship_design = last_created_design
+				}
+			}
+		}
 	}
 	if = {
 		limit = { NOT = { has_existing_ship_design = X308_Balletor } }
