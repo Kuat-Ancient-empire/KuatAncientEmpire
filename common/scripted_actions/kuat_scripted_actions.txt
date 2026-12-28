@@ -453,3 +453,69 @@ kuat_starkillerbase_shoot = {
 	cooldown = 60
 	required_progress = 50
 }
+
+# === Kuat DC：玩家版寂灭之矛跨星系打击原生舰队动作按钮 ===
+# 挂载于武器组件 KUAT_DC_OBLIVION_LANCE；点击星图目标恒星系后由 on_started 立即清空移动指令实现原地远程开火
+# 冷却为 1800 天（5 年，长于危机 AI 的 360 天），资源扣除与全国冷却锁在 kuat_extramonster_expand.79 执行以避免 clear_orders 跳过扣费
+kuat_dc_oblivion_shoot = {
+	user_scope = fleet
+	scope = galactic_object
+
+	button_visible = {
+		any_owned_ship = {
+			is_ship_size = Drift_Flagship
+			has_component = "KUAT_DC_OBLIVION_LANCE"
+		}
+		owner? = {
+			is_ai = no
+			NOT = { is_kuat_contractor_faction = yes }
+		}
+	}
+
+	button_clickable = {
+		custom_tooltip = {
+			fail_text = "kuat_dc_oblivion_fail_cooldown"
+			owner? = { NOT = { has_country_flag = kuat_dc_oblivion_player_cooldown } }
+		}
+		custom_tooltip = {
+			fail_text = "kuat_dc_oblivion_fail_no_ship"
+			any_owned_ship = { kuat_dc_oblivion_is_ready = yes }
+		}
+		custom_tooltip = {
+			fail_text = "kuat_dc_oblivion_fail_resources"
+			owner? = {
+				resource_stockpile_compare = { resource = energy value >= 10000 }
+				resource_stockpile_compare = { resource = sr_dark_matter value >= 1000 }
+			}
+		}
+	}
+
+	# THIS = 目标星系（galactic_object），FROM = 发射舰队（fleet）
+	possible = {
+		custom_tooltip = {
+			fail_text = "kuat_requires_outside_border_star_killer"
+			NOT = { is_inside_border = from.owner }
+		}
+		custom_tooltip = {
+			fail_text = "kuat_dc_oblivion_fail_same_system"
+			NOT = { is_same_value = from.solar_system }
+		}
+		custom_tooltip = {
+			fail_text = "kuat_requires_no_kuat_system"
+			any_system_planet = { is_primary_star = yes }
+			NOT = { kuat_dc_oblivion_is_protected_system = yes }
+			NOT = { has_star_flag = kuat_dc_oblivion_targeted }
+		}
+	}
+
+	icon = GFX_fleet_action_kuat_dc_oblivion_shoot
+	icon_selected = GFX_fleet_action_kuat_dc_oblivion_shoot
+
+	on_started = on_kuat_dc_oblivion_shoot_started
+	context_menu_name = "kuat_dc_oblivion_shoot_action"
+	activity_key = "kuat_dc_oblivion_shoot_activity_key"
+	tooltip = kuat_dc_oblivion_shoot_button
+	wait = no
+	cooldown = @kuat_dc_oblivion_player_cooldown
+	slot = 0
+}

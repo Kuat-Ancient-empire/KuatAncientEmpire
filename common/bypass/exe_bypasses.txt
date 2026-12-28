@@ -147,3 +147,41 @@ kuat_galatic_empire_ge_invasion_portal = {
 
 	on_action = "on_entering_gateway"
 }
+
+# === Kuat DC：朱庇特星门通道（连接星门星系与流浪者核心 Boss 星系） ===
+kuat_dc_jove_gate_bypass = {
+	name = kuat_dc_jove_gate_bypass
+	is_pathfind = yes
+	uses_action = no
+	always_active = yes
+	windup_time = 10
+	winddown_time = 5
+	ftl_multiplier = 5
+	extends_sensors = yes
+	icon_frame = 42
+	remember_instances = no
+	galactic_map_tooltip_header = kuat_dc_jove_gate_bypass
+	galactic_map_tooltip_desc = kuat_dc_jove_gate_bypass_desc
+	connection_type = scripted_connection
+	animation_time = 1
+	ftl_ship_effect = "gateway_ftl_ship_effect_entity"
+	ftl_bypass_effect = "gateway_ftl_bypass_effect_entity"
+
+	country_can_use = {
+		custom_tooltip = {
+			fail_text = kuat_dc_jove_gate_bypass_cannot_use
+			OR = {
+				has_global_flag = kuat_extramonster_ended
+				has_global_flag = kuat_dc_boss_system_unlocked
+				is_kuat_contractor_faction = yes
+			}
+		}
+	}
+
+	scripted_connection = {
+		node = { has_star_flag = kuat_dc_jove_gate_system }
+		nexus = { has_star_flag = kuat_white_hole_star_final }
+	}
+
+	on_action = "on_entering_gateway"
+}

@@ -136,6 +136,11 @@ create_exe_invasion_fleet = {
 				set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
 				kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
 			} } }]
+			# CONCORD 航母「苍鹰山号」（冬眠者要塞星系 myst_system_5 专用可选参数，统一套用多条命锁血初始化）
+			[[Concord_Hawk_Mountain] while = { count = $Concord_Hawk_Mountain$ create_ship = { fleet_cache_recalc = no design = "NAME_kuat_dc_concord_hawk_mountain" effect = {
+				set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
+				kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
+			} } }]
 			[[Spt_Battleship] while = { count = $Spt_Battleship$ create_ship = { fleet_cache_recalc = no design = Name_boss_crisis_SP_$DIFF$ effect = {
 				set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
 				kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
@@ -2628,12 +2633,24 @@ kuat_dc_hoplite_sever = {
 		if = { limit = { has_component = "KUAT_DC_AURA_MENDER" } set_ship_flag = kuat_dc_hoplite_was_mender }
 		if = { limit = { has_component = "KUAT_DC_AURA_JAMMER" } set_ship_flag = kuat_dc_hoplite_was_jammer }
 		set_ship_flag = kuat_dc_hoplite_severed
-		set_ship_design = { design = "NAME_kuat_dc_hoplite_severed" }
+		# 区分玩家版与敌方版断链设计，防止玩家舰船失联后被切回敌方 DFRT_JUMP_DRIVE
+		if = {
+			limit = {
+				exists = owner
+				owner = { NOT = { is_kuat_contractor_faction = yes } }
+			}
+			set_ship_flag = kuat_dc_hoplite_is_player_design
+			set_ship_design = { design = "NAME_kuat_dc_hoplite_severed_player" }
+		}
+		else = {
+			remove_ship_flag = kuat_dc_hoplite_is_player_design
+			set_ship_design = { design = "NAME_kuat_dc_hoplite_severed" }
+		}
 		add_modifier = { modifier = kuat_dc_hoplite_severed days = -1 }
 	}
 }
 
-# 舰船作用域：恢复科巴洛斯指挥链，按失联前旗标还原原光环形态设计
+# 舰船作用域：恢复科巴洛斯指挥链，按失联前旗标还原对应玩家/敌方原光环形态设计
 kuat_dc_hoplite_restore = {
 	if = {
 		limit = {
@@ -2645,22 +2662,46 @@ kuat_dc_hoplite_restore = {
 		if = {
 			limit = { has_ship_flag = kuat_dc_hoplite_was_phalanx }
 			remove_ship_flag = kuat_dc_hoplite_was_phalanx
-			set_ship_design = { design = "NAME_kuat_dc_hoplite_phalanx" }
+			if = {
+				limit = { has_ship_flag = kuat_dc_hoplite_is_player_design }
+				set_ship_design = { design = "NAME_kuat_dc_hoplite_phalanx_player" }
+			}
+			else = {
+				set_ship_design = { design = "NAME_kuat_dc_hoplite_phalanx" }
+			}
 		}
 		else_if = {
 			limit = { has_ship_flag = kuat_dc_hoplite_was_warcry }
 			remove_ship_flag = kuat_dc_hoplite_was_warcry
-			set_ship_design = { design = "NAME_kuat_dc_hoplite_warcry" }
+			if = {
+				limit = { has_ship_flag = kuat_dc_hoplite_is_player_design }
+				set_ship_design = { design = "NAME_kuat_dc_hoplite_warcry_player" }
+			}
+			else = {
+				set_ship_design = { design = "NAME_kuat_dc_hoplite_warcry" }
+			}
 		}
 		else_if = {
 			limit = { has_ship_flag = kuat_dc_hoplite_was_mender }
 			remove_ship_flag = kuat_dc_hoplite_was_mender
-			set_ship_design = { design = "NAME_kuat_dc_hoplite_mender" }
+			if = {
+				limit = { has_ship_flag = kuat_dc_hoplite_is_player_design }
+				set_ship_design = { design = "NAME_kuat_dc_hoplite_mender_player" }
+			}
+			else = {
+				set_ship_design = { design = "NAME_kuat_dc_hoplite_mender" }
+			}
 		}
 		else_if = {
 			limit = { has_ship_flag = kuat_dc_hoplite_was_jammer }
 			remove_ship_flag = kuat_dc_hoplite_was_jammer
-			set_ship_design = { design = "NAME_kuat_dc_hoplite_jammer" }
+			if = {
+				limit = { has_ship_flag = kuat_dc_hoplite_is_player_design }
+				set_ship_design = { design = "NAME_kuat_dc_hoplite_jammer_player" }
+			}
+			else = {
+				set_ship_design = { design = "NAME_kuat_dc_hoplite_jammer" }
+			}
 		}
 	}
 }
@@ -2723,14 +2764,39 @@ kuat_dc_oblivion_fire = {
 			kuat_dc_oblivion_is_ready = yes
 			exists = solar_system
 			exists = event_target:kuat_dc_oblivion_target
-			event_target:kuat_dc_oblivion_target = { kuat_dc_oblivion_valid_target = yes }
+			event_target:kuat_dc_oblivion_target = {
+				OR = {
+					kuat_dc_oblivion_valid_target = yes
+					# 允许第 6 节点收束演出锁定沉寂的朱庇特星门星系（仅播光束与唤醒星门，绝不毁星）
+					AND = {
+						has_star_flag = kuat_dc_jove_gate_system
+						any_system_planet = { is_primary_star = yes }
+						NOT = { has_star_flag = kuat_dc_oblivion_targeted }
+					}
+				}
+			}
 			NOT = { solar_system = { is_same_value = event_target:kuat_dc_oblivion_target } }
 		}
 		save_event_target_as = kuat_dc_oblivion_ship
 		# 启动新一轮充能前清理可能残留的收拢旗标，避免旧的 .70 事件干扰形态切换
 		remove_ship_flag = kuat_dc_oblivion_recovering
 		set_ship_flag = kuat_dc_oblivion_charging
-		set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_charging" }
+		# 非流浪者危机阵营发射时视为玩家版设计（排除测试舰），确保四态切换始终保留玩家跃迁驱动并执行外交惩罚
+		if = {
+			limit = {
+				NOT = { has_ship_flag = kuat_dc_oblivion_is_test_design }
+				exists = owner
+				owner = { NOT = { is_kuat_contractor_faction = yes } }
+			}
+			set_ship_flag = kuat_dc_oblivion_is_player_design
+		}
+		if = {
+			limit = { has_ship_flag = kuat_dc_oblivion_is_player_design }
+			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_charging_player" }
+		}
+		else = {
+			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_charging" }
+		}
 		add_modifier = { modifier = kuat_dc_oblivion_charging days = -1 }
 		event_target:kuat_dc_oblivion_target = {
 			set_star_flag = kuat_dc_oblivion_targeted
@@ -2856,9 +2922,146 @@ kuat_dc_oblivion_pick_safe_and_fire = {
 	}
 }
 
+# 确保朱庇特星门星系存在（复用 kuat_dc_drifter_outpost_system，初始生成关闭态星门 kuat_dc_jove_gate_closed）
+# 保留系统保护旗标防止被常规武器误毁，并通过 hyperlane 接入星图以便玩家查看关闭/开启两态变化
+kuat_dc_ensure_jove_gate_system = {
+	if = {
+		limit = { NOT = { exists = event_target:kuat_dc_jove_gate_system } }
+		if = {
+			limit = { exists = event_target:kuat_dc_drifter_outpost_star }
+			clear_global_event_target = kuat_dc_drifter_outpost_star
+		}
+		set_spawn_system_batch = begin
+		if = {
+			limit = { any_country = { is_ai = no exists = capital_scope } }
+			random_country = {
+				limit = { is_ai = no exists = capital_scope }
+				capital_scope = {
+					solar_system = {
+						save_event_target_as = kuat_dc_jove_gate_anchor
+						spawn_system = {
+							min_distance >= 12
+							max_distance <= 40
+							initializer = kuat_dc_drifter_outpost_system
+							hyperlane = no
+						}
+					}
+				}
+			}
+		}
+		else = {
+			random_rim_system = {
+				limit = { NOT = { exists = space_owner } }
+				save_event_target_as = kuat_dc_jove_gate_anchor
+				spawn_system = {
+					min_distance >= 12
+					max_distance <= 40
+					initializer = kuat_dc_drifter_outpost_system
+					hyperlane = no
+				}
+			}
+		}
+		if = {
+			limit = { exists = event_target:kuat_dc_drifter_outpost_star }
+			event_target:kuat_dc_drifter_outpost_star = {
+				solar_system = {
+					set_star_flag = kuat_dc_jove_gate_system
+					save_global_event_target_as = kuat_dc_jove_gate_system
+					if = {
+						limit = { exists = event_target:kuat_dc_jove_gate_anchor }
+						add_hyperlane = { from = this to = event_target:kuat_dc_jove_gate_anchor }
+					}
+					if = {
+						limit = { exists = event_target:kuat_contractor_hostile }
+						spawn_megastructure = {
+							type = kuat_dc_jove_gate_closed
+							orbit_angle = 180
+							orbit_distance = 110
+							owner = event_target:kuat_contractor_hostile
+						}
+						# 生成古代朱庇特哨站与 1 支常规防御舰队（该星系不含节点星标且不挂 kuat_extramonster.24，不会派出攻击舰队袭击玩家）
+						kuat_dc_spawn_jove_outpost = { OWNER = event_target:kuat_contractor_hostile }
+						kuat_contractor_create_defensive_fleet = yes
+					}
+					else = {
+						spawn_megastructure = {
+							type = kuat_dc_jove_gate_closed
+							orbit_angle = 180
+							orbit_distance = 110
+						}
+					}
+				}
+			}
+			# 用毕清理临时全局目标，避免干扰测试事件 kuat_testing.42/.43
+			clear_global_event_target = kuat_dc_drifter_outpost_star
+		}
+		set_spawn_system_batch = end
+	}
+}
+
+# 激活朱庇特星门双向通道：打完 6 个外围节点解封 Boss 星系时调用
+# 在星门星系将关闭态星门替换为开启态，同时在 Boss 星系补放开启态星门，并开放 bypass 通行旗标
+kuat_dc_activate_jove_gate_channel = {
+	set_global_flag = kuat_dc_boss_system_unlocked
+	kuat_dc_ensure_jove_gate_system = yes
+	if = {
+		limit = { exists = event_target:kuat_dc_jove_gate_system }
+		event_target:kuat_dc_jove_gate_system = {
+			every_system_megastructure = {
+				limit = { is_megastructure_type = kuat_dc_jove_gate_closed }
+				remove_megastructure = this
+			}
+			if = {
+				limit = { NOT = { any_system_megastructure = { is_megastructure_type = kuat_dc_jove_gate } } }
+				if = {
+					limit = { exists = event_target:kuat_contractor_hostile }
+					spawn_megastructure = {
+						type = kuat_dc_jove_gate
+						orbit_angle = 180
+						orbit_distance = 110
+						owner = event_target:kuat_contractor_hostile
+					}
+				}
+				else = {
+					spawn_megastructure = {
+						type = kuat_dc_jove_gate
+						orbit_angle = 180
+						orbit_distance = 110
+					}
+				}
+			}
+		}
+	}
+	if = {
+		limit = { exists = event_target:kuat_white_hole_system_7 }
+		event_target:kuat_white_hole_system_7 = {
+			if = {
+				limit = { NOT = { any_system_megastructure = { is_megastructure_type = kuat_dc_jove_gate } } }
+				if = {
+					limit = { exists = event_target:kuat_contractor_hostile }
+					spawn_megastructure = {
+						type = kuat_dc_jove_gate
+						orbit_angle = 180
+						orbit_distance = 110
+						owner = event_target:kuat_contractor_hostile
+					}
+				}
+				else = {
+					spawn_megastructure = {
+						type = kuat_dc_jove_gate
+						orbit_angle = 180
+						orbit_distance = 110
+					}
+				}
+			}
+		}
+	}
+}
+
 # 流浪者危机外围节点进度触发 Boss 星系内的寂灭之矛无畏舰开火
-# 参数：STAGE = 1（第 2 个节点）/ 2（第 4 个节点）/ 3（第 6 个节点解封时，后续朱庇特星门合入后可替换为瞄准星门打不出去的演出）
-# 可选标志参数：SAFE = yes（只打 AI/无人星系）或 THREAT = yes（按敌对默认逻辑挑目标）；NOTIFY_STAGE_1/2 = yes（向全体人类玩家弹阶段情报/预警）
+# 参数：STAGE = 1（第 2 个节点）/ 2（第 4 个节点）/ 3（第 6 个节点解封时瞄准朱庇特星门星系但打不出去）
+# 可选标志参数：SAFE = yes（只打 AI/无人星系）、THREAT = yes（按敌对默认逻辑挑目标）、GATE_ABORT = yes（瞄准朱庇特星门，结算时中断并唤醒星门）
+# NOTIFY_STAGE_1/2 = yes（向全体人类玩家弹阶段情报/预警）
 kuat_dc_crisis_trigger_oblivion = {
 	if = {
 		limit = {
@@ -2899,6 +3102,18 @@ kuat_dc_crisis_trigger_oblivion = {
 					save_event_target_as = kuat_dc_crisis_boss_ship
 					[[SAFE] kuat_dc_oblivion_pick_safe_and_fire = yes ]
 					[[THREAT] kuat_dc_oblivion_pick_and_fire = yes ]
+					[[GATE_ABORT]
+						if = {
+							limit = {
+								exists = event_target:kuat_dc_jove_gate_system
+								NOT = { solar_system = { is_same_value = event_target:kuat_dc_jove_gate_system } }
+							}
+							event_target:kuat_dc_jove_gate_system = { save_event_target_as = kuat_dc_oblivion_target }
+							# 标记为星门终局发射：总倒计时 270 天（265 充能 + 5 光束）；若期间进战则由 .73 中止，到期未中止则摧毁星门星系并逃窜结束危机
+							set_ship_flag = kuat_dc_oblivion_gate_abort
+							kuat_dc_oblivion_fire = { DAYS = @kuat_dc_oblivion_gate_charge }
+						}
+					]
 				}
 			}
 		}
@@ -2931,6 +3146,18 @@ kuat_dc_crisis_trigger_oblivion = {
 						limit = { is_ai = no }
 						country_event = {
 							id = kuat_extramonster_expand.69
+							scopes = {
+								from = event_target:kuat_dc_crisis_boss_ship
+								fromfrom = event_target:kuat_dc_oblivion_notify_target
+							}
+						}
+					}
+				]
+				[[GATE_ABORT]
+					every_country = {
+						limit = { is_ai = no }
+						country_event = {
+							id = kuat_extramonster_expand.71
 							scopes = {
 								from = event_target:kuat_dc_crisis_boss_ship
 								fromfrom = event_target:kuat_dc_oblivion_notify_target

@@ -263,54 +263,204 @@ kuat_contractor_create_retrun_invasion_fleet_detail = {
 }
 
 #冬眠者舰队
+# 使用 random_list + modifier 区分普通冬眠者节点与要塞主星系（myst_system_5）：
+# - 外围普通节点：常规 3 艘 SPF 旗舰 + 9 战列 + 20 巡洋
+# - 要塞主星系 myst_system_5（尚未刷出苍鹰山号时）：将 1 艘旗舰替换为 CONCORD 航母「苍鹰山号」
 kuat_ded_contractor_create_defensive_fleet = {
 	optimize_memory
 	random_list = {
-		1 = { create_exe_invasion_fleet = {
-			NAME = DRIFTERFLEET_11
-			flag = kuat_contractor_defenced_fleet
-			is_boss = yes  can_disband = no
-			Fleet_owner = event_target:kuat_contractor_support
-			bombardment = exe_invasion_bombardment
-			Spt_Flagship = @kuat_contractor_invasion_flagship_num_T3 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
-			Location = prev.star
-		} }
-		1 = { create_exe_invasion_fleet = {
-			NAME = DRIFTERFLEET_12
-			flag = kuat_contractor_defenced_fleet
-			is_boss = yes  can_disband = no
-			Fleet_owner = event_target:kuat_contractor_support
-			bombardment = exe_invasion_bombardment
-			Spt_Flagship = @kuat_contractor_invasion_flagship_num_T3 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
-			Location = prev.star
-		} }
-		1 = { create_exe_invasion_fleet = {
-			NAME = DRIFTERFLEET_13
-			flag = kuat_contractor_defenced_fleet
-			is_boss = yes  can_disband = no
-			Fleet_owner = event_target:kuat_contractor_support
-			bombardment = exe_invasion_bombardment
-			Spt_Flagship = @kuat_contractor_invasion_flagship_num_T3 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
-			Location = prev.star
-		} }
-		1 = { create_exe_invasion_fleet = {
-			NAME = DRIFTERFLEET_14
-			flag = kuat_contractor_defenced_fleet
-			is_boss = yes  can_disband = no
-			Fleet_owner = event_target:kuat_contractor_support
-			bombardment = exe_invasion_bombardment
-			Spt_Flagship = @kuat_contractor_invasion_flagship_num_T3 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
-			Location = prev.star
-		} }
-		1 = { create_exe_invasion_fleet = {
-			NAME = DRIFTERFLEET_15
-			flag = kuat_contractor_defenced_fleet
-			is_boss = yes  can_disband = no
-			Fleet_owner = event_target:kuat_contractor_support
-			bombardment = exe_invasion_bombardment
-			Spt_Flagship = @kuat_contractor_invasion_flagship_num_T3 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
-			Location = prev.star
-		} }
+		# === 常规冬眠者守军（DRIFTERFLEET_11..15） ===
+		1 = {
+			modifier = {
+				factor = 0
+				solar_system? = {
+					has_star_flag = myst_system_5
+					NOT = { any_ship_in_system = { is_ship_size = kuat_dc_concord_hawk_mountain } }
+				}
+			}
+			create_exe_invasion_fleet = {
+				NAME = DRIFTERFLEET_11
+				flag = kuat_contractor_defenced_fleet
+				is_boss = yes  can_disband = no
+				Fleet_owner = event_target:kuat_contractor_support
+				bombardment = exe_invasion_bombardment
+				Spt_Flagship = @kuat_contractor_invasion_flagship_num_T3 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
+				Location = prev.star
+			}
+		}
+		1 = {
+			modifier = {
+				factor = 0
+				solar_system? = {
+					has_star_flag = myst_system_5
+					NOT = { any_ship_in_system = { is_ship_size = kuat_dc_concord_hawk_mountain } }
+				}
+			}
+			create_exe_invasion_fleet = {
+				NAME = DRIFTERFLEET_12
+				flag = kuat_contractor_defenced_fleet
+				is_boss = yes  can_disband = no
+				Fleet_owner = event_target:kuat_contractor_support
+				bombardment = exe_invasion_bombardment
+				Spt_Flagship = @kuat_contractor_invasion_flagship_num_T3 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
+				Location = prev.star
+			}
+		}
+		1 = {
+			modifier = {
+				factor = 0
+				solar_system? = {
+					has_star_flag = myst_system_5
+					NOT = { any_ship_in_system = { is_ship_size = kuat_dc_concord_hawk_mountain } }
+				}
+			}
+			create_exe_invasion_fleet = {
+				NAME = DRIFTERFLEET_13
+				flag = kuat_contractor_defenced_fleet
+				is_boss = yes  can_disband = no
+				Fleet_owner = event_target:kuat_contractor_support
+				bombardment = exe_invasion_bombardment
+				Spt_Flagship = @kuat_contractor_invasion_flagship_num_T3 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
+				Location = prev.star
+			}
+		}
+		1 = {
+			modifier = {
+				factor = 0
+				solar_system? = {
+					has_star_flag = myst_system_5
+					NOT = { any_ship_in_system = { is_ship_size = kuat_dc_concord_hawk_mountain } }
+				}
+			}
+			create_exe_invasion_fleet = {
+				NAME = DRIFTERFLEET_14
+				flag = kuat_contractor_defenced_fleet
+				is_boss = yes  can_disband = no
+				Fleet_owner = event_target:kuat_contractor_support
+				bombardment = exe_invasion_bombardment
+				Spt_Flagship = @kuat_contractor_invasion_flagship_num_T3 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
+				Location = prev.star
+			}
+		}
+		1 = {
+			modifier = {
+				factor = 0
+				solar_system? = {
+					has_star_flag = myst_system_5
+					NOT = { any_ship_in_system = { is_ship_size = kuat_dc_concord_hawk_mountain } }
+				}
+			}
+			create_exe_invasion_fleet = {
+				NAME = DRIFTERFLEET_15
+				flag = kuat_contractor_defenced_fleet
+				is_boss = yes  can_disband = no
+				Fleet_owner = event_target:kuat_contractor_support
+				bombardment = exe_invasion_bombardment
+				Spt_Flagship = @kuat_contractor_invasion_flagship_num_T3 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
+				Location = prev.star
+			}
+		}
+		# === 冬眠者要塞主星系特殊守军（DRIFTERFLEET_11..15，含 1 艘苍鹰山号航母） ===
+		1 = {
+			modifier = {
+				factor = 0
+				NOT = {
+					solar_system? = {
+						has_star_flag = myst_system_5
+						NOT = { any_ship_in_system = { is_ship_size = kuat_dc_concord_hawk_mountain } }
+					}
+				}
+			}
+			create_exe_invasion_fleet = {
+				NAME = DRIFTERFLEET_11
+				flag = kuat_contractor_defenced_fleet
+				is_boss = yes  can_disband = no
+				Fleet_owner = event_target:kuat_contractor_support
+				bombardment = exe_invasion_bombardment
+				Concord_Hawk_Mountain = 1 Spt_Flagship = 2 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
+				Location = prev.star
+			}
+		}
+		1 = {
+			modifier = {
+				factor = 0
+				NOT = {
+					solar_system? = {
+						has_star_flag = myst_system_5
+						NOT = { any_ship_in_system = { is_ship_size = kuat_dc_concord_hawk_mountain } }
+					}
+				}
+			}
+			create_exe_invasion_fleet = {
+				NAME = DRIFTERFLEET_12
+				flag = kuat_contractor_defenced_fleet
+				is_boss = yes  can_disband = no
+				Fleet_owner = event_target:kuat_contractor_support
+				bombardment = exe_invasion_bombardment
+				Concord_Hawk_Mountain = 1 Spt_Flagship = 2 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
+				Location = prev.star
+			}
+		}
+		1 = {
+			modifier = {
+				factor = 0
+				NOT = {
+					solar_system? = {
+						has_star_flag = myst_system_5
+						NOT = { any_ship_in_system = { is_ship_size = kuat_dc_concord_hawk_mountain } }
+					}
+				}
+			}
+			create_exe_invasion_fleet = {
+				NAME = DRIFTERFLEET_13
+				flag = kuat_contractor_defenced_fleet
+				is_boss = yes  can_disband = no
+				Fleet_owner = event_target:kuat_contractor_support
+				bombardment = exe_invasion_bombardment
+				Concord_Hawk_Mountain = 1 Spt_Flagship = 2 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
+				Location = prev.star
+			}
+		}
+		1 = {
+			modifier = {
+				factor = 0
+				NOT = {
+					solar_system? = {
+						has_star_flag = myst_system_5
+						NOT = { any_ship_in_system = { is_ship_size = kuat_dc_concord_hawk_mountain } }
+					}
+				}
+			}
+			create_exe_invasion_fleet = {
+				NAME = DRIFTERFLEET_14
+				flag = kuat_contractor_defenced_fleet
+				is_boss = yes  can_disband = no
+				Fleet_owner = event_target:kuat_contractor_support
+				bombardment = exe_invasion_bombardment
+				Concord_Hawk_Mountain = 1 Spt_Flagship = 2 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
+				Location = prev.star
+			}
+		}
+		1 = {
+			modifier = {
+				factor = 0
+				NOT = {
+					solar_system? = {
+						has_star_flag = myst_system_5
+						NOT = { any_ship_in_system = { is_ship_size = kuat_dc_concord_hawk_mountain } }
+					}
+				}
+			}
+			create_exe_invasion_fleet = {
+				NAME = DRIFTERFLEET_15
+				flag = kuat_contractor_defenced_fleet
+				is_boss = yes  can_disband = no
+				Fleet_owner = event_target:kuat_contractor_support
+				bombardment = exe_invasion_bombardment
+				Concord_Hawk_Mountain = 1 Spt_Flagship = 2 Spt_Battleship = @kuat_contractor_invasion_Battleship_num_T3 Spt_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3  DIFF = 3
+				Location = prev.star
+			}
+		}
 	}
 }
 

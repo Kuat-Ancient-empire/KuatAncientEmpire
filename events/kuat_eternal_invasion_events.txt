@@ -1411,7 +1411,10 @@ country_event = {
 				set_fleet_flag = kuat_has_Drift_Flagship_fleet
 			}
 			if = {
-				limit = { kuat_fleet_is_flagship_size = { SIZE = Spt_Flagship } }
+				limit = { OR = {
+					kuat_fleet_is_flagship_size = { SIZE = Spt_Flagship }
+					kuat_fleet_is_flagship_size = { SIZE = kuat_dc_concord_hawk_mountain }
+				} }
 				set_fleet_flag = kuat_has_Spt_Flagship_fleet
 			}
 			if = {
@@ -1859,14 +1862,23 @@ country_event = {
 			fleet = { remove_fleet_flag = kuat_has_Drift_Flagship_fleet } 
 		}
 		if = {
-			limit = { 
-				is_ship_size = Spt_Flagship
+			limit = {
+				OR = {
+					is_ship_size = Spt_Flagship
+					is_ship_size = kuat_dc_concord_hawk_mountain
+				}
 				fleet = { count_owned_ship = {
 					count = 0
-					limit = { NOT = { is_same_value = prevprev } is_ship_size = Spt_Flagship }
+					limit = {
+						NOT = { is_same_value = prevprev }
+						OR = {
+							is_ship_size = Spt_Flagship
+							is_ship_size = kuat_dc_concord_hawk_mountain
+						}
+					}
 				} }
 			}
-			fleet = { remove_fleet_flag = kuat_has_Spt_Flagship_fleet } 
+			fleet = { remove_fleet_flag = kuat_has_Spt_Flagship_fleet }
 		}
 		if = {
 			limit = { 

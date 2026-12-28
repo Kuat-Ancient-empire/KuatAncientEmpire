@@ -1316,6 +1316,34 @@ country_event = {
         REQ_VALUE = 3000000
         TECH_AREA = engineering KEY = kuat_dc_ded_fortizar
         ID = 1007
+    }
+    # 后裔额外奖励：CONCORD 航母「苍鹰山号」（300 万工程科研，对齐冬眠者旗舰 SPF）
+    inline_script = {
+        script = kuat_reasearch_event/kuat_system_research_normal_options
+        REQ_VALUE = 3000000
+        TECH_AREA = engineering KEY = kuat_dc_concord_hawk_mountain
+        ID = 1008
+    }
+    # 流浪者战后奖励：拉冬级反击战列舰（250 万工程科研，介于普勒莫斯 200 万与无畏 300 万之间）
+    inline_script = {
+        script = kuat_reasearch_event/kuat_system_research_normal_options
+        REQ_VALUE = 2500000
+        TECH_AREA = engineering KEY = kuat_dc_drift_ladon
+        ID = 1009
+    }
+    # 流浪者战后奖励：寂灭之矛无畏舰（350 万工程科研，略高于普通无畏 300 万）
+    inline_script = {
+        script = kuat_reasearch_event/kuat_system_research_normal_options
+        REQ_VALUE = 3500000
+        TECH_AREA = engineering KEY = kuat_dc_drift_flagship_lance
+        ID = 1010
+    }
+    # 流浪者战后奖励：科巴洛斯审判者（150 万工程科研，介于巡洋 100 万与战列 200 万之间）
+    inline_script = {
+        script = kuat_reasearch_event/kuat_system_research_normal_options
+        REQ_VALUE = 1500000
+        TECH_AREA = engineering KEY = kuat_dc_drifter_frigate_1
+        ID = 1011
     }    
     inline_script = { 
         script = kuat_reasearch_event/kuat_system_research_repeatable_options 
@@ -1422,6 +1450,22 @@ country_event = {
         inline_script = {
             script = kuat_reasearch_event/kuat_system_research_normal_Config
             TECH_AREA = engineering KEY = kuat_dc_ded_fortizar
+        }
+        inline_script = {
+            script = kuat_reasearch_event/kuat_system_research_normal_Config
+            TECH_AREA = engineering KEY = kuat_dc_concord_hawk_mountain
+        }
+        inline_script = {
+            script = kuat_reasearch_event/kuat_system_research_normal_Config
+            TECH_AREA = engineering KEY = kuat_dc_drift_ladon
+        }
+        inline_script = {
+            script = kuat_reasearch_event/kuat_system_research_normal_Config
+            TECH_AREA = engineering KEY = kuat_dc_drift_flagship_lance
+        }
+        inline_script = {
+            script = kuat_reasearch_event/kuat_system_research_normal_Config
+            TECH_AREA = engineering KEY = kuat_dc_drifter_frigate_1
         }        
     }
 }
@@ -1520,6 +1564,60 @@ country_event = {
     trigger = { last_increased_tech = tech_Name_boss_crisis_SPF_BOSS }
     immediate = {
         create_ship_design = { design = Name_boss_crisis_SPF_BOSS }
+        add_ship_design = last_created_design
+    }
+}
+
+# 完成苍鹰山号深渊节点研究后授予玩家版设计图纸（无跃迁，对齐 .56）
+country_event = {
+    id = kuat_extramonster_expand.75
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { last_increased_tech = tech_kuat_dc_concord_hawk_mountain }
+    immediate = {
+        create_ship_design = { design = "NAME_kuat_dc_concord_hawk_mountain_player" }
+        add_ship_design = last_created_design
+    }
+}
+
+# 完成拉冬级深渊节点研究后授予玩家版设计图纸（DFRT_JUMP_DRIVE_PLAYER）
+country_event = {
+    id = kuat_extramonster_expand.76
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { last_increased_tech = tech_kuat_dc_drift_ladon }
+    immediate = {
+        create_ship_design = { design = "NAME_kuat_dc_drift_ladon_player" }
+        add_ship_design = last_created_design
+    }
+}
+
+# 完成寂灭之矛无畏舰深渊节点研究后授予玩家版设计图纸（DFRT_JUMP_DRIVE_PLAYER）
+country_event = {
+    id = kuat_extramonster_expand.77
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { last_increased_tech = tech_kuat_dc_drift_flagship_lance }
+    immediate = {
+        create_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_player" }
+        add_ship_design = last_created_design
+    }
+}
+
+# 完成科巴洛斯审判者深渊节点研究后一次授予 4 种辅助形态玩家版设计图纸
+country_event = {
+    id = kuat_extramonster_expand.78
+    hide_window = yes
+    is_triggered_only = yes
+    trigger = { last_increased_tech = tech_kuat_dc_drifter_frigate_1 }
+    immediate = {
+        create_ship_design = { design = "NAME_kuat_dc_hoplite_phalanx_player" }
+        add_ship_design = last_created_design
+        create_ship_design = { design = "NAME_kuat_dc_hoplite_warcry_player" }
+        add_ship_design = last_created_design
+        create_ship_design = { design = "NAME_kuat_dc_hoplite_mender_player" }
+        add_ship_design = last_created_design
+        create_ship_design = { design = "NAME_kuat_dc_hoplite_jammer_player" }
         add_ship_design = last_created_design
     }
 }
@@ -2182,7 +2280,13 @@ ship_event = {
 				kuat_dc_oblivion_star_effect = { TYPE = kuat_dc_oblivion_hit_star SHIP = root }
 			}
 		}
-		set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_firing" }
+		if = {
+			limit = { has_ship_flag = kuat_dc_oblivion_is_player_design }
+			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_firing_player" }
+		}
+		else = {
+			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_firing" }
+		}
 		# 转为 country_event 触发，保证 starkiller_country_destroyed_system_everything 的 ROOT 为攻击方国家
 		owner = {
 			country_event = {
@@ -2211,6 +2315,66 @@ country_event = {
 		}
 		kuat_dc_oblivion_clear = { SHIP = event_target:kuat_dc_oblivion_shooter }
 		if = {
+			limit = { from = { has_ship_flag = kuat_dc_oblivion_gate_abort } }
+			# 到期未进入战斗中止：直接摧毁朱庇特星门星系，移除通道星门，流浪者逃窜并直接结束危机（不计为击败胜利）
+			from = {
+				remove_ship_flag = kuat_dc_oblivion_gate_abort
+				remove_modifier = kuat_dc_oblivion_charging
+				remove_ship_flag = kuat_dc_oblivion_charging
+			}
+			if = {
+				limit = { exists = event_target:kuat_dc_jove_gate_system }
+				event_target:kuat_dc_jove_gate_system = {
+					every_system_megastructure = {
+						limit = {
+							OR = {
+								is_megastructure_type = kuat_dc_jove_gate
+								is_megastructure_type = kuat_dc_jove_gate_closed
+							}
+						}
+						remove_megastructure = this
+					}
+					starkiller_country_destroyed_system_everything = yes
+					star = {
+						create_ambient_object = {
+							type = "kuat_dc_oblivion_collapse"
+							play_animation_once = yes
+							location = this
+							use_3d_location = yes
+						}
+						create_ambient_object = {
+							type = "kuat_dc_oblivion_supernova"
+							play_animation_once = yes
+							location = this
+							use_3d_location = yes
+						}
+					}
+				}
+			}
+			if = {
+				limit = { exists = event_target:kuat_white_hole_system_7 }
+				event_target:kuat_white_hole_system_7 = {
+					every_system_megastructure = {
+						limit = { is_megastructure_type = kuat_dc_jove_gate }
+						remove_megastructure = this
+					}
+				}
+			}
+			every_country = {
+				limit = { is_ai = no }
+				country_event = {
+					id = kuat_extramonster_expand.74
+					scopes = { fromfrom = event_target:kuat_dc_jove_gate_system }
+				}
+			}
+			set_global_flag = kuat_extramonster_ended
+			stop_crisis_sound = yes
+			if = {
+				limit = { exists = event_target:kuat_contractor_hostile }
+				event_target:kuat_contractor_hostile = { destroy_country = yes }
+			}
+		}
+		else_if = {
 			limit = {
 				exists = event_target:kuat_dc_oblivion_target
 				event_target:kuat_dc_oblivion_target = {
@@ -2230,7 +2394,14 @@ country_event = {
 						}
 					}
 				}
-				starkiller_country_destroyed_system_everything = yes
+				# 玩家版发射保留外交好感惩罚与对火焰基地宣战影响，危机 AI 发射则跳过
+				if = {
+					limit = { event_target:kuat_dc_oblivion_shooter = { has_ship_flag = kuat_dc_oblivion_is_player_design } }
+					starkiller_country_destroyed_system_everything = { STARKILLER_DIPLO = yes }
+				}
+				else = {
+					starkiller_country_destroyed_system_everything = yes
+				}
 				star = {
 					create_ambient_object = {
 						type = "kuat_dc_oblivion_collapse"
@@ -2247,19 +2418,30 @@ country_event = {
 				}
 			}
 		}
-		from = {
-			remove_modifier = kuat_dc_oblivion_charging
-			remove_ship_flag = kuat_dc_oblivion_charging
-			set_timed_ship_flag = { flag = kuat_dc_oblivion_cooldown days = @kuat_dc_oblivion_cooldown }
-			# 先换成收拢翼片的形态，收拢完由 .70 换回原设计
-			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_recovering" }
-			set_ship_flag = kuat_dc_oblivion_recovering
-			ship_event = { id = kuat_extramonster_expand.70 days = @kuat_dc_oblivion_recover }
+		if = {
+			limit = { exists = from }
+			from = {
+				remove_modifier = kuat_dc_oblivion_charging
+				remove_ship_flag = kuat_dc_oblivion_charging
+				if = {
+					limit = { has_ship_flag = kuat_dc_oblivion_is_player_design }
+					set_timed_ship_flag = { flag = kuat_dc_oblivion_cooldown days = @kuat_dc_oblivion_player_cooldown }
+					# 先换成收拢翼片的玩家版形态，收拢完由 .70 换回玩家版原设计
+					set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_recovering_player" }
+				}
+				else = {
+					set_timed_ship_flag = { flag = kuat_dc_oblivion_cooldown days = @kuat_dc_oblivion_cooldown }
+					# 先换成收拢翼片的形态，收拢完由 .70 换回原设计
+					set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_recovering" }
+				}
+				set_ship_flag = kuat_dc_oblivion_recovering
+				ship_event = { id = kuat_extramonster_expand.70 days = @kuat_dc_oblivion_recover }
+			}
 		}
 	}
 }
 
-# 翼片收拢完毕：换回带寂灭之矛的设计（测试舰换回测试设计）；排除正在充能/开火状态以防旧定时事件误切形态
+# 翼片收拢完毕：换回带寂灭之矛的设计（测试舰换回测试设计，玩家舰换回玩家版设计）；排除正在充能/开火状态以防旧定时事件误切形态
 ship_event = {
 	id = kuat_extramonster_expand.70
 	hide_window = yes
@@ -2273,6 +2455,10 @@ ship_event = {
 		if = {
 			limit = { has_ship_flag = kuat_dc_oblivion_is_test_design }
 			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_test" }
+		}
+		else_if = {
+			limit = { has_ship_flag = kuat_dc_oblivion_is_player_design }
+			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_player" }
 		}
 		else = {
 			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance" }
@@ -2295,6 +2481,7 @@ country_event = {
 			save_event_target_as = kuat_dc_oblivion_target
 		}
 		kuat_dc_oblivion_clear = { SHIP = fromfrom }
+		fromfrom = { remove_ship_flag = kuat_dc_oblivion_gate_abort }
 		if = {
 			limit = {
 				exists = event_target:kuat_dc_oblivion_target
@@ -2408,4 +2595,190 @@ country_event = {
 	location = fromfrom.star
 	is_triggered_only = yes
 	option = { name = "kuat_extramonster_expand.69.a" }
+}
+
+# --- 第 6 个节点解封时的朱庇特星门终局事件（.71 启动 270 天倒计时 / .72 进战中止保住星门 / .73 on_entering_battle 钩子 / .74 到期毁星门且敌人逃窜结束危机）
+country_event = {
+	id = kuat_extramonster_expand.71
+	title = "kuat_extramonster_expand.71.name"
+	desc = "kuat_extramonster_expand.71.desc"
+	picture = GFX_evt_death_from_above
+	show_sound = event_red_alert
+	location = fromfrom.star
+	is_triggered_only = yes
+	option = { name = "kuat_extramonster_expand.71.a" }
+}
+
+country_event = {
+	id = kuat_extramonster_expand.72
+	title = "kuat_extramonster_expand.72.name"
+	desc = "kuat_extramonster_expand.72.desc"
+	picture = GFX_evt_l-gateway
+	show_sound = event_red_alert
+	location = fromfrom.star
+	is_triggered_only = yes
+	option = { name = "kuat_extramonster_expand.72.a" }
+}
+
+# 挂于 on_entering_battle：一旦非不可见阵营突入核心 Boss 星系进入战斗，立即中止寂灭之矛对朱庇特星门的轰炸
+country_event = {
+	id = kuat_extramonster_expand.73
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = from
+		exists = fromfrom
+		OR = {
+			is_invisable_faction = no
+			from = { is_invisable_faction = no }
+		}
+		fromfrom = {
+			exists = solar_system
+			solar_system = {
+				any_ship_in_system = {
+					has_ship_flag = kuat_dc_oblivion_gate_abort
+					has_ship_flag = kuat_dc_oblivion_charging
+				}
+			}
+		}
+	}
+	immediate = {
+		fromfrom.solar_system = {
+			random_fleet_in_system = {
+				limit = {
+					any_owned_ship = {
+						has_ship_flag = kuat_dc_oblivion_gate_abort
+						has_ship_flag = kuat_dc_oblivion_charging
+					}
+				}
+				random_owned_ship = {
+					limit = {
+						has_ship_flag = kuat_dc_oblivion_gate_abort
+						has_ship_flag = kuat_dc_oblivion_charging
+					}
+					save_event_target_as = kuat_dc_oblivion_aborted_boss
+					kuat_dc_oblivion_clear = { SHIP = this }
+					remove_ship_flag = kuat_dc_oblivion_gate_abort
+					remove_modifier = kuat_dc_oblivion_charging
+					remove_ship_flag = kuat_dc_oblivion_charging
+					set_timed_ship_flag = { flag = kuat_dc_oblivion_cooldown days = @kuat_dc_oblivion_cooldown }
+					set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_recovering" }
+					set_ship_flag = kuat_dc_oblivion_recovering
+					ship_event = { id = kuat_extramonster_expand.70 days = @kuat_dc_oblivion_recover }
+				}
+			}
+		}
+		if = {
+			limit = { exists = event_target:kuat_dc_jove_gate_system }
+			every_country = {
+				limit = { is_ai = no }
+				country_event = {
+					id = kuat_extramonster_expand.72
+					scopes = {
+						from = event_target:kuat_dc_oblivion_aborted_boss
+						fromfrom = event_target:kuat_dc_jove_gate_system
+					}
+				}
+			}
+		}
+	}
+}
+
+# 到期未进入战斗中止：朱庇特星门星系被摧毁，流浪者逃窜，危机结束
+country_event = {
+	id = kuat_extramonster_expand.74
+	title = "kuat_extramonster_expand.74.name"
+	desc = "kuat_extramonster_expand.74.desc"
+	picture = GFX_evt_death_from_above
+	show_sound = event_red_alert
+	location = fromfrom.star
+	is_triggered_only = yes
+	option = { name = "kuat_extramonster_expand.74.a" }
+}
+
+# === Kuat DC：玩家版寂灭之矛原生 scripted_action 远程开火回调 ===
+# .79 挂于 on_kuat_dc_oblivion_shoot_started（THIS = 目标星系，FROM = 发射舰队）
+# 收到星图点选后立即校验、扣资源、锁 1800 天国家冷却并原地远程充能发射；after 清空舰队移动指令避免飞往目标
+system_event = {
+	id = kuat_extramonster_expand.79
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = from
+		from = {
+			exists = owner
+			owner = {
+				is_ai = no
+				NOT = { is_kuat_contractor_faction = yes }
+			}
+			any_owned_ship = { kuat_dc_oblivion_is_ready = yes }
+		}
+	}
+	immediate = {
+		save_event_target_as = kuat_dc_oblivion_target
+		from.owner = {
+			if = {
+				limit = {
+					NOT = { has_country_flag = kuat_dc_oblivion_player_cooldown }
+					resource_stockpile_compare = { resource = energy value >= 10000 }
+					resource_stockpile_compare = { resource = sr_dark_matter value >= 1000 }
+					from = {
+						exists = solar_system
+						NOT = { solar_system = { is_same_value = event_target:kuat_dc_oblivion_target } }
+						any_owned_ship = { kuat_dc_oblivion_is_ready = yes }
+					}
+					event_target:kuat_dc_oblivion_target = {
+						NOT = { is_inside_border = prev }
+						kuat_dc_oblivion_valid_target = yes
+					}
+				}
+				add_resource = { energy = -10000 sr_dark_matter = -1000 }
+				set_timed_country_flag = { flag = kuat_dc_oblivion_player_cooldown days = @kuat_dc_oblivion_player_cooldown }
+				from = {
+					random_owned_ship = {
+						limit = { kuat_dc_oblivion_is_ready = yes }
+						save_event_target_as = kuat_dc_oblivion_player_shooter
+						set_ship_flag = kuat_dc_oblivion_is_player_design
+						kuat_dc_oblivion_fire = { DAYS = @kuat_dc_oblivion_charge }
+					}
+				}
+				# 兜底：若前置状态变化未能成功进入充能，立即退还资源并解除国家冷却
+				if = {
+					limit = {
+						OR = {
+							NOT = { exists = event_target:kuat_dc_oblivion_player_shooter }
+							event_target:kuat_dc_oblivion_player_shooter = { NOT = { has_ship_flag = kuat_dc_oblivion_charging } }
+						}
+					}
+					add_resource = { energy = 10000 sr_dark_matter = 1000 }
+					remove_country_flag = kuat_dc_oblivion_player_cooldown
+					country_event = { id = kuat_extramonster_expand.80 }
+				}
+			}
+			else = {
+				country_event = { id = kuat_extramonster_expand.80 }
+			}
+		}
+	}
+	after = {
+		# 清空原生星系目标动作生成的移动指令，确保无畏舰停在原地远程充能开火
+		if = {
+			limit = { exists = from }
+			from = {
+				clear_fleet_actions = this
+				clear_orders = yes
+			}
+		}
+	}
+}
+
+# .80 玩家版寂灭之矛发射条件未满足或同星系冲突时的中止提示
+country_event = {
+	id = kuat_extramonster_expand.80
+	title = "kuat_extramonster_expand.80.name"
+	desc = "kuat_extramonster_expand.80.desc"
+	picture = GFX_evt_death_from_above
+	show_sound = event_red_alert
+	is_triggered_only = yes
+	option = { name = "kuat_extramonster_expand.80.a" }
 }

@@ -215,6 +215,8 @@ event = {
 			}
 			set_spawn_system_batch = end
 		}
+		# 一并放出沉寂的朱庇特星门星系（关闭态），供第 6 个外围节点解封时收束演出使用
+		kuat_dc_ensure_jove_gate_system = yes
 		event_target:kuat_contractor_hostile = {
 			if = {
 				limit = { count_owned_fleet = { limit = { has_fleet_flag = kuat_contractor_starbase_hull_control } count > 0 } }
@@ -1718,8 +1720,9 @@ country_event = {
 				}
 				set_spawn_system_batch = end
 			}
-			# 第 6 个节点关闭解封 Boss 星系时触发威胁发射（待朱庇特星门合入后，此处改为瞄准星门但打不出去的演出）
-			kuat_dc_crisis_trigger_oblivion = { STAGE = 3 THREAT = yes }
+			# 第 6 个节点关闭解封 Boss 星系：先激活朱庇特星门双向通道，再触发寂灭之矛企图轰炸星门（打不出去）
+			kuat_dc_activate_jove_gate_channel = yes
+			kuat_dc_crisis_trigger_oblivion = { STAGE = 3 GATE_ABORT = yes }
 			country_event = { id = kuat_extramonster.391 days = 1 }
 		}
 		response_text = kuat_extramonster.39.f.1.resp 
@@ -1895,8 +1898,9 @@ country_event = {
 					}
 					set_spawn_system_batch = end
 				}
-				# 待朱庇特星门合入后可替换为瞄准星门但打不出去的演出
-				kuat_dc_crisis_trigger_oblivion = { STAGE = 3 THREAT = yes }
+				# 解封 Boss 星系：先激活朱庇特星门双向通道，再触发寂灭之矛企图轰炸星门（打不出去）
+				kuat_dc_activate_jove_gate_channel = yes
+				kuat_dc_crisis_trigger_oblivion = { STAGE = 3 GATE_ABORT = yes }
 				country_event = { id = kuat_extramonster.391 days = 1 }
 			}
 		}
@@ -2364,11 +2368,13 @@ country_event = {
 	}
 	option = {
 		name = "kuat_extramonster.355.f"
+		custom_tooltip = "kuat_extramonster.355.f.tooltip"
 		hidden_effect = {
 			kuat_research_set_tech_name = { KEY_RESEARCH = Name_boss_crisis_SPF_BOSS }
 			kuat_research_set_tech_name = { KEY_RESEARCH = Name_boss_crisis_SPC_BOSS }
 			kuat_research_set_tech_name = { KEY_RESEARCH = Name_boss_crisis_SP_BOSS }
 			kuat_research_set_tech_name = { KEY_RESEARCH = kuat_dc_ded_fortizar }	# 同步在深渊节点开放铁壁要塞工程研究
+			kuat_research_set_tech_name = { KEY_RESEARCH = kuat_dc_concord_hawk_mountain }	# 作为结束额外奖励开放苍鹰山号工程研究
 			remove_country_flag = kuat_extramonster.355.b
 			remove_country_flag = kuat_extramonster.355.c
 			remove_country_flag = kuat_extramonster.355.d
@@ -2426,6 +2432,10 @@ country_event = {
 		custom_tooltip = "kuat_extramonster.38.e.tooltip"
 		hidden_effect = { 
 			kuat_research_set_tech_name = { KEY_RESEARCH = Name_boss_crisis_DF_BOSS }
+			# 同步开放流浪者战后深渊节点研究：拉冬级、寂灭之矛无畏舰、科巴洛斯审判者
+			kuat_research_set_tech_name = { KEY_RESEARCH = kuat_dc_drift_ladon }
+			kuat_research_set_tech_name = { KEY_RESEARCH = kuat_dc_drift_flagship_lance }
+			kuat_research_set_tech_name = { KEY_RESEARCH = kuat_dc_drifter_frigate_1 }
 			remove_country_flag = fire_once_contact 
 			end_event_chain = kuat_contractor_exe_invasion_chain
 			random_system = {
