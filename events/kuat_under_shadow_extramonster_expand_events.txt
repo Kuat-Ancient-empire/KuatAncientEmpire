@@ -2163,7 +2163,7 @@ country_event = {
 	}
 }
 
-# 寂灭之矛跨星系毁星流程：由 kuat_dc_oblivion_fire 启动 → .61 光束命中 → .62 毁星结算；战损中断为 .63，脚本删舰兜底为 .64
+# 寂灭之矛跨星系毁星流程：由 kuat_dc_oblivion_fire 启动 → .61 光束命中 → .62 毁星结算 → .68 收拢翼片后换回原设计；战损中断为 .63，脚本删舰兜底为 .64
 
 # 充能完毕：移除充能光束、生成命中光束并切换为开火形态
 ship_event = {
@@ -2251,13 +2251,28 @@ country_event = {
 			remove_modifier = kuat_dc_oblivion_charging
 			remove_ship_flag = kuat_dc_oblivion_charging
 			set_timed_ship_flag = { flag = kuat_dc_oblivion_cooldown days = @kuat_dc_oblivion_cooldown }
-			if = {
-				limit = { has_ship_flag = kuat_dc_oblivion_is_test_design }
-				set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_test" }
-			}
-			else = {
-				set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance" }
-			}
+			# 先换成收拢翼片的形态，收拢完由 .68 换回原设计
+			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_recovering" }
+			set_ship_flag = kuat_dc_oblivion_recovering
+			ship_event = { id = kuat_extramonster_expand.68 days = @kuat_dc_oblivion_recover }
+		}
+	}
+}
+
+# 翼片收拢完毕：换回带寂灭之矛的设计（测试舰换回测试设计）
+ship_event = {
+	id = kuat_extramonster_expand.68
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = { has_ship_flag = kuat_dc_oblivion_recovering }
+	immediate = {
+		remove_ship_flag = kuat_dc_oblivion_recovering
+		if = {
+			limit = { has_ship_flag = kuat_dc_oblivion_is_test_design }
+			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_test" }
+		}
+		else = {
+			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance" }
 		}
 	}
 }

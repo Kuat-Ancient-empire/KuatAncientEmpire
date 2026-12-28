@@ -2775,3 +2775,52 @@ kuat_dc_oblivion_clear = {
 		kuat_dc_oblivion_clear_system = yes
 	}
 }
+
+# === Kuat DC：古代朱庇特哨站 ===
+# 在星系里建一座古代朱庇特哨站（流浪者的恒星基地），归 OWNER 所有，星系也随之归它
+# 星系作用域。星系里不能已有恒星基地。之后用 event_target:kuat_dc_jove_outpost（舰队）引用，舰队标记 kuat_dc_jove_outpost
+# 调用示例：kuat_dc_spawn_jove_outpost = { OWNER = root }
+kuat_dc_spawn_jove_outpost = {
+	if = {
+		limit = { exists = starbase }
+		log = "kuat_dc: kuat_dc_spawn_jove_outpost skipped, the system already has a starbase"
+	}
+	else = {
+		# 先把设计登记给所属国家，否则恒星基地找不到设计（写法同原版 synth_queen）
+		$OWNER$ = {
+			create_ship_design = { design = "NAME_kuat_dc_jove_outpost" }
+			add_ship_design = last_created_design
+		}
+		create_starbase = {
+			owner = $OWNER$
+			size = kuat_dc_jove_outpost
+			design = "NAME_kuat_dc_jove_outpost"
+		}
+		if = {
+			limit = { exists = starbase }
+			starbase = {
+				fleet = {
+					set_name = "NAME_kuat_dc_jove_outpost"
+					set_fleet_flag = kuat_dc_jove_outpost
+					save_event_target_as = kuat_dc_jove_outpost
+				}
+			}
+		}
+		# 备用：恒星基地没有建成时直接生成舰队，保证哨站一定出现
+		else = {
+			log = "kuat_dc: create_starbase did not work for the Jovian outpost, spawned as a fleet instead"
+			star = { save_event_target_as = kuat_dc_jove_outpost_star }
+			create_fleet = {
+				name = "NAME_kuat_dc_jove_outpost"
+				settings = { spawn_debris = no can_disband = no }
+				effect = {
+					set_owner = $OWNER$
+					create_ship = { name = "NAME_kuat_dc_jove_outpost" design = "NAME_kuat_dc_jove_outpost" prefix = no upgradable = no }
+					set_location = { target = event_target:kuat_dc_jove_outpost_star distance = 15 angle = 90 }
+					set_fleet_flag = kuat_dc_jove_outpost
+					save_event_target_as = kuat_dc_jove_outpost
+				}
+			}
+		}
+	}
+}
