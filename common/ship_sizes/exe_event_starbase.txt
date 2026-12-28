@@ -879,3 +879,146 @@ kuat_dc_drifter_frigate_1 = {	# 科巴洛斯审判者（重装辅助护卫舰，
 	possible_construction = { always = no }
 }
 
+# === Kuat DC：拉冬级战列舰、古代朱庇特哨站 ===
+# 流浪者战列舰的第二种船体（EVE「专制者拉冬」）。定位是首领舰，船体值高于流浪者无畏舰，数值暂定
+kuat_dc_drift_ladon = {
+	inline_script = {
+		script = kuat_ship_size/kuat_ship_common_properties
+		FORMATION_PRIORITY = @kuat_boss_formation_priority_2
+		MAX_SPEED = @kuat_boss_speed_2
+		ACCELERATION = @kuat_boss_acceleration
+		ROTATION_SPEED = @kuat_boss_rotation_speed
+		COLLISION_RADIUS = @kuat_boss_collision_radius
+		MAX_HITPOINTS = @kuat_dc_hp_drift_ladon
+		SIZE_MULTIPLIER = @kuat_boss_size_multiplier_2
+		FLEET_SLOT_SIZE = @kuat_boss_fleet_slot_size
+		COMBAT_SIZE_MULTIPLIER = @kuat_boss_combat_size_multiplier_1
+		BASE_BUILDTIME = @kuat_boss_base_buildtime_2
+		MAP_COUNTER_ICON = ship_counter_128
+		ENABLE_DEFAULT_DESIGN = no
+	}
+	inline_script = {
+		script = kuat_ship_size/kuat_ship_common_modifier
+		EVASION = @kuat_boss_ship_evasion_add
+	}
+	ship_modifier = {
+		ship_shield_hardening_add = 2
+		ship_armor_hardening_add = 2
+		ship_starting_experience_add = 11100
+		immune_to_terrify = 1
+		ag_ship_aoe_damage_reduction = 1
+		ship_target_weight_mult = -0.75
+		kuat_standardship_system_categores = 5
+	}
+	section_slots = { "bow" = { locator = "part2" } }
+	entity = Drift_Battleship_entity
+	num_target_locators = 6
+	icon = kuat_ship_size_military_3
+	ship_class_icon_frame = 26
+	is_designable = no
+	default_behavior = EXE_flagship
+	can_be_inspected = yes
+	inline_script = kuat_ship_size/kuat_ship_possible_construction
+	inline_script = {
+		script = kuat_ship_size/kuat_ship_cost_alloys
+		ALLOYS = 4000
+	}
+	inline_script = kuat_ship_size/kuat_ship_required_components
+	required_component_set = "ship_aura_components"
+}
+
+# 流浪者阵营的恒星基地，写法参照原版危机阵营的恒星基地（starbase_exd）：不能升级，没有模块和建筑槽，船体归零即被摧毁，不能占领
+# 用脚本效果 kuat_dc_spawn_jove_outpost 生成
+kuat_dc_jove_outpost = {
+	entity = kuat_dc_jove_outpost_frame_entity
+	max_speed = 0
+	acceleration = 0
+	rotation_speed = 0
+	collision_radius = 5
+	max_hitpoints = @kuat_boss_max_hitpoints_2
+	modifier = { ship_sensor_range_add = 1 }
+	# 装甲和护盾各等于船体
+	ship_modifier = {
+		ship_evasion_mult = -1
+		ship_armor_add = @kuat_boss_max_hitpoints_2
+		ship_shield_add = @kuat_boss_max_hitpoints_2
+		ship_weapon_range_mult = 0.2
+		ship_fire_rate_mult = 0.5
+	}
+	default_behavior = EXE_STATIONARY
+	combat_size_multiplier = 100
+	size_multiplier = 100
+	fleet_slot_size = 2
+	map_counter_icon = ship_counter_128
+	icon = ship_size_military_station
+	icon_frame = 5
+	section_slots = {
+		"core" = { locator = "part1" }
+	}
+	num_target_locators = 8
+	class = shipclass_starbase
+	is_designable = no
+	enable_default_design = no
+	is_space_station = no
+	is_civilian = no
+	is_listed = no
+	can_have_federation_design = no
+	components_add_to_cost = no
+	can_disable = no
+	inline_script = kuat_ship_size/kuat_ship_possible_construction
+	required_component_set = "power_core"
+	required_component_set = "sensor_components"
+	required_component_set = "combat_computers"
+	build_block_radius = 10
+	formation_priority = @kuat_boss_formation_priority_2
+	takes_name_from_ship_design = yes
+	uses_name_prefix = no
+}
+
+# === Kuat DC：CONCORD 航母「苍鹰山号」 ===
+# 数值与 Spt_Flagship（Sacribis）相同；仅由脚本生成，不可建造
+kuat_dc_concord_hawk_mountain = {
+	inline_script = {
+		script = kuat_ship_size/kuat_ship_common_properties
+		FORMATION_PRIORITY = @kuat_boss_formation_priority_2
+		MAX_SPEED = @kuat_boss_speed
+		ACCELERATION = @kuat_boss_acceleration
+		ROTATION_SPEED = @kuat_boss_rotation_speed
+		COLLISION_RADIUS = @kuat_boss_collision_radius
+		MAX_HITPOINTS = @kuat_boss_max_hitpoints_4
+		SIZE_MULTIPLIER = @kuat_boss_size_multiplier_2
+		FLEET_SLOT_SIZE = @kuat_boss_fleet_slot_size
+		COMBAT_SIZE_MULTIPLIER = @kuat_boss_combat_size_multiplier_1
+		BASE_BUILDTIME = @kuat_boss_base_buildtime_2
+		MAP_COUNTER_ICON = ship_counter_128
+		ENABLE_DEFAULT_DESIGN = no
+	}
+	inline_script = {
+		script = kuat_ship_size/kuat_ship_common_modifier
+		EVASION = @kuat_boss_ship_evasion_add
+	}
+	ship_modifier = {
+		ship_shield_hardening_add = 2
+		ship_armor_hardening_add = 2
+		ship_starting_experience_add = 11100
+		immune_to_terrify = 1
+		ag_ship_aoe_damage_reduction = 1
+		ship_target_weight_mult = -0.75
+		kuat_flagship_system_catagories = 3
+	}
+	section_slots = { "bow" = { locator = "part2" } }
+	entity = kuat_dc_concord_hawk_mountain_frame_entity
+	num_target_locators = 6
+	icon = kuat_ship_size_military_4
+	ship_class_icon_frame = 37
+	is_designable = no
+	default_behavior = EXE_flagship
+	can_be_inspected = yes
+	possible_construction = { always = no }
+	inline_script = {
+		script = kuat_ship_size/kuat_ship_cost_alloys
+		ALLOYS = 10000
+	}
+	inline_script = kuat_ship_size/kuat_ship_required_components
+	required_component_set = "ship_aura_components"
+}

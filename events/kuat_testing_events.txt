@@ -637,3 +637,300 @@ country_event = {
 		}
 	}
 }
+
+# === Kuat DC：流浪者舰船新模型、朱庇特建筑测试事件 ===
+# 流浪者五种舰船静止展示（己方）：看模型、贴图、灯位和炮塔贴合
+country_event = {
+	id = kuat_testing.40
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		create_fleet = {
+			name = "Name_boss_crisis_DF_BOSS"
+			effect = {
+				set_owner = root
+				create_ship = { name = "Name_boss_crisis_DF_BOSS" design = "Name_boss_crisis_DF_BOSS" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 160 angle = 30 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "Name_boss_crisis_DB_BOSS"
+			effect = {
+				set_owner = root
+				create_ship = { name = "Name_boss_crisis_DB_BOSS" design = "Name_boss_crisis_DB_BOSS" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 110 angle = 95 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "NAME_kuat_dc_drift_ladon"
+			effect = {
+				set_owner = root
+				create_ship = { name = "NAME_kuat_dc_drift_ladon" design = "NAME_kuat_dc_drift_ladon" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 110 angle = 150 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "Name_boss_crisis_DC_BOSS"
+			effect = {
+				set_owner = root
+				create_ship = { name = "Name_boss_crisis_DC_BOSS" design = "Name_boss_crisis_DC_BOSS" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 80 angle = 205 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "NAME_kuat_dc_hoplite_phalanx"
+			effect = {
+				set_owner = root
+				create_ship = { name = "NAME_kuat_dc_hoplite_phalanx" design = "NAME_kuat_dc_hoplite_phalanx" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 60 angle = 250 }
+				set_fleet_stance = passive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+	}
+}
+
+# 流浪者混编舰队（己方）对统合部舰队（敌方）：看炮塔是否指向目标、炮口位置
+country_event = {
+	id = kuat_testing.41
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		# 提高指挥上限，避免超编舰队被逐渐拆分
+		add_modifier = { modifier = kuat_test_modifier }
+		create_country = {
+			name = "NAME_kuat_dc_test_enemy"
+			type = faction
+			auto_delete = yes
+			flag = {
+				icon = { category = "Drft" file = "Logo_faction_drifters.dds" }
+				background = { category = "backgrounds" file = "00_solid.dds" }
+				colors = { "black" "black" "null" "null" }
+			}
+			effect = {
+				save_event_target_as = kuat_dc_test_enemy
+				add_modifier = { modifier = kuat_test_modifier }
+				establish_communications_no_message = root
+				set_faction_hostility = { target = root set_hostile = yes }
+			}
+		}
+		create_fleet = {
+			name = "Name_boss_crisis_DF_BOSS"
+			effect = {
+				set_owner = root
+				create_ship = { name = "Name_boss_crisis_DF_BOSS" design = "Name_boss_crisis_DF_BOSS" prefix = no upgradable = no }
+				create_ship = { name = "Name_boss_crisis_DB_BOSS" design = "Name_boss_crisis_DB_BOSS" prefix = no upgradable = no }
+				create_ship = { name = "NAME_kuat_dc_drift_ladon" design = "NAME_kuat_dc_drift_ladon" prefix = no upgradable = no }
+				while = {
+					count = 2
+					create_ship = { name = "Name_boss_crisis_DC_BOSS" design = "Name_boss_crisis_DC_BOSS" prefix = no upgradable = no }
+				}
+				create_ship = { name = "NAME_kuat_dc_hoplite_phalanx" design = "NAME_kuat_dc_hoplite_phalanx" prefix = no upgradable = no }
+				create_ship = { name = "NAME_kuat_dc_hoplite_mender" design = "NAME_kuat_dc_hoplite_mender" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 90 angle = 20 }
+				set_fleet_stance = aggressive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "Name_boss_crisis_SPF_BOSS"
+			effect = {
+				set_owner = event_target:kuat_dc_test_enemy
+				create_ship = { name = "Name_boss_crisis_SPF_BOSS" design = "Name_boss_crisis_SPF_BOSS" prefix = no upgradable = no }
+				while = {
+					count = 2
+					create_ship = { name = "Name_boss_crisis_SPC_BOSS" design = "Name_boss_crisis_SPC_BOSS" prefix = no upgradable = no }
+				}
+				while = {
+					count = 4
+					create_ship = { name = "Name_boss_crisis_SP_BOSS" design = "Name_boss_crisis_SP_BOSS" prefix = no upgradable = no }
+				}
+				set_location = { target = root.capital_scope distance = 260 angle = 20 }
+				set_fleet_stance = aggressive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+	}
+}
+
+# 朱庇特建筑展示（己方）：新星系里建哨站恒星基地，另放阻塞节点、开启和关闭的星门
+country_event = {
+	id = kuat_testing.42
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		if = {
+			limit = { exists = event_target:kuat_dc_drifter_outpost_star }
+			clear_global_event_target = kuat_dc_drifter_outpost_star
+		}
+		capital_scope = {
+			solar_system = {
+				save_event_target_as = kuat_dc_drifter_outpost_anchor
+				spawn_system = {
+					min_distance >= 12
+					max_distance <= 40
+					initializer = kuat_dc_drifter_outpost_system
+					hyperlane = no
+				}
+			}
+		}
+		if = {
+			limit = { exists = event_target:kuat_dc_drifter_outpost_star }
+			event_target:kuat_dc_drifter_outpost_star = {
+				set_surveyed = { surveyed = yes surveyor = root }
+				solar_system = {
+					add_hyperlane = { from = this to = event_target:kuat_dc_drifter_outpost_anchor }
+					kuat_dc_spawn_jove_outpost = { OWNER = root }
+					event_target:kuat_dc_jove_outpost = { set_fleet_flag = kuat_dc_test_fleet }
+					spawn_megastructure = { type = kuat_dc_jove_node orbit_angle = 290 orbit_distance = 80 owner = root }
+					spawn_megastructure = { type = kuat_dc_jove_gate orbit_angle = 60 orbit_distance = 110 owner = root }
+					spawn_megastructure = { type = kuat_dc_jove_gate_closed orbit_angle = 180 orbit_distance = 110 owner = root }
+				}
+			}
+			clear_global_event_target = kuat_dc_drifter_outpost_star
+		}
+		else = { log = "kuat_testing: no room for a new system within 40 units of the home system, the Drifter outpost system was not created" }
+	}
+}
+
+# 进攻古代朱庇特哨站：哨站和两艘流浪者巡洋舰（敌方）对统合部舰队（己方），看哨站开火和被毁
+country_event = {
+	id = kuat_testing.43
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		# 提高指挥上限，避免超编舰队被逐渐拆分
+		add_modifier = { modifier = kuat_test_modifier }
+		create_country = {
+			name = "NAME_kuat_dc_test_enemy"
+			type = faction
+			auto_delete = yes
+			flag = {
+				icon = { category = "Drft" file = "Logo_faction_drifters.dds" }
+				background = { category = "backgrounds" file = "00_solid.dds" }
+				colors = { "black" "black" "null" "null" }
+			}
+			effect = {
+				save_event_target_as = kuat_dc_test_enemy
+				add_modifier = { modifier = kuat_test_modifier }
+				establish_communications_no_message = root
+				set_faction_hostility = { target = root set_hostile = yes }
+			}
+		}
+		if = {
+			limit = { exists = event_target:kuat_dc_drifter_outpost_star }
+			clear_global_event_target = kuat_dc_drifter_outpost_star
+		}
+		capital_scope = {
+			solar_system = {
+				save_event_target_as = kuat_dc_drifter_outpost_anchor
+				spawn_system = {
+					min_distance >= 12
+					max_distance <= 40
+					initializer = kuat_dc_drifter_outpost_system
+					hyperlane = no
+				}
+			}
+		}
+		if = {
+			limit = { exists = event_target:kuat_dc_drifter_outpost_star }
+			event_target:kuat_dc_drifter_outpost_star = {
+				set_surveyed = { surveyed = yes surveyor = root }
+				solar_system = {
+					add_hyperlane = { from = this to = event_target:kuat_dc_drifter_outpost_anchor }
+					kuat_dc_spawn_jove_outpost = { OWNER = event_target:kuat_dc_test_enemy }
+					event_target:kuat_dc_jove_outpost = { set_fleet_flag = kuat_dc_test_fleet }
+				}
+			}
+			create_fleet = {
+				name = "Name_boss_crisis_DC_BOSS"
+				effect = {
+					set_owner = event_target:kuat_dc_test_enemy
+					while = {
+						count = 2
+						create_ship = { name = "Name_boss_crisis_DC_BOSS" design = "Name_boss_crisis_DC_BOSS" prefix = no upgradable = no }
+					}
+					set_location = { target = event_target:kuat_dc_drifter_outpost_star distance = 60 angle = 90 }
+					set_fleet_stance = aggressive
+					set_fleet_flag = kuat_dc_test_fleet
+				}
+			}
+			create_fleet = {
+				name = "Name_boss_crisis_SPC_BOSS"
+				effect = {
+					set_owner = root
+					while = {
+						count = 3
+						create_ship = { name = "Name_boss_crisis_SPC_BOSS" design = "Name_boss_crisis_SPC_BOSS" prefix = no upgradable = no }
+					}
+					while = {
+						count = 4
+						create_ship = { name = "Name_boss_crisis_SP_BOSS" design = "Name_boss_crisis_SP_BOSS" prefix = no upgradable = no }
+					}
+					set_location = { target = event_target:kuat_dc_drifter_outpost_star distance = 220 angle = 90 }
+					set_fleet_stance = aggressive
+					set_fleet_flag = kuat_dc_test_fleet
+				}
+			}
+			clear_global_event_target = kuat_dc_drifter_outpost_star
+		}
+		else = { log = "kuat_testing: no room for a new system within 40 units of the home system, the Drifter outpost system was not created" }
+	}
+}
+
+# --- CONCORD 航母与舰载机测试事件（控制台手动触发，不会在正常对局中自动触发）
+# event kuat_testing.35 - 测试：生成己方苍鹰山号（24 队舰载机）对抗 1 战列 + 4 巡洋敌军
+country_event = {
+	id = kuat_testing.35
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		create_country = {
+			name = "NAME_kuat_dc_test_enemy"
+			type = faction
+			auto_delete = yes
+			flag = {
+				icon = { category = "Drft" file = "Logo_faction_drifters.dds" }
+				background = { category = "backgrounds" file = "00_solid.dds" }
+				colors = { "black" "black" "null" "null" }
+			}
+			effect = {
+				save_event_target_as = kuat_dc_test_enemy
+				establish_communications_no_message = root
+				set_faction_hostility = { target = root set_hostile = yes }
+			}
+		}
+		create_fleet = {
+			name = "NAME_kuat_dc_concord_hawk_mountain"
+			effect = {
+				set_owner = root
+				create_ship = { name = "NAME_kuat_dc_concord_hawk_mountain" design = "NAME_kuat_dc_concord_hawk_mountain" prefix = no upgradable = no }
+				set_location = { target = root.capital_scope distance = 90 angle = 200 }
+				set_fleet_stance = aggressive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+		create_fleet = {
+			name = "Name_boss_crisis_DB_BOSS"
+			effect = {
+				set_owner = event_target:kuat_dc_test_enemy
+				create_ship = { name = "Name_boss_crisis_DB_BOSS" design = "Name_boss_crisis_DB_BOSS" prefix = no upgradable = no }
+				while = {
+					count = 4
+					create_ship = { name = "Name_boss_crisis_DC_BOSS" design = "Name_boss_crisis_DC_BOSS" prefix = no upgradable = no }
+				}
+				set_location = { target = root.capital_scope distance = 260 angle = 200 }
+				set_fleet_stance = aggressive
+				set_fleet_flag = kuat_dc_test_fleet
+			}
+		}
+	}
+}

@@ -95,3 +95,35 @@ kuat_ded_white_hole_system_10 = {
 	change_orbit = 45
 	planet = { count = { min = 2 max = 10 } orbit_distance = 20 orbit_angle = { min = 90 max = 270 } change_orbit = 10 moon = { count = { min = 0 max = 1 } orbit_angle = { min = 90 max = 270 } orbit_distance = 5 } }
 }
+
+# === Kuat DC：流浪者前哨星系 ===
+# 只由脚本 spawn_system 生成（usage_odds = 0）；哨站另用 kuat_dc_spawn_jove_outpost 生成
+kuat_dc_drifter_outpost_system = {
+	name = "NAME_kuat_dc_drifter_outpost_system"
+	class = "sc_m"
+	usage = misc_system_init
+	usage_odds = 0
+	prevent_anomalies = yes
+	flags = { kuat_dc_drifter_outpost_system }
+	init_effect = { kuat_execution_all_system_protecal_flags = { type = set } }
+
+	planet = {
+		count = 1
+		class = star
+		orbit_distance = 0
+		orbit_angle = 0
+		size = 20
+		has_ring = no
+		init_effect = { save_global_event_target_as = kuat_dc_drifter_outpost_star }
+	}
+
+	# 外圈行星：星系半径由最外侧的行星决定
+	planet = {
+		count = 1
+		class = pc_barren_cold
+		orbit_distance = 250
+		orbit_angle = 340
+		size = 12
+		has_ring = no
+	}
+}

@@ -1,9 +1,10 @@
+# 配备寂灭之矛的流浪者无畏舰，与普通无畏舰共用模型 Drift_Mountain_carrier_main_mesh
 entity = {
 	name = "kuat_dc_drift_flagship_lance_entity"
-	pdxmesh = "kuat_dc_drift_flagship_lance_mesh"
+	pdxmesh = "Drift_Mountain_carrier_main_mesh"
 	default_state = idle
 
-	state = { name = "idle"
+	state = { name = "idle" animation = "normal" animation_blend_time = 1
 		start_event = { trigger_once = yes sound = { soundeffect = "amb_titan_ship_hum_01" } }
 		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
@@ -19,7 +20,7 @@ entity = {
 		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 	}
-	state = { name = "moving"  state_time = 5
+	state = { name = "moving" animation = "normal" animation_blend_time = 1
 		event =  { trigger_once = yes sound = { soundeffect = "moving_out_titan" } }
 		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
@@ -35,17 +36,48 @@ entity = {
 		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 	}
-	state = { name = "death"  state_time = 5 looping = no }
+	state = { name = "combat_idle" animation = "normal" animation_blend_time = 1
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+	}
+	state = { name = "combat_moving" animation = "normal" animation_blend_time = 1
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+	}
+	state = { name = "death" animation = "death" looping = no animation_blend_time = 1 }
 }
 
-# Oblivion Lance against a star: charging
+# 寂灭之矛对恒星充能：刚换上时展开翼片（6 秒），之后保持展开。舰首旋涡等翼片展开后才出现（kuat_dc_oblivion_bow_charge_entity）
 entity = {
 	name = "kuat_dc_drift_flagship_lance_charging_entity"
-	pdxmesh = "kuat_dc_drift_flagship_lance_mesh"
+	pdxmesh = "Drift_Mountain_carrier_main_mesh"
 	attach = { "oblivion_gun" = "kuat_dc_oblivion_bow_charge_entity" }
 	default_state = idle
 
-	state = { name = "idle"
+	# 刚换上：展开
+	state = { name = "idle" animation = "siege_open" looping = no next_state = "idle"
 		start_event = { trigger_once = yes sound = { soundeffect = "amb_titan_ship_hum_01" } }
 		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
@@ -60,9 +92,18 @@ entity = {
 		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 0
+				"moving" = 0
+				"combat_idle" = 0
+				"combat_moving" = 0
+			}
+			default = 100
+		}
 	}
-	state = { name = "moving"  state_time = 5
-		event =  { trigger_once = yes sound = { soundeffect = "moving_out_titan" } }
+	# 保持展开
+	state = { name = "idle" animation = "siege_hold" animation_blend_time = 0.5
 		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
@@ -76,18 +117,177 @@ entity = {
 		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 100
+				"moving" = 100
+				"combat_idle" = 100
+				"combat_moving" = 100
+			}
+			default = 0
+		}
 	}
-	state = { name = "death"  state_time = 5 looping = no }
+	# 刚换上：展开
+	state = { name = "moving" animation = "siege_open" looping = no next_state = "moving"
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 0
+				"moving" = 0
+				"combat_idle" = 0
+				"combat_moving" = 0
+			}
+			default = 100
+		}
+	}
+	# 保持展开
+	state = { name = "moving" animation = "siege_hold" animation_blend_time = 0.5
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 100
+				"moving" = 100
+				"combat_idle" = 100
+				"combat_moving" = 100
+			}
+			default = 0
+		}
+	}
+	# 刚换上：展开
+	state = { name = "combat_idle" animation = "siege_open" looping = no next_state = "combat_idle"
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 0
+				"moving" = 0
+				"combat_idle" = 0
+				"combat_moving" = 0
+			}
+			default = 100
+		}
+	}
+	# 保持展开
+	state = { name = "combat_idle" animation = "siege_hold" animation_blend_time = 0.5
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 100
+				"moving" = 100
+				"combat_idle" = 100
+				"combat_moving" = 100
+			}
+			default = 0
+		}
+	}
+	# 刚换上：展开
+	state = { name = "combat_moving" animation = "siege_open" looping = no next_state = "combat_moving"
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 0
+				"moving" = 0
+				"combat_idle" = 0
+				"combat_moving" = 0
+			}
+			default = 100
+		}
+	}
+	# 保持展开
+	state = { name = "combat_moving" animation = "siege_hold" animation_blend_time = 0.5
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 100
+				"moving" = 100
+				"combat_idle" = 100
+				"combat_moving" = 100
+			}
+			default = 0
+		}
+	}
+	state = { name = "death" animation = "death_siege" looping = no }
 }
 
-# Oblivion Lance against a star: firing
+# 寂灭之矛对恒星开火：保持展开
 entity = {
 	name = "kuat_dc_drift_flagship_lance_firing_entity"
-	pdxmesh = "kuat_dc_drift_flagship_lance_mesh"
+	pdxmesh = "Drift_Mountain_carrier_main_mesh"
 	attach = { "oblivion_gun" = "kuat_dc_oblivion_bow_beam_entity" }
 	default_state = idle
 
-	state = { name = "idle"
+	state = { name = "idle" animation = "siege_hold"
 		start_event = { trigger_once = yes sound = { soundeffect = "amb_titan_ship_hum_01" } }
 		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
@@ -103,8 +303,7 @@ entity = {
 		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 	}
-	state = { name = "moving"  state_time = 5
-		event =  { trigger_once = yes sound = { soundeffect = "moving_out_titan" } }
+	state = { name = "moving" animation = "siege_hold"
 		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
@@ -119,5 +318,245 @@ entity = {
 		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
 	}
-	state = { name = "death"  state_time = 5 looping = no }
+	state = { name = "combat_idle" animation = "siege_hold"
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+	}
+	state = { name = "combat_moving" animation = "siege_hold"
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+	}
+	state = { name = "death" animation = "death_siege" looping = no }
+}
+
+# 寂灭之矛开火之后：收拢翼片（6 秒），之后是常态
+entity = {
+	name = "kuat_dc_drift_flagship_lance_recovering_entity"
+	pdxmesh = "Drift_Mountain_carrier_main_mesh"
+	default_state = idle
+
+	# 刚换上：收拢
+	state = { name = "idle" animation = "siege_close" looping = no next_state = "idle"
+		start_event = { trigger_once = yes sound = { soundeffect = "amb_titan_ship_hum_01" } }
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 0
+				"moving" = 0
+				"combat_idle" = 0
+				"combat_moving" = 0
+			}
+			default = 100
+		}
+	}
+	# 常态
+	state = { name = "idle" animation = "normal" animation_blend_time = 0.5
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 100
+				"moving" = 100
+				"combat_idle" = 100
+				"combat_moving" = 100
+			}
+			default = 0
+		}
+	}
+	# 刚换上：收拢
+	state = { name = "moving" animation = "siege_close" looping = no next_state = "moving"
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 0
+				"moving" = 0
+				"combat_idle" = 0
+				"combat_moving" = 0
+			}
+			default = 100
+		}
+	}
+	# 常态
+	state = { name = "moving" animation = "normal" animation_blend_time = 0.5
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 100
+				"moving" = 100
+				"combat_idle" = 100
+				"combat_moving" = 100
+			}
+			default = 0
+		}
+	}
+	# 刚换上：收拢
+	state = { name = "combat_idle" animation = "siege_close" looping = no next_state = "combat_idle"
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 0
+				"moving" = 0
+				"combat_idle" = 0
+				"combat_moving" = 0
+			}
+			default = 100
+		}
+	}
+	# 常态
+	state = { name = "combat_idle" animation = "normal" animation_blend_time = 0.5
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 100
+				"moving" = 100
+				"combat_idle" = 100
+				"combat_moving" = 100
+			}
+			default = 0
+		}
+	}
+	# 刚换上：收拢
+	state = { name = "combat_moving" animation = "siege_close" looping = no next_state = "combat_moving"
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 0
+				"moving" = 0
+				"combat_idle" = 0
+				"combat_moving" = 0
+			}
+			default = 100
+		}
+	}
+	# 常态
+	state = { name = "combat_moving" animation = "normal" animation_blend_time = 0.5
+		start_event = { node = "light_01" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_02" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_03" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_04" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_05" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_06" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_07" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_08" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_09" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_10" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_11" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_12" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		start_event = { node = "light_13" particle = "ship_light_green_effect" keep_particle = yes trigger_once = yes }
+		chance = {
+			if_current_state = {
+				"idle" = 100
+				"moving" = 100
+				"combat_idle" = 100
+				"combat_moving" = 100
+			}
+			default = 0
+		}
+	}
+	state = { name = "death" animation = "death" looping = no }
 }
