@@ -3034,6 +3034,28 @@ kuat_dc_ensure_jove_gate_system = {
 							orbit_distance = 110
 							owner = event_target:kuat_contractor_hostile
 						}
+						# 围绕关闭态星门外围放置 3 座阻塞节点（可视化封锁进度：每关闭 2 个外围白洞节点崩解 1 座）
+						spawn_megastructure = {
+							type = kuat_dc_jove_node
+							orbit_angle = 140
+							orbit_distance = 135
+							owner = event_target:kuat_contractor_hostile
+							init_effect = { set_megastructure_flag = kuat_dc_jove_node_slot_1 }
+						}
+						spawn_megastructure = {
+							type = kuat_dc_jove_node
+							orbit_angle = 220
+							orbit_distance = 135
+							owner = event_target:kuat_contractor_hostile
+							init_effect = { set_megastructure_flag = kuat_dc_jove_node_slot_2 }
+						}
+						spawn_megastructure = {
+							type = kuat_dc_jove_node
+							orbit_angle = 180
+							orbit_distance = 175
+							owner = event_target:kuat_contractor_hostile
+							init_effect = { set_megastructure_flag = kuat_dc_jove_node_slot_3 }
+						}
 						# 生成古代朱庇特哨站与 1 支常规防御舰队（该星系不含节点星标且不挂 kuat_extramonster.24，不会派出攻击舰队袭击玩家）
 						kuat_dc_spawn_jove_outpost = { OWNER = event_target:kuat_contractor_hostile }
 						kuat_contractor_create_defensive_fleet = yes
@@ -3043,6 +3065,24 @@ kuat_dc_ensure_jove_gate_system = {
 							type = kuat_dc_jove_gate_closed
 							orbit_angle = 180
 							orbit_distance = 110
+						}
+						spawn_megastructure = {
+							type = kuat_dc_jove_node
+							orbit_angle = 140
+							orbit_distance = 135
+							init_effect = { set_megastructure_flag = kuat_dc_jove_node_slot_1 }
+						}
+						spawn_megastructure = {
+							type = kuat_dc_jove_node
+							orbit_angle = 220
+							orbit_distance = 135
+							init_effect = { set_megastructure_flag = kuat_dc_jove_node_slot_2 }
+						}
+						spawn_megastructure = {
+							type = kuat_dc_jove_node
+							orbit_angle = 180
+							orbit_distance = 175
+							init_effect = { set_megastructure_flag = kuat_dc_jove_node_slot_3 }
 						}
 					}
 				}
@@ -3054,11 +3094,52 @@ kuat_dc_ensure_jove_gate_system = {
 	}
 }
 
+# 巨构作用域：先在阻塞节点原位播放一次性崩解消散特效，再移除该节点
+kuat_dc_remove_jove_node_with_fx = {
+	create_ambient_object = {
+		type = "kuat_dc_jove_node_clear_fx"
+		play_animation_once = yes
+		location = this
+		use_3d_location = yes
+	}
+	remove_megastructure = this
+}
+
+# 按槽位移除朱庇特星门外围指定阻塞节点（SLOT = 1/2/3），并播放崩解特效
+kuat_dc_clear_one_jove_node = {
+	if = {
+		limit = { exists = event_target:kuat_dc_jove_gate_system }
+		event_target:kuat_dc_jove_gate_system = {
+			every_system_megastructure = {
+				limit = {
+					is_megastructure_type = kuat_dc_jove_node
+					has_megastructure_flag = kuat_dc_jove_node_slot_$SLOT$
+				}
+				kuat_dc_remove_jove_node_with_fx = yes
+			}
+		}
+	}
+}
+
+# 兜底移除朱庇特星门星系内所有剩余阻塞节点（均播放崩解特效）
+kuat_dc_clear_all_jove_nodes = {
+	if = {
+		limit = { exists = event_target:kuat_dc_jove_gate_system }
+		event_target:kuat_dc_jove_gate_system = {
+			every_system_megastructure = {
+				limit = { is_megastructure_type = kuat_dc_jove_node }
+				kuat_dc_remove_jove_node_with_fx = yes
+			}
+		}
+	}
+}
+
 # 激活朱庇特星门双向通道：打完 6 个外围节点解封 Boss 星系时调用
-# 在星门星系将关闭态星门替换为开启态，同时在 Boss 星系补放开启态星门，并开放 bypass 通行旗标
+# 在星门星系清除剩余阻塞节点（伴随崩解特效）、将关闭态星门替换为开启态，同时在 Boss 星系补放开启态星门并开放 bypass 通行旗标
 kuat_dc_activate_jove_gate_channel = {
 	set_global_flag = kuat_dc_boss_system_unlocked
 	kuat_dc_ensure_jove_gate_system = yes
+	kuat_dc_clear_all_jove_nodes = yes
 	if = {
 		limit = { exists = event_target:kuat_dc_jove_gate_system }
 		event_target:kuat_dc_jove_gate_system = {
