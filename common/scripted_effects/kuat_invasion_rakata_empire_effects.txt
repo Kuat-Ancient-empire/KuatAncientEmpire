@@ -357,10 +357,7 @@ kuat_infinite_create_clone_fleet_effect = {
                 Location = prev DISTANCE = 65 flag = Kuat_Rakata_crisis_fleet_clone
                 Fleet_delayed_action = exe_invasion.2503 DAYS = 30
             }
-            last_created_fleet = { 
-                set_name = "Name_DFLEET_II_CLONE"
-                save_global_event_target_as = Kuat_Rakata_crisis_fleet_clone_@prev
-            }
+            kuat_rakata_bind_clone_pair_effect = yes
         }
         else_if = {
             limit = { has_fleet_flag = Kuat_Rakata_crisis_greater_fleet }
@@ -375,10 +372,7 @@ kuat_infinite_create_clone_fleet_effect = {
                 Location = prev DISTANCE = 65 flag = Kuat_Rakata_crisis_fleet_clone
                 Fleet_delayed_action = exe_invasion.2503 DAYS = 30
             }
-            last_created_fleet = { 
-                set_name = "Name_DFLEET_II_CLONE"
-                save_global_event_target_as = Kuat_Rakata_crisis_fleet_clone_@prev
-            }
+            kuat_rakata_bind_clone_pair_effect = yes
         }
         else_if = {
             limit = { has_fleet_flag = Kuat_Worldship_Rakata_crisis_greater_fleet }
@@ -393,11 +387,68 @@ kuat_infinite_create_clone_fleet_effect = {
                 Location = prev DISTANCE = 65 flag = Kuat_Rakata_crisis_fleet_clone
                 Fleet_delayed_action = exe_invasion.2503 DAYS = 30
             }
-            last_created_fleet = { 
-                set_name = "Name_DFLEET_II_CLONE"
-                save_global_event_target_as = Kuat_Rakata_crisis_fleet_clone_@prev
-            }
+            kuat_rakata_bind_clone_pair_effect = yes
         }
         set_timed_fleet_flag = { flag = kuat_infinite_fleet_created_agained days = 180 }
+    }
+}
+
+# 绑定母舰队与刚生成的克隆舰队（THIS = 母舰队）
+# 改用自增配对编号变量 + 固定标记（全局共 3 个固定槽位），替代动态全局 event_target 永久泄漏
+kuat_rakata_bind_clone_pair_effect = {
+    optimize_memory
+    if = {
+        limit = { exists = last_created_fleet }
+        last_created_fleet = { set_name = "Name_DFLEET_II_CLONE" }
+        if = {
+            limit = { exists = event_target:global_event_country }
+            event_target:global_event_country = {
+                change_variable = { which = kuat_rakata_clone_pair_seq value = 1 }
+            }
+            set_variable = {
+                which = kuat_rakata_clone_pair_id
+                value = event_target:global_event_country.kuat_rakata_clone_pair_seq
+            }
+            set_fleet_flag = kuat_rakata_has_clone
+            last_created_fleet = {
+                set_variable = {
+                    which = kuat_rakata_clone_pair_id
+                    value = prev.kuat_rakata_clone_pair_id
+                }
+            }
+        }
+    }
+}
+
+# 克隆舰队被击毁或脱战自毁前调用（THIS = 克隆舰队）
+# 临时借用所属国家同名变量传递配对编号（用完即清），精确解除对应母舰队的增伤标记
+kuat_rakata_clear_clone_pair_on_clone_removed = {
+    optimize_memory
+    if = {
+        limit = {
+            has_fleet_flag = Kuat_Rakata_crisis_fleet_clone
+            is_variable_set = kuat_rakata_clone_pair_id
+            exists = owner
+        }
+        owner = {
+            set_variable = {
+                which = kuat_rakata_clone_pair_id
+                value = prev.kuat_rakata_clone_pair_id
+            }
+            every_owned_fleet = {
+                limit = {
+                    has_fleet_flag = kuat_rakata_has_clone
+                    is_variable_set = kuat_rakata_clone_pair_id
+                    check_variable = {
+                        which = kuat_rakata_clone_pair_id
+                        value = prev.kuat_rakata_clone_pair_id
+                    }
+                }
+                remove_fleet_flag = kuat_rakata_has_clone
+                clear_variable = kuat_rakata_clone_pair_id
+            }
+            clear_variable = kuat_rakata_clone_pair_id
+        }
+        clear_variable = kuat_rakata_clone_pair_id
     }
 }

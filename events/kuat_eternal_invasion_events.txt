@@ -2126,8 +2126,25 @@ fleet_event = {
 	immediate = {
 		if = {
 			limit = { is_in_combat = no }
+			# 脱战自毁前按配对编号解除对应母舰队的增伤标记
+			kuat_rakata_clear_clone_pair_on_clone_removed = yes
 			destroy_fleet = { target = this destroy_template = yes }
 		}
 		else = { fleet_event = { id = exe_invasion.2503 days = @kuat_global_dynamic_hitpoints } }
+	}
+}
+
+# 拉卡塔克隆舰队被击毁时按配对编号解除对应母舰队的增伤标记（固定槽位方案）
+# Root/This = 克隆舰队所属国家，FromFrom = 被击毁的舰队
+country_event = {
+	id = exe_invasion.2504
+	hide_window = yes
+	is_triggered_only = yes
+	trigger = {
+		exists = fromfrom
+		fromfrom = { has_fleet_flag = Kuat_Rakata_crisis_fleet_clone }
+	}
+	immediate = {
+		fromfrom = { kuat_rakata_clear_clone_pair_on_clone_removed = yes }
 	}
 }
