@@ -565,8 +565,15 @@ country_event = {
 				limit = { has_ship_flag = kuat_dc_oblivion_charging }
 				save_event_target_as = kuat_dc_test_aborted_ship
 				random_system = {
-					limit = { has_star_flag = kuat_dc_oblivion_target@event_target:kuat_dc_test_aborted_ship }
-					remove_star_flag = kuat_dc_oblivion_target@event_target:kuat_dc_test_aborted_ship
+					limit = {
+						has_star_flag = kuat_dc_oblivion_targeted
+						is_variable_set = kuat_dc_oblivion_id
+						event_target:kuat_dc_test_aborted_ship = { is_variable_set = kuat_dc_oblivion_id }
+						check_variable = {
+							which = kuat_dc_oblivion_id
+							value = event_target:kuat_dc_test_aborted_ship.kuat_dc_oblivion_id
+						}
+					}
 					kuat_dc_oblivion_clear_system = yes
 					if = {
 						limit = { exists = space_owner }

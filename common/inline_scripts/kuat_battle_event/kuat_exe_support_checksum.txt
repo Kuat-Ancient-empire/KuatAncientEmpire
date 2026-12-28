@@ -1,12 +1,25 @@
-# 支援舰队数量与条件校验片段
+# 支援舰队数量与条件校验片段（使用星系配对编号替代 @prev 动态标记，避免永久泄漏槽位）
 if = {
-	limit = { count_fleet_in_system = {
-		count < kuat_super_flagship_$ID$_enough_support_var
-		limit = { has_fleet_flag = kuat_super_flagship_$ID$_enough_support_@prev }
-	} }
+	limit = {
+		is_variable_set = kuat_support_sys_id
+		count_fleet_in_system = {
+			count < kuat_super_flagship_$ID$_enough_support_var
+			limit = {
+				has_fleet_flag = kuat_super_flagship_$ID$_enough_support
+				is_variable_set = kuat_support_sys_id
+				check_variable = { which = kuat_support_sys_id value = prev.kuat_support_sys_id }
+			}
+		}
+	}
 	export_trigger_value_to_variable = {
 		trigger = count_fleet_in_system
-		parameters = { limit = { has_fleet_flag = kuat_super_flagship_$ID$_enough_support_@prev } }
+		parameters = {
+			limit = {
+				has_fleet_flag = kuat_super_flagship_$ID$_enough_support
+				is_variable_set = kuat_support_sys_id
+				check_variable = { which = kuat_support_sys_id value = prev.kuat_support_sys_id }
+			}
+		}
 		variable = kuat_super_flagship_$ID$_enough_support_var_pending
 	}
 	subtract_variable = {

@@ -51,7 +51,8 @@ fleet_event = {
 				add_modifier = { modifier = kuat_fleet_jump_drive_support multiplier = kuat_fleet_jump_drive_support_temple days = 12 }
 				clear_variable = kuat_fleet_jump_drive_support_temple
 				set_timed_ship_flag = { flag = kuat_fleet_jump_drive_support_temple days = 12 }
-				fleet = { set_fleet_flag = kuat_fleet_jump_drive_support_@root }
+				# 使用固定舰队标记替代 @root 动态拼接，配合修正过期判定即可完成刷新且不泄漏槽位
+				fleet = { set_fleet_flag = kuat_fleet_jump_drive_support_pending }
 			}	
 		}
 	}
@@ -67,11 +68,11 @@ fleet_event = {
 		remove_fleet_flag = kuat_fleet_calling_12_event_lock 
 		every_combatant_fleet = { 
 			limit = { 
-				has_fleet_flag = kuat_fleet_jump_drive_support_@root 
+				has_fleet_flag = kuat_fleet_jump_drive_support_pending
 				NOT = { has_modifier = kuat_fleet_jump_drive_support }
 			}
 			add_modifier = { modifier = begin_modifier_updated_batch_modifier days = 1 } 
-			remove_fleet_flag = kuat_fleet_jump_drive_support_@root
+			remove_fleet_flag = kuat_fleet_jump_drive_support_pending
 		}
 	}
 }
@@ -95,11 +96,11 @@ country_event = {
 			}
 			every_galaxy_fleet = {
 				limit = { 
-					has_fleet_flag = kuat_fleet_jump_drive_support_@prev 
+					has_fleet_flag = kuat_fleet_jump_drive_support_pending
 					NOT = { has_modifier = kuat_fleet_jump_drive_support }
 				}
 				add_modifier = { modifier = begin_modifier_updated_batch_modifier days = 1 }
-				remove_fleet_flag = kuat_fleet_jump_drive_support_@prev
+				remove_fleet_flag = kuat_fleet_jump_drive_support_pending
 			}
 			set_event_locked = no remove_fleet_flag = kuat_fleet_calling_12_event_lock
 		}

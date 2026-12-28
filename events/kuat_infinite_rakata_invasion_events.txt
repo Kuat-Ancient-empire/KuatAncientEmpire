@@ -2083,7 +2083,8 @@ system_event = {
 			exists = owner
 			owner? = { is_same_value = event_target:Infinite_empire }
 			is_ship_size = exe_starbase
-			NOT = { has_fleet_flag = exe_starbase_invisible_@this }
+			# 使用固定舰队标记替代 @this 动态拼接，避免每座星基永久占用新槽位
+			NOT = { has_fleet_flag = exe_starbase_invisible }
 		}
 	}
 
@@ -2097,10 +2098,10 @@ system_event = {
 			}
 			random_fleet_in_system = {
 				limit = { 
-					NOT = { has_fleet_flag = exe_starbase_invisible_@this }
+					NOT = { has_fleet_flag = exe_starbase_invisible }
 					is_ship_size = exe_starbase
 				}
-				set_fleet_flag = exe_starbase_invisible_@this
+				set_fleet_flag = exe_starbase_invisible
 				set_event_locked = no
 			}
 		}

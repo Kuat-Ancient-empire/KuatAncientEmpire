@@ -2243,9 +2243,18 @@ ship_event = {
 	trigger = { has_ship_flag = kuat_dc_oblivion_charging }
 	immediate = {
 		every_system = {
-			limit = { has_star_flag = kuat_dc_oblivion_target@root }
+			limit = {
+				has_star_flag = kuat_dc_oblivion_targeted
+				is_variable_set = kuat_dc_oblivion_id
+				root = { is_variable_set = kuat_dc_oblivion_id }
+				check_variable = { which = kuat_dc_oblivion_id value = root.kuat_dc_oblivion_id }
+			}
 			every_system_ambient_object = {
-				limit = { has_ambient_object_flag = kuat_dc_oblivion_effect@root }
+				limit = {
+					has_ambient_object_flag = kuat_dc_oblivion_effect_active
+					is_variable_set = kuat_dc_oblivion_id
+					check_variable = { which = kuat_dc_oblivion_id value = root.kuat_dc_oblivion_id }
+				}
 				destroy_ambient_object = this
 			}
 			star = {
@@ -2282,7 +2291,12 @@ country_event = {
 	immediate = {
 		from = { save_event_target_as = kuat_dc_oblivion_shooter }
 		random_system = {
-			limit = { has_star_flag = kuat_dc_oblivion_target@event_target:kuat_dc_oblivion_shooter }
+			limit = {
+				has_star_flag = kuat_dc_oblivion_targeted
+				is_variable_set = kuat_dc_oblivion_id
+				event_target:kuat_dc_oblivion_shooter = { is_variable_set = kuat_dc_oblivion_id }
+				check_variable = { which = kuat_dc_oblivion_id value = event_target:kuat_dc_oblivion_shooter.kuat_dc_oblivion_id }
+			}
 			save_event_target_as = kuat_dc_oblivion_target
 		}
 		kuat_dc_oblivion_clear = { SHIP = event_target:kuat_dc_oblivion_shooter }
@@ -2449,7 +2463,12 @@ country_event = {
 	}
 	immediate = {
 		random_system = {
-			limit = { has_star_flag = kuat_dc_oblivion_target@fromfrom }
+			limit = {
+				has_star_flag = kuat_dc_oblivion_targeted
+				is_variable_set = kuat_dc_oblivion_id
+				fromfrom = { is_variable_set = kuat_dc_oblivion_id }
+				check_variable = { which = kuat_dc_oblivion_id value = fromfrom.kuat_dc_oblivion_id }
+			}
 			save_event_target_as = kuat_dc_oblivion_target
 		}
 		kuat_dc_oblivion_clear = { SHIP = fromfrom }
@@ -2487,10 +2506,6 @@ planet_event = {
 				}
 			}
 			solar_system = {
-				if = {
-					limit = { exists = from }
-					remove_star_flag = kuat_dc_oblivion_target@from
-				}
 				kuat_dc_oblivion_clear_system = yes
 				if = {
 					limit = { exists = space_owner }
@@ -2629,7 +2644,7 @@ country_event = {
 						has_ship_flag = kuat_dc_oblivion_charging
 					}
 					save_event_target_as = kuat_dc_oblivion_aborted_boss
-					kuat_dc_oblivion_clear = { SHIP = this }
+					kuat_dc_oblivion_clear = { SHIP = event_target:kuat_dc_oblivion_aborted_boss }
 					remove_ship_flag = kuat_dc_oblivion_gate_abort
 					remove_modifier = kuat_dc_oblivion_charging
 					remove_ship_flag = kuat_dc_oblivion_charging

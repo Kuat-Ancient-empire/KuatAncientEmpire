@@ -387,10 +387,31 @@ country_event = {
 		remove_country_flag = kuat_enabled_epsilon_planet_killer_selector
 		set_variable = { which = kuat_temp_counter value = 0 }
 		event_target:starkillerbase_location = { change_variable = { which = starkiller_target value = 0 } }
+		# 为国家分配固定配对编号变量，替代 @root 动态星标（兼容多人联机且零槽位泄漏）
+		if = {
+			limit = {
+				NOT = { is_variable_set = kuat_epsilon_target_owner_id }
+				exists = event_target:global_event_country
+			}
+			event_target:global_event_country = {
+				change_variable = { which = kuat_epsilon_target_seq value = 1 }
+			}
+			set_variable = {
+				which = kuat_epsilon_target_owner_id
+				value = event_target:global_event_country.kuat_epsilon_target_seq
+			}
+		}
 		every_system = {
 			limit = { has_star_flag = kuat_system_selector_selected_system }
 			remove_star_flag = kuat_system_selector_selected_system
-			set_star_flag = kuat_epsilon_titan_star_killer_weapon_target@root
+			set_star_flag = kuat_epsilon_weapon_target
+			if = {
+				limit = { root = { is_variable_set = kuat_epsilon_target_owner_id } }
+				set_variable = {
+					which = kuat_epsilon_target_owner_id
+					value = root.kuat_epsilon_target_owner_id
+				}
+			}
 			root? = { change_variable = { which = kuat_temp_counter value = 1 } }
 			event_target:starkillerbase_location = { change_variable = { which = starkiller_target value = 1 } }
 		}
@@ -414,8 +435,14 @@ country_event = {
 	trigger = { any_owned_megastructure = { is_megastructure_type = kuat_starkillerbase_15 } }
 	immediate = {
 		every_system = {
-			limit = { has_star_flag = kuat_epsilon_titan_star_killer_weapon_target@root }
-			remove_star_flag = kuat_epsilon_titan_star_killer_weapon_target@root
+			limit = {
+				has_star_flag = kuat_epsilon_weapon_target
+				is_variable_set = kuat_epsilon_target_owner_id
+				root = { is_variable_set = kuat_epsilon_target_owner_id }
+				check_variable = { which = kuat_epsilon_target_owner_id value = root.kuat_epsilon_target_owner_id }
+			}
+			remove_star_flag = kuat_epsilon_weapon_target
+			clear_variable = kuat_epsilon_target_owner_id
 			every_system_megastructure = {
 				limit = { OR = {
 					is_megastructure_type = kuat_starkiller_marker_0
@@ -458,10 +485,31 @@ country_event = {
 	immediate = {
 		remove_country_flag = kuat_enabled_epsilon_planet_killer_selector
 		set_variable = { which = kuat_temp_counter value = 0 }
+		# 为国家分配固定配对编号变量，替代 @root 动态星标（兼容多人联机且零槽位泄漏）
+		if = {
+			limit = {
+				NOT = { is_variable_set = kuat_epsilon_target_owner_id }
+				exists = event_target:global_event_country
+			}
+			event_target:global_event_country = {
+				change_variable = { which = kuat_epsilon_target_seq value = 1 }
+			}
+			set_variable = {
+				which = kuat_epsilon_target_owner_id
+				value = event_target:global_event_country.kuat_epsilon_target_seq
+			}
+		}
 		every_system = {
 			limit = { has_star_flag = kuat_system_selector_selected_system }
 			remove_star_flag = kuat_system_selector_selected_system
-			set_star_flag = kuat_epsilon_titan_star_killer_weapon_target@root
+			set_star_flag = kuat_epsilon_weapon_target
+			if = {
+				limit = { root = { is_variable_set = kuat_epsilon_target_owner_id } }
+				set_variable = {
+					which = kuat_epsilon_target_owner_id
+					value = root.kuat_epsilon_target_owner_id
+				}
+			}
 			root? = { change_variable = { which = kuat_temp_counter value = 1 } }
 		}
 		add_resource = { energy = 10000 sr_dark_matter = 1000 mult = kuat_temp_counter }
@@ -493,7 +541,12 @@ country_event = {
 	}
 	immediate = {
 		every_system = {
-			limit = { has_star_flag = kuat_epsilon_titan_star_killer_weapon_target@root }
+			limit = {
+				has_star_flag = kuat_epsilon_weapon_target
+				is_variable_set = kuat_epsilon_target_owner_id
+				root = { is_variable_set = kuat_epsilon_target_owner_id }
+				check_variable = { which = kuat_epsilon_target_owner_id value = root.kuat_epsilon_target_owner_id }
+			}
 			if = {
 				limit = { 
 					exists = space_owner 
@@ -548,7 +601,8 @@ country_event = {
 					}
 				}
 			}
-			remove_star_flag = kuat_epsilon_titan_star_killer_weapon_target@root
+			remove_star_flag = kuat_epsilon_weapon_target
+			clear_variable = kuat_epsilon_target_owner_id
 		}
 	}
 }

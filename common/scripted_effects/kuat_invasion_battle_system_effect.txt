@@ -575,9 +575,9 @@ kuat_battle_remove_fleet_modifier_trigger_flag = {
 	optimize_memory
 	clear_variable = kuat_contractor_completed_ship_limited
 	every_owned_ship = { kuat_battle_remove_repetable_modifier_iep = yes }
-	kuat_battle_kuat_star_flagship_base_fleet_clear_calculation = { ID = 1 SCOPE = solar_system }
-	kuat_battle_kuat_star_flagship_base_fleet_clear_calculation = { ID = 2 SCOPE = solar_system }
-	kuat_battle_kuat_star_flagship_base_fleet_clear_calculation = { ID = 4 SCOPE = solar_system }
+	kuat_battle_kuat_star_flagship_base_fleet_clear_calculation = { ID = 1 }
+	kuat_battle_kuat_star_flagship_base_fleet_clear_calculation = { ID = 2 }
+	kuat_battle_kuat_star_flagship_base_fleet_clear_calculation = { ID = 4 }
 	remove_fleet_flag = kuat_star_flagship_nonsupport_battle_times_sutrat_placeholder
 	remove_fleet_flag = eternal_learned_leader 
 	remove_fleet_flag = has_kuat_disable_checkpoint
@@ -784,16 +784,30 @@ kuat_battle_kuat_copy_leader_learning_system = {
 }
 
 #补给系统
+# 超级旗舰支援计数校验与清理：改用固定标记 + 星系自增配对编号，替代 @prev 动态标记
 kuat_battle_kuat_star_flagship_checksum = {
 	optimize_memory
 	if = {
-		limit = { count_fleet_in_system = {
-			count < kuat_super_flagship_$ID$_enough_support_var
-			limit = { has_fleet_flag = kuat_super_flagship_$ID$_enough_support_@prev }
-		} }
+		limit = {
+			is_variable_set = kuat_support_sys_id
+			count_fleet_in_system = {
+				count < kuat_super_flagship_$ID$_enough_support_var
+				limit = {
+					has_fleet_flag = kuat_super_flagship_$ID$_enough_support
+					is_variable_set = kuat_support_sys_id
+					check_variable = { which = kuat_support_sys_id value = prev.kuat_support_sys_id }
+				}
+			}
+		}
 		export_trigger_value_to_variable = {
 			trigger = count_fleet_in_system
-			parameters = { limit = { has_fleet_flag = kuat_super_flagship_$ID$_enough_support_@prev } }
+			parameters = {
+				limit = {
+					has_fleet_flag = kuat_super_flagship_$ID$_enough_support
+					is_variable_set = kuat_support_sys_id
+					check_variable = { which = kuat_support_sys_id value = prev.kuat_support_sys_id }
+				}
+			}
 			variable = kuat_super_flagship_$ID$_enough_support_var_pending
 		}
 		subtract_variable = {
@@ -815,6 +829,20 @@ kuat_battle_kuat_star_flagship_checksum = {
 kuat_battle_kuat_star_flagship_base_calculate = {
 	optimize_memory
 	solar_system? = { 
+		# 星系首次纳入支援计数时分配固定自增编号，供同星系舰队匹配
+		if = {
+			limit = {
+				NOT = { is_variable_set = kuat_support_sys_id }
+				exists = event_target:global_event_country
+			}
+			event_target:global_event_country = {
+				change_variable = { which = kuat_support_sys_seq value = 1 }
+			}
+			set_variable = {
+				which = kuat_support_sys_id
+				value = event_target:global_event_country.kuat_support_sys_seq
+			}
+		}
 		subtract_variable = { which = kuat_support_battle_add_variable value = $ID$ }
 		prev? = {  
 			every_owned_ship = {
@@ -825,7 +853,13 @@ kuat_battle_kuat_star_flagship_base_calculate = {
 				set_timed_ship_flag = { flag = kuat_runing_kuat_support_trigger_eternal_return days = 1 }
 				kuat_battle_clear_ship_repeatable_modifier = { multiply = -$MULT$ DAYS = -1 }
 			}
-			set_fleet_flag = kuat_super_flagship_$ID$_enough_support_@prev
+			if = {
+				limit = { prev = { is_variable_set = kuat_support_sys_id } }
+				set_variable = {
+					which = kuat_support_sys_id
+					value = prev.kuat_support_sys_id
+				}
+			}
 			set_fleet_flag = kuat_super_flagship_$ID$_enough_support
 		}
 		change_variable = { which = kuat_super_flagship_$ID$_enough_support_var value = 1 }
@@ -848,6 +882,7 @@ kuat_battle_kuat_star_flagship_clear_all_caculation = {
 	kuat_battle_kuat_star_flagship_base_system_clear_calculation = { ID = 1 }
 	kuat_battle_kuat_star_flagship_base_system_clear_calculation = { ID = 2 }
 	kuat_battle_kuat_star_flagship_base_system_clear_calculation = { ID = 4 }
+	clear_variable = kuat_support_sys_id
 }
 
 kuat_battle_kuat_star_flagship_base_system_clear_calculation = {
@@ -859,7 +894,16 @@ kuat_battle_kuat_star_flagship_base_system_clear_calculation = {
 kuat_battle_kuat_star_flagship_base_fleet_clear_calculation = {
 	optimize_memory
 	remove_fleet_flag = kuat_super_flagship_$ID$_enough_support
-	remove_fleet_flag = kuat_super_flagship_$ID$_enough_support_@$SCOPE|prev$
+	if = {
+		limit = {
+			NOR = {
+				has_fleet_flag = kuat_super_flagship_1_enough_support
+				has_fleet_flag = kuat_super_flagship_2_enough_support
+				has_fleet_flag = kuat_super_flagship_4_enough_support
+			}
+		}
+		clear_variable = kuat_support_sys_id
+	}
 }
 
 kuat_battle_notification_suppliment_fleet = {

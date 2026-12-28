@@ -2711,24 +2711,41 @@ kuat_dc_hoplite_restore = {
 # --- 对恒星打击逻辑
 # 引擎创建环境物体时会随机朝向；让充能与命中光束都朝向同一个不可见定位标记，以保持光束方向一致
 # 恒星作用域：在恒星旁创建固定方位的不可见标记；参数 SHIP = 发射无畏舰
+# 改用固定标记 + 配对编号变量 kuat_dc_oblivion_id（替代 @$SHIP$ 动态标记），避免每换新舰永久占用槽位
 kuat_dc_oblivion_set_aim = {
+	$SHIP$ = { save_event_target_as = kuat_dc_oblivion_match_ship }
 	create_ambient_object = {
 		type = "kuat_dc_oblivion_marker"
 		location = this
 		use_3d_location = yes
 	}
 	last_created_ambient_object = {
-		set_ambient_object_flag = kuat_dc_oblivion_aim@$SHIP$
 		set_ambient_object_flag = kuat_dc_oblivion_aim_active
+		if = {
+			limit = { event_target:kuat_dc_oblivion_match_ship = { is_variable_set = kuat_dc_oblivion_id } }
+			set_variable = {
+				which = kuat_dc_oblivion_id
+				value = event_target:kuat_dc_oblivion_match_ship.kuat_dc_oblivion_id
+			}
+		}
 		set_location = { target = prev distance = 200 angle = 90 }
 	}
 }
 
 # 恒星作用域：生成并绑定充能/命中光束环境物体；参数 TYPE = 环境物体类型，SHIP = 发射无畏舰
 kuat_dc_oblivion_star_effect = {
+	$SHIP$ = { save_event_target_as = kuat_dc_oblivion_match_ship }
 	solar_system = {
 		random_system_ambient_object = {
-			limit = { has_ambient_object_flag = kuat_dc_oblivion_aim@$SHIP$ }
+			limit = {
+				has_ambient_object_flag = kuat_dc_oblivion_aim_active
+				is_variable_set = kuat_dc_oblivion_id
+				event_target:kuat_dc_oblivion_match_ship = { is_variable_set = kuat_dc_oblivion_id }
+				check_variable = {
+					which = kuat_dc_oblivion_id
+					value = event_target:kuat_dc_oblivion_match_ship.kuat_dc_oblivion_id
+				}
+			}
 			save_event_target_as = kuat_dc_oblivion_aim
 		}
 	}
@@ -2750,8 +2767,14 @@ kuat_dc_oblivion_star_effect = {
 		}
 	}
 	last_created_ambient_object = {
-		set_ambient_object_flag = kuat_dc_oblivion_effect@$SHIP$
 		set_ambient_object_flag = kuat_dc_oblivion_effect_active
+		if = {
+			limit = { event_target:kuat_dc_oblivion_match_ship = { is_variable_set = kuat_dc_oblivion_id } }
+			set_variable = {
+				which = kuat_dc_oblivion_id
+				value = event_target:kuat_dc_oblivion_match_ship.kuat_dc_oblivion_id
+			}
+		}
 	}
 }
 
@@ -2798,9 +2821,26 @@ kuat_dc_oblivion_fire = {
 			set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_charging" }
 		}
 		add_modifier = { modifier = kuat_dc_oblivion_charging days = -1 }
+		# 为本轮发射分配全局自增配对编号，供目标星系、定位标记与光束特效精确关联
+		if = {
+			limit = { exists = event_target:global_event_country }
+			event_target:global_event_country = {
+				change_variable = { which = kuat_dc_oblivion_seq value = 1 }
+			}
+			set_variable = {
+				which = kuat_dc_oblivion_id
+				value = event_target:global_event_country.kuat_dc_oblivion_seq
+			}
+		}
 		event_target:kuat_dc_oblivion_target = {
 			set_star_flag = kuat_dc_oblivion_targeted
-			set_star_flag = kuat_dc_oblivion_target@event_target:kuat_dc_oblivion_ship
+			if = {
+				limit = { event_target:kuat_dc_oblivion_ship = { is_variable_set = kuat_dc_oblivion_id } }
+				set_variable = {
+					which = kuat_dc_oblivion_id
+					value = event_target:kuat_dc_oblivion_ship.kuat_dc_oblivion_id
+				}
+			}
 			star = {
 				kuat_dc_oblivion_set_aim = { SHIP = event_target:kuat_dc_oblivion_ship }
 				kuat_dc_oblivion_star_effect = { TYPE = kuat_dc_oblivion_charge_star SHIP = event_target:kuat_dc_oblivion_ship }
@@ -2858,6 +2898,7 @@ kuat_dc_oblivion_pick_and_fire = {
 # 星系作用域：清理目标星标与全部活跃光束/定位标记（不依赖开火舰船是否仍然存活）
 kuat_dc_oblivion_clear_system = {
 	remove_star_flag = kuat_dc_oblivion_targeted
+	clear_variable = kuat_dc_oblivion_id
 	every_system_ambient_object = {
 		limit = {
 			OR = {
@@ -2871,10 +2912,24 @@ kuat_dc_oblivion_clear_system = {
 
 # 清理指定发射舰在本次打击中留下的全部目标星标与环境特效；参数 SHIP = 发射无畏舰
 kuat_dc_oblivion_clear = {
-	every_system = {
-		limit = { has_star_flag = kuat_dc_oblivion_target@$SHIP$ }
-		remove_star_flag = kuat_dc_oblivion_target@$SHIP$
-		kuat_dc_oblivion_clear_system = yes
+	if = {
+		limit = { exists = $SHIP$ }
+		$SHIP$ = { save_event_target_as = kuat_dc_oblivion_match_ship }
+		if = {
+			limit = { event_target:kuat_dc_oblivion_match_ship = { is_variable_set = kuat_dc_oblivion_id } }
+			every_system = {
+				limit = {
+					has_star_flag = kuat_dc_oblivion_targeted
+					is_variable_set = kuat_dc_oblivion_id
+					check_variable = {
+						which = kuat_dc_oblivion_id
+						value = event_target:kuat_dc_oblivion_match_ship.kuat_dc_oblivion_id
+					}
+				}
+				kuat_dc_oblivion_clear_system = yes
+			}
+			event_target:kuat_dc_oblivion_match_ship = { clear_variable = kuat_dc_oblivion_id }
+		}
 	}
 }
 
@@ -3124,7 +3179,15 @@ kuat_dc_crisis_trigger_oblivion = {
 				event_target:kuat_dc_crisis_boss_ship = { has_ship_flag = kuat_dc_oblivion_charging }
 			}
 			random_system = {
-				limit = { has_star_flag = kuat_dc_oblivion_target@event_target:kuat_dc_crisis_boss_ship }
+				limit = {
+					has_star_flag = kuat_dc_oblivion_targeted
+					is_variable_set = kuat_dc_oblivion_id
+					event_target:kuat_dc_crisis_boss_ship = { is_variable_set = kuat_dc_oblivion_id }
+					check_variable = {
+						which = kuat_dc_oblivion_id
+						value = event_target:kuat_dc_crisis_boss_ship.kuat_dc_oblivion_id
+					}
+				}
 				save_event_target_as = kuat_dc_oblivion_notify_target
 			}
 			if = {
