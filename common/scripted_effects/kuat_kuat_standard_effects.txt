@@ -2722,6 +2722,8 @@ kuat_dc_oblivion_fire = {
 			NOT = { solar_system = { is_same_value = event_target:kuat_dc_oblivion_target } }
 		}
 		save_event_target_as = kuat_dc_oblivion_ship
+		# 启动新一轮充能前清理可能残留的收拢旗标，避免旧的 .70 事件干扰形态切换
+		remove_ship_flag = kuat_dc_oblivion_recovering
 		set_ship_flag = kuat_dc_oblivion_charging
 		set_ship_design = { design = "NAME_kuat_dc_drift_flagship_lance_charging" }
 		add_modifier = { modifier = kuat_dc_oblivion_charging days = -1 }
@@ -2939,6 +2941,7 @@ kuat_dc_crisis_trigger_oblivion = {
 # === Kuat DC：古代朱庇特哨站 ===
 # 在星系里建一座古代朱庇特哨站（流浪者的恒星基地），归 OWNER 所有，星系也随之归它
 # 星系作用域。星系里不能已有恒星基地。之后用 event_target:kuat_dc_jove_outpost（舰队）引用，舰队标记 kuat_dc_jove_outpost
+# 注意：event_target:kuat_dc_jove_outpost 为单值全局/临时引用，若同时生成多座哨站会被后者覆盖，多哨站场景请按舰队标记检索
 # 调用示例：kuat_dc_spawn_jove_outpost = { OWNER = root }
 kuat_dc_spawn_jove_outpost = {
 	if = {

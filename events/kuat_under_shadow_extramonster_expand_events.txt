@@ -2259,12 +2259,15 @@ country_event = {
 	}
 }
 
-# 翼片收拢完毕：换回带寂灭之矛的设计（测试舰换回测试设计）
+# 翼片收拢完毕：换回带寂灭之矛的设计（测试舰换回测试设计）；排除正在充能/开火状态以防旧定时事件误切形态
 ship_event = {
 	id = kuat_extramonster_expand.70
 	hide_window = yes
 	is_triggered_only = yes
-	trigger = { has_ship_flag = kuat_dc_oblivion_recovering }
+	trigger = {
+		has_ship_flag = kuat_dc_oblivion_recovering
+		NOT = { has_ship_flag = kuat_dc_oblivion_charging }
+	}
 	immediate = {
 		remove_ship_flag = kuat_dc_oblivion_recovering
 		if = {
