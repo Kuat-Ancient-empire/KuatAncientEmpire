@@ -110,6 +110,23 @@ ship_event = {
 	}
 }
 
+# on_entering_system：流浪者 Boss 星系在外围节点未全部关闭前处于封锁状态，非法进入的非不可见阵营舰队直接销毁踢出（对齐银河帝国 .244 逻辑）
+ship_event = {
+	id = kuat_extramonster.82
+	hide_window = yes
+	is_triggered_only = yes
+
+	trigger = {
+		owner? = { is_invisable_faction = no }
+		exists = event_target:kuat_contractor_hostile
+		from? = { has_star_flag = kuat_white_hole_clock }
+	}
+
+	immediate = {
+		fleet = { destroy_fleet = { target = this destroy_template = yes kill_leader = no } }
+	}
+}
+
 #Invasion begin.  on_monthly
 event = {
 	id = kuat_extramonster.9
@@ -169,6 +186,35 @@ event = {
 			system_event = { id = kuat_extramonster.24 days = 180 }
 			set_timed_star_flag = { flag = kuat_white_hole_star_in_system days = 30 }
 		} }
+		# 提前放出流浪者 Boss 星系并立即封锁，待外围 6 个节点全部关闭后解除封锁（封锁期间不启动增援 .24）
+		if = {
+			limit = { NOT = { exists = event_target:kuat_white_hole_system_7 } }
+			set_spawn_system_batch = begin
+			if = {
+				limit = { any_country = { is_ai = no exists = capital_scope } }
+				random_country = {
+					limit = { is_ai = no exists = capital_scope }
+					capital_scope = { solar_system = {
+						spawn_system = { initializer = kuat_white_hole_system_7 min_distance >= 15 max_distance <= 45 }
+					} }
+				}
+			}
+			else = {
+				random_rim_system = {
+					limit = { NOT = { exists = space_owner } }
+					spawn_system = { initializer = kuat_white_hole_system_7 min_distance >= 15 max_distance <= 45 }
+				}
+			}
+			event_target:kuat_white_hole_system_7 = {
+				set_star_flag = kuat_white_hole_star_final
+				set_star_flag = kuat_white_hole_clock
+				isolate_system = yes
+				set_star_flag = ag_no_jump_in_system
+				kuat_contractor_super_create_elternal_system_warbase = yes
+				set_timed_star_flag = { flag = kuat_white_hole_star_in_system days = 30 }
+			}
+			set_spawn_system_batch = end
+		}
 		event_target:kuat_contractor_hostile = {
 			if = {
 				limit = { count_owned_fleet = { limit = { has_fleet_flag = kuat_contractor_starbase_hull_control } count > 0 } }
@@ -1162,6 +1208,7 @@ country_event = {
 		exists = event_target:kuat_contractor_hostile
 		any_system = {
 			has_star_flag = kuat_white_hole_star
+			NOT = { has_star_flag = kuat_white_hole_star_final }
 			NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 		}
 		event_target:global_event_country = { 
@@ -1175,6 +1222,7 @@ country_event = {
 		random_system = {
 			limit = {
 				has_star_flag = kuat_white_hole_star
+				NOT = { has_star_flag = kuat_white_hole_star_final }
 				NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 			}
 			save_event_target_as = kuat_white_hole_star
@@ -1209,6 +1257,7 @@ country_event = {
 		exists = event_target:kuat_contractor_hostile
 		any_system = {
 			has_star_flag = kuat_white_hole_star
+			NOT = { has_star_flag = kuat_white_hole_star_final }
 			NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 		}
 		event_target:global_event_country = { 
@@ -1222,6 +1271,7 @@ country_event = {
 		random_system = {
 			limit = {
 				has_star_flag = kuat_white_hole_star
+				NOT = { has_star_flag = kuat_white_hole_star_final }
 				NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 			}
 			save_event_target_as = kuat_white_hole_star
@@ -1256,6 +1306,7 @@ country_event = {
 		exists = event_target:kuat_contractor_hostile
 		any_system = {
 			has_star_flag = kuat_white_hole_star
+			NOT = { has_star_flag = kuat_white_hole_star_final }
 			NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 		}
 		event_target:global_event_country = { 
@@ -1269,6 +1320,7 @@ country_event = {
 		random_system = {
 			limit = {
 				has_star_flag = kuat_white_hole_star
+				NOT = { has_star_flag = kuat_white_hole_star_final }
 				NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 			}
 			save_event_target_as = kuat_white_hole_star
@@ -1303,6 +1355,7 @@ country_event = {
 		exists = event_target:kuat_contractor_hostile
 		any_system = {
 			has_star_flag = kuat_white_hole_star
+			NOT = { has_star_flag = kuat_white_hole_star_final }
 			NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 		}
 		event_target:global_event_country = { 
@@ -1316,6 +1369,7 @@ country_event = {
 		random_system = {
 			limit = {
 				has_star_flag = kuat_white_hole_star
+				NOT = { has_star_flag = kuat_white_hole_star_final }
 				NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 			}
 			save_event_target_as = kuat_white_hole_star
@@ -1350,6 +1404,7 @@ country_event = {
 		exists = event_target:kuat_contractor_hostile
 		any_system = {
 			has_star_flag = kuat_white_hole_star
+			NOT = { has_star_flag = kuat_white_hole_star_final }
 			NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 		}
 		event_target:global_event_country = { 
@@ -1363,6 +1418,7 @@ country_event = {
 		random_system = {
 			limit = {
 				has_star_flag = kuat_white_hole_star
+				NOT = { has_star_flag = kuat_white_hole_star_final }
 				NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 			}
 			save_event_target_as = kuat_white_hole_star
@@ -1396,6 +1452,7 @@ country_event = {
 		exists = event_target:kuat_contractor_hostile
 		any_system = {
 			has_star_flag = kuat_white_hole_star
+			NOT = { has_star_flag = kuat_white_hole_star_final }
 			NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 		}
 		event_target:global_event_country = { 
@@ -1410,6 +1467,7 @@ country_event = {
 		random_system = {
 			limit = {
 				has_star_flag = kuat_white_hole_star
+				NOT = { has_star_flag = kuat_white_hole_star_final }
 				NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 			}
 			save_event_target_as = kuat_white_hole_star
@@ -1437,6 +1495,7 @@ ship_event = {
 		exists = solar_system
 		solar_system? = {
 			has_star_flag = kuat_white_hole_star
+			NOT = { has_star_flag = kuat_white_hole_star_final }
 			NOT = { has_star_flag = kuat_white_hole_rainforce_disable }
 		}
 	}
@@ -1567,6 +1626,10 @@ country_event = {
 	option = { 
 		name = kuat_extramonster.39.b.1
 		trigger = { check_variable = { which = kuat_white_hole_star_enable value = 2 } } 
+		hidden_effect = {
+			# 第 2 个外围节点关闭：触发寂灭之矛第 1 次安全发射（AI/无主星系）并弹出情报说明
+			kuat_dc_crisis_trigger_oblivion = { STAGE = 1 SAFE = yes NOTIFY_STAGE_1 = yes }
+		}
 		response_text = kuat_extramonster.39.b.1.resp
 	}
 
@@ -1612,6 +1675,10 @@ country_event = {
 	option = { 
 		name = kuat_extramonster.39.d.1 
 		trigger = { check_variable = { which = kuat_white_hole_star_enable value = 4 } }
+		hidden_effect = {
+			# 第 4 个外围节点关闭：触发寂灭之矛第 2 次安全发射（AI/无主星系）并弹出预警
+			kuat_dc_crisis_trigger_oblivion = { STAGE = 2 SAFE = yes NOTIFY_STAGE_2 = yes }
+		}
 		response_text = kuat_extramonster.39.d.1.resp 
 	}
 
@@ -1627,18 +1694,33 @@ country_event = {
 		name = kuat_extramonster.39.f.1
 		trigger = { check_variable = { which = kuat_white_hole_star_enable value > 5 } }
 		hidden_effect = { 
-			set_spawn_system_batch = begin
-			root.capital_scope? = { solar_system? = {
-				spawn_system = { initializer = kuat_white_hole_system_7 min_distance >= 15 max_distance <= 45 }
-			}}
-			event_target:kuat_white_hole_system_7 = {
-				set_star_flag = kuat_white_hole_star_final
-				kuat_contractor_super_create_elternal_system_warbase = yes
-				system_event = { id = kuat_extramonster.24 days = 30 }
-				set_timed_star_flag = { flag = kuat_white_hole_star_in_system days = 30 }
+			if = {
+				limit = { exists = event_target:kuat_white_hole_system_7 }
+				# 解除已提前放出的 Boss 星系封锁，并启动主星系增援
+				event_target:kuat_white_hole_system_7 = {
+					remove_star_flag = ag_no_jump_in_system
+					remove_star_flag = kuat_white_hole_clock
+					system_event = { id = kuat_extramonster.24 days = 30 }
+					set_timed_star_flag = { flag = kuat_white_hole_star_in_system days = 30 }
+				}
 			}
+			else = {
+				# 旧存档兜底：若开局尚未提前生成 Boss 星系，则按原逻辑补生成并保持可进入
+				set_spawn_system_batch = begin
+				root.capital_scope? = { solar_system? = {
+					spawn_system = { initializer = kuat_white_hole_system_7 min_distance >= 15 max_distance <= 45 }
+				}}
+				event_target:kuat_white_hole_system_7 = {
+					set_star_flag = kuat_white_hole_star_final
+					kuat_contractor_super_create_elternal_system_warbase = yes
+					system_event = { id = kuat_extramonster.24 days = 30 }
+					set_timed_star_flag = { flag = kuat_white_hole_star_in_system days = 30 }
+				}
+				set_spawn_system_batch = end
+			}
+			# 第 6 个节点关闭解封 Boss 星系时触发威胁发射（待朱庇特星门合入后，此处改为瞄准星门但打不出去的演出）
+			kuat_dc_crisis_trigger_oblivion = { STAGE = 3 THREAT = yes }
 			country_event = { id = kuat_extramonster.391 days = 1 }
-			set_spawn_system_batch = end
 		}
 		response_text = kuat_extramonster.39.f.1.resp 
 	}
@@ -1781,20 +1863,41 @@ country_event = {
 		else = {
 			change_variable = { which = kuat_white_hole_star_enable value = 1 }
 			if = {
+				limit = { check_variable = { which = kuat_white_hole_star_enable value = 2 } }
+				kuat_dc_crisis_trigger_oblivion = { STAGE = 1 SAFE = yes NOTIFY_STAGE_1 = yes }
+			}
+			else_if = {
+				limit = { check_variable = { which = kuat_white_hole_star_enable value = 4 } }
+				kuat_dc_crisis_trigger_oblivion = { STAGE = 2 SAFE = yes NOTIFY_STAGE_2 = yes }
+			}
+			if = {
 				limit = { check_variable = { which = kuat_white_hole_star_enable value > 4 } }
-				set_spawn_system_batch = begin
-				random_rim_system = {
-					limit = { NOT = { exists = space_owner } }
-					spawn_system = { initializer = kuat_white_hole_system_7 min_distance >= 15 max_distance <= 45 }
+				if = {
+					limit = { exists = event_target:kuat_white_hole_system_7 }
+					event_target:kuat_white_hole_system_7 = {
+						remove_star_flag = ag_no_jump_in_system
+						remove_star_flag = kuat_white_hole_clock
+						system_event = { id = kuat_extramonster.24 days = 30 }
+						set_timed_star_flag = { flag = kuat_white_hole_star_in_system days = 30 }
+					}
 				}
-				event_target:kuat_white_hole_system_7 = {
-					set_star_flag = kuat_white_hole_star_final
-					kuat_contractor_super_create_elternal_system_warbase = yes
-					system_event = { id = kuat_extramonster.24 days = 30 }
-					set_timed_star_flag = { flag = kuat_white_hole_star_in_system days = 30 }
+				else = {
+					set_spawn_system_batch = begin
+					random_rim_system = {
+						limit = { NOT = { exists = space_owner } }
+						spawn_system = { initializer = kuat_white_hole_system_7 min_distance >= 15 max_distance <= 45 }
+					}
+					event_target:kuat_white_hole_system_7 = {
+						set_star_flag = kuat_white_hole_star_final
+						kuat_contractor_super_create_elternal_system_warbase = yes
+						system_event = { id = kuat_extramonster.24 days = 30 }
+						set_timed_star_flag = { flag = kuat_white_hole_star_in_system days = 30 }
+					}
+					set_spawn_system_batch = end
 				}
+				# 待朱庇特星门合入后可替换为瞄准星门但打不出去的演出
+				kuat_dc_crisis_trigger_oblivion = { STAGE = 3 THREAT = yes }
 				country_event = { id = kuat_extramonster.391 days = 1 }
-				set_spawn_system_batch = end
 			}
 		}
 	}
