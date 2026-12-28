@@ -89,6 +89,34 @@ create_exe_invasion_fleet = {
 				set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
 				kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
 			} } }]
+			# 流浪者寂灭之矛无畏舰（Boss 星系专用可选参数，向后兼容旧调用方）
+			[[Drift_Oblivion_Flagship] while = { count = $Drift_Oblivion_Flagship$ create_ship = { fleet_cache_recalc = no design = NAME_kuat_dc_drift_flagship_lance effect = {
+				set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
+				kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
+				set_ship_flag = kuat_dc_crisis_oblivion_boss
+			} } }]
+			# 科巴洛斯审判者（Boss 星系专用可选参数，每 1 数量从方阵/战吼/修复/干扰 4 种形态中随机抽取 1 艘）
+			# 对齐其他危机舰船统一套用 KUAT_SHIP_HEALTH_VAR 多条命锁血初始化，避免在 Boss 战中被瞬间秒掉
+			[[Kobalos_squad] while = { count = $Kobalos_squad$
+				random_list = {
+					1 = { create_ship = { fleet_cache_recalc = no design = "NAME_kuat_dc_hoplite_phalanx" effect = {
+						set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
+						kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
+					} } }
+					1 = { create_ship = { fleet_cache_recalc = no design = "NAME_kuat_dc_hoplite_warcry" effect = {
+						set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
+						kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
+					} } }
+					1 = { create_ship = { fleet_cache_recalc = no design = "NAME_kuat_dc_hoplite_mender" effect = {
+						set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
+						kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
+					} } }
+					1 = { create_ship = { fleet_cache_recalc = no design = "NAME_kuat_dc_hoplite_jammer" effect = {
+						set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
+						kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
+					} } }
+				}
+			}]
 			[[Drift_Battleship] while = { count = $Drift_Battleship$ create_ship = { fleet_cache_recalc = no design = Name_boss_crisis_DB_$DIFF$ effect = {
 				set_variable = { which = KUAT_SHIP_HEALTH_VAR value = 0 }
 				kuat_battle_disable_ship_at_health = { FLAG = enable_kuat_ship_inital Disable_health = 0.01 WHICH = KUAT_SHIP_HEALTH_VAR HEALTH = value:kuat_dynamic_exist_life_times }
@@ -2661,7 +2689,8 @@ kuat_dc_oblivion_star_effect = {
 	if = {
 		limit = { exists = event_target:kuat_dc_oblivion_aim }
 		create_ambient_object = {
-			type = "$TYPE$"
+			# 宏参数不加双引号，避免游戏解析器把 "$TYPE$" 当成字面量导致恒星侧光束不显示
+			type = $TYPE$
 			location = this
 			use_3d_location = yes
 			entity_face_object = event_target:kuat_dc_oblivion_aim
@@ -2669,7 +2698,7 @@ kuat_dc_oblivion_star_effect = {
 	}
 	else = {
 		create_ambient_object = {
-			type = "$TYPE$"
+			type = $TYPE$
 			location = this
 			use_3d_location = yes
 		}
@@ -2773,5 +2802,136 @@ kuat_dc_oblivion_clear = {
 		limit = { has_star_flag = kuat_dc_oblivion_target@$SHIP$ }
 		remove_star_flag = kuat_dc_oblivion_target@$SHIP$
 		kuat_dc_oblivion_clear_system = yes
+	}
+}
+
+# 舰船作用域：前两次教学/预警发射专用——绝不瞄准玩家或受保护星系，优先选 AI 默认国非首都星系，无则退回无主星系
+kuat_dc_oblivion_pick_safe_and_fire = {
+	if = {
+		limit = { kuat_dc_oblivion_is_ready = yes }
+		save_event_target_as = kuat_dc_oblivion_shooter
+		random_system = {
+			limit = {
+				kuat_dc_oblivion_valid_target = yes
+				is_capital_system = no
+				NOT = { is_same_value = event_target:kuat_dc_oblivion_shooter.solar_system }
+				exists = space_owner
+				space_owner = {
+					is_country_type = default
+					is_ai = yes
+				}
+			}
+			weights = {
+				base = 1
+				modifier = {
+					factor = 3
+					any_system_planet = { is_colony = yes }
+				}
+			}
+			save_event_target_as = kuat_dc_oblivion_target
+		}
+		if = {
+			limit = { NOT = { exists = event_target:kuat_dc_oblivion_target } }
+			random_system = {
+				limit = {
+					kuat_dc_oblivion_valid_target = yes
+					is_capital_system = no
+					NOT = { exists = space_owner }
+					NOT = { is_same_value = event_target:kuat_dc_oblivion_shooter.solar_system }
+				}
+				save_event_target_as = kuat_dc_oblivion_target
+			}
+		}
+		if = {
+			limit = { exists = event_target:kuat_dc_oblivion_target }
+			kuat_dc_oblivion_fire = { DAYS = @kuat_dc_oblivion_charge }
+		}
+	}
+}
+
+# 流浪者危机外围节点进度触发 Boss 星系内的寂灭之矛无畏舰开火
+# 参数：STAGE = 1（第 2 个节点）/ 2（第 4 个节点）/ 3（第 6 个节点解封时，后续朱庇特星门合入后可替换为瞄准星门打不出去的演出）
+# 可选标志参数：SAFE = yes（只打 AI/无人星系）或 THREAT = yes（按敌对默认逻辑挑目标）；NOTIFY_STAGE_1/2 = yes（向全体人类玩家弹阶段情报/预警）
+kuat_dc_crisis_trigger_oblivion = {
+	if = {
+		limit = {
+			NOT = { has_global_flag = kuat_dc_oblivion_stage_$STAGE$_fired }
+			exists = event_target:kuat_white_hole_system_7
+			event_target:kuat_white_hole_system_7 = {
+				any_ship_in_system = {
+					has_ship_flag = kuat_dc_crisis_oblivion_boss
+					is_ship_size = Drift_Flagship
+					has_component = "KUAT_DC_OBLIVION_LANCE"
+					is_disabled = no
+					NOT = { has_ship_flag = kuat_dc_oblivion_charging }
+				}
+			}
+		}
+		set_global_flag = kuat_dc_oblivion_stage_$STAGE$_fired
+		event_target:kuat_white_hole_system_7 = {
+			random_fleet_in_system = {
+				limit = {
+					any_owned_ship = {
+						has_ship_flag = kuat_dc_crisis_oblivion_boss
+						is_ship_size = Drift_Flagship
+						has_component = "KUAT_DC_OBLIVION_LANCE"
+						is_disabled = no
+						NOT = { has_ship_flag = kuat_dc_oblivion_charging }
+					}
+				}
+				random_owned_ship = {
+					limit = {
+						has_ship_flag = kuat_dc_crisis_oblivion_boss
+						is_ship_size = Drift_Flagship
+						has_component = "KUAT_DC_OBLIVION_LANCE"
+						is_disabled = no
+						NOT = { has_ship_flag = kuat_dc_oblivion_charging }
+					}
+					# 节点进度触发时清掉上次冷却，确保按节奏稳定发射
+					remove_ship_flag = kuat_dc_oblivion_cooldown
+					save_event_target_as = kuat_dc_crisis_boss_ship
+					[[SAFE] kuat_dc_oblivion_pick_safe_and_fire = yes ]
+					[[THREAT] kuat_dc_oblivion_pick_and_fire = yes ]
+				}
+			}
+		}
+		# 精确确认本次发射确实已锁定目标星系，再向玩家发放阶段情报/预警弹窗（无论目标为 AI 还是无主星系均会通知）
+		if = {
+			limit = {
+				exists = event_target:kuat_dc_crisis_boss_ship
+				event_target:kuat_dc_crisis_boss_ship = { has_ship_flag = kuat_dc_oblivion_charging }
+			}
+			random_system = {
+				limit = { has_star_flag = kuat_dc_oblivion_target@event_target:kuat_dc_crisis_boss_ship }
+				save_event_target_as = kuat_dc_oblivion_notify_target
+			}
+			if = {
+				limit = { exists = event_target:kuat_dc_oblivion_notify_target }
+				[[NOTIFY_STAGE_1]
+					every_country = {
+						limit = { is_ai = no }
+						country_event = {
+							id = kuat_extramonster_expand.68
+							scopes = {
+								from = event_target:kuat_dc_crisis_boss_ship
+								fromfrom = event_target:kuat_dc_oblivion_notify_target
+							}
+						}
+					}
+				]
+				[[NOTIFY_STAGE_2]
+					every_country = {
+						limit = { is_ai = no }
+						country_event = {
+							id = kuat_extramonster_expand.69
+							scopes = {
+								from = event_target:kuat_dc_crisis_boss_ship
+								fromfrom = event_target:kuat_dc_oblivion_notify_target
+							}
+						}
+					}
+				]
+			}
+		}
 	}
 }

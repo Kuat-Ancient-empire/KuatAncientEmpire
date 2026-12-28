@@ -305,9 +305,22 @@ kuat_contractor_super_create_elternal_system_warbase = {
 		}
 	}
 	system_star? = {
-		while = {
-			count = 2
-			kuat_contractor_create_defensive_fleet = yes 
+		# 第 1 支常规守卫舰队（保持原有配置）
+		kuat_contractor_create_defensive_fleet = yes
+		# 第 2 支改为 Boss 星系专属编队：复用 create_exe_invasion_fleet 模板，将 1 艘无畏舰替换为寂灭之矛并随机混编 1 艘科巴洛斯审判者（4 随 1）
+		create_exe_invasion_fleet = {
+			NAME = DRIFTERFLEET_1
+			flag = kuat_contractor_defenced_fleet
+			is_boss = yes  can_disband = no
+			Fleet_owner = event_target:kuat_contractor_hostile
+			bombardment = exe_invasion_bombardment
+			Drift_Oblivion_Flagship = 1
+			Drift_Flagship = 2
+			Drift_Battleship = @kuat_contractor_invasion_Battleship_num_T3
+			Drift_Crusier = @kuat_contractor_invasion_BattleCruser_num_T3
+			Kobalos_squad = 1
+			DIFF = 3
+			Location = prev.star
 		}
 	}
 }
