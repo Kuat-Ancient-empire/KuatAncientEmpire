@@ -2360,20 +2360,42 @@ kuat_starbase_jump_in_system = {
 	}
 }
 
-# === Kuat DC：DED 驻地、科巴洛斯监护协议与寂灭之矛公共效果 ===
-# 统合部舰队驻地：生成纯布景 DED「铁壁」并在旁部署被动护卫舰队（铁壁无功能且不可攻击）
-# 星系作用域；参数：OWNER（归属国家）、ANGLE/DISTANCE（相对恒星的角度与距离；铁壁模型长约 302，DISTANCE 建议大于 200）
-# 调用示例：kuat_dc_ded_base = { OWNER = root ANGLE = 75 DISTANCE = 240 }
+# === Kuat DC：铁壁要塞测试生成、科巴洛斯监护协议与寂灭之矛公共效果 ===
+# 生成完整功能的冬眠者「铁壁」巨构星基要塞及旁侧被动护卫舰队（供控制台测试事件 kuat_testing.27 使用）
+# 星系作用域；参数：OWNER（归属国家）、ANGLE/DISTANCE（相对恒星的角度与距离；225/38 对齐原版巨型船坞恒星侧上方偏移）
+# 调用示例：kuat_dc_ded_base = { OWNER = root ANGLE = 225 DISTANCE = 38 }
 kuat_dc_ded_base = {
-	spawn_megastructure = {
-		type = kuat_dc_ded_fortizar
-		orbit_angle = $ANGLE$
-		orbit_distance = $DISTANCE$
-		owner = $OWNER$
-		init_effect = { save_event_target_as = kuat_dc_ded_citadel }
+	create_fleet = {
+		name = "kuat_dc_ded_fortizar"
+		settings = { spawn_debris = no can_disband = no }
+		effect = {
+			set_owner = $OWNER$
+			set_fleet_flag = kuat_station_ded_fortizar
+			create_ship = {
+				design = "NAME_KUAT_DC_DED_FORTIZAR"
+				effect = {
+					set_variable = { which = STARBASE_HEALTH_VAR value = 0 }
+					kuat_battle_disable_ship_at_health = {
+						FLAG = enable_disable_starbase
+						Disable_health = 0.01
+						WHICH = STARBASE_HEALTH_VAR
+						HEALTH = value:kuat_dynamic_exist_life_times
+					}
+				}
+			}
+			set_location = { target = system_star distance = $DISTANCE$ angle = $ANGLE$ }
+			save_event_target_as = kuat_dc_ded_citadel
+		}
 	}
 	if = {
 		limit = { exists = event_target:kuat_dc_ded_citadel }
+		event_target:kuat_dc_ded_citadel = {
+			every_owned_ship = {
+				limit = { is_ship_size = kuat_dc_ded_fortizar }
+				starbase? = { set_ship_construction_type = starbase_shipyard }
+				colony? = { kuat_automatic_ai_colony = yes }
+			}
+		}
 		create_fleet = {
 			name = "NAME_kuat_dc_ded_garrison"
 			effect = {
@@ -2387,7 +2409,8 @@ kuat_dc_ded_base = {
 					count = 6
 					create_ship = { name = "Name_boss_crisis_SPC_BOSS" design = "Name_boss_crisis_SPC_BOSS" prefix = no upgradable = no }
 				}
-				set_location = { target = event_target:kuat_dc_ded_citadel distance = 190 angle = 90 }
+				# 铁壁 1.0 比例位于恒星侧上方（半宽约 49），护卫舰队置于外侧避免贴模
+				set_location = { target = event_target:kuat_dc_ded_citadel distance = 120 angle = 90 }
 				set_fleet_stance = passive
 				set_fleet_flag = kuat_dc_ded_garrison
 			}

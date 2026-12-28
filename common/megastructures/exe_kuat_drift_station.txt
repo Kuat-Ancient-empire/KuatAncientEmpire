@@ -160,7 +160,8 @@ Drift_megastructure_starbase = {
 					}
 				}
 				from = { save_global_event_target_as = kuat_station_player }
-				set_location = { target = fromfrom distance = -1 angle = 0 }
+				# 对应 (-27, -27) 的极坐标近似值（distance≈38, angle=225），使建成后的星基与巨构阶段对齐
+				set_location = { target = fromfrom distance = 38 angle = 225 }
 			}
 		}
 		from = {
@@ -178,13 +179,185 @@ Drift_megastructure_starbase = {
 	ai_weight = { weight = 5000 }
 }
 
-# === Kuat DC：DED 铁壁（纯布景巨构） ===
-# DED「铁壁」：统合部舰队驻地背景建筑
-kuat_dc_ded_fortizar = {
+# === Kuat DC：铁壁（冬眠者巨构星基要塞，机制对齐维拉之锚；须完成深渊节点工程研究 tech_kuat_dc_ded_fortizar） ===
+kuat_dc_ded_fortizar_platform = {
+	entity = "construction_platform_entity"
+	construction_entity = "construction_platform_entity"
+	portrait = "GFX_megastructure_construction_background"
+	place_entity_on_planet_plane = no
+	show_galactic_map_icon = yes
+	build_time = 1080
+	upgrade_desc = hide
+	# 对齐原版巨型船坞（11_mega_shipyard.txt）的恒星侧上方偏移
+	entity_offset = { x = -27 y = -27 }
+	prerequisites = { "tech_kuat_dc_ded_fortizar" }
 	inline_script = {
-		script = kuat_megastructure/kuat_mega_scenery
-		ENTITY = "kuat_dc_ded_fortizar_entity"
-		PORTRAIT = "GFX_megastructure_construction_background"
-		ON_PLANET_PLANE = no
+		script = kuat_megastructure/kuat_mega_cost_alloys
+		ALLOYS = 305000
 	}
+	potential = { has_technology = tech_kuat_dc_ded_fortizar }
+	possible = {
+		custom_tooltip = {
+			fail_text = "requires_inside_border"
+			is_inside_border = from
+		}
+		custom_tooltip = {
+			fail_text = "requires_surveyed_system"
+			NOT = {
+				any_system_planet = {
+					is_surveyed = {
+						who = prev.from
+						status = no
+					}
+				}
+			}
+		}
+		custom_tooltip = {
+			fail_text = "requires_no_binary_trinary"
+			NOR = {
+				is_star_class = sc_binary_1
+				is_star_class = sc_binary_2
+				is_star_class = sc_binary_3
+				is_star_class = sc_binary_4
+				is_star_class = sc_binary_5
+				is_star_class = sc_binary_6
+				is_star_class = sc_binary_7
+				is_star_class = sc_binary_8
+				is_star_class = sc_binary_9
+				is_star_class = sc_binary_10
+				is_star_class = sc_trinary_1
+				is_star_class = sc_trinary_2
+				is_star_class = sc_trinary_3
+				is_star_class = sc_trinary_4
+			}
+		}
+		custom_tooltip = {
+			fail_text = "kuat_requires_no_existing_station"
+			from = {
+				count_owned_megastructure = {
+					limit = { OR = {
+						is_megastructure_type = kuat_dc_ded_fortizar_skeleton
+						is_megastructure_type = kuat_dc_ded_fortizar_platform
+						is_megastructure_type = kuat_dc_ded_fortizar
+					} }
+					count < 2
+				}
+				count_owned_fleet = { limit = { is_ship_size = kuat_dc_ded_fortizar } count < 2 }
+			}
+		}
+	}
+	inline_script = kuat_megastructure/kuat_mega_placement_star
+
+	on_build_start = { }
+	on_build_cancel = { }
+	on_build_complete = {
+		fromfrom.planet = { set_carrier_flag = has_exe_starbase }
+		fromfrom = { upgrade_megastructure_to = kuat_dc_ded_fortizar_skeleton }
+	}
+	construction_blocks_and_blocked_by = self_type
+	ai_weight = { weight = 0 }
+}
+
+kuat_dc_ded_fortizar_skeleton = {
+	entity = "kuat_dc_ded_fortizar_entity"
+	construction_entity = "kuat_dc_ded_fortizar_entity"
+	portrait = "GFX_megastructure_construction_background"
+	place_entity_on_planet_plane = no
+	show_galactic_map_icon = yes
+	build_time = 3090
+	upgrade_desc = hide
+	# 对齐原版巨型船坞的恒星侧上方偏移，与平台/成品阶段保持一致
+	entity_offset = { x = -27 y = -27 }
+	upgrade_from = { kuat_dc_ded_fortizar_platform }
+	inline_script = {
+		script = kuat_megastructure/kuat_mega_cost_alloys
+		ALLOYS = 0
+	}
+	potential = { has_technology = tech_kuat_dc_ded_fortizar }
+	possible = {
+		custom_tooltip = {
+			fail_text = "kuat_requires_no_existing_station"
+			from = { count_owned_fleet = { limit = { is_ship_size = kuat_dc_ded_fortizar } count < 2 } }
+		}
+	}
+	placement_rules = {}
+	on_build_start = {}
+	on_build_cancel = {}
+	on_build_complete = {
+		fromfrom.planet = { set_planet_size = 18 }
+		fromfrom = { upgrade_megastructure_to = kuat_dc_ded_fortizar }
+	}
+	construction_blocks_and_blocked_by = self_type
+	ai_weight = { weight = 5000 }
+}
+
+kuat_dc_ded_fortizar = {
+	entity = "kuat_dc_ded_fortizar_entity"
+	construction_entity = "kuat_dc_ded_fortizar_entity"
+	portrait = "GFX_megastructure_construction_background"
+	place_entity_on_planet_plane = no
+	show_galactic_map_icon = no
+	show_in_outliner = no
+	build_time = 15
+	upgrade_desc = hide
+	# 对齐原版巨型船坞的恒星侧上方偏移
+	entity_offset = { x = -27 y = -27 }
+	upgrade_from = { kuat_dc_ded_fortizar_skeleton }
+	inline_script = {
+		script = kuat_megastructure/kuat_mega_cost_alloys
+		ALLOYS = 500000
+	}
+	potential = { has_technology = tech_kuat_dc_ded_fortizar }
+	possible = {
+		custom_tooltip = {
+			fail_text = "kuat_requires_no_existing_station"
+			from = { count_owned_fleet = { limit = { is_ship_size = kuat_dc_ded_fortizar } count < 2 } }
+		}
+	}
+	placement_rules = {}
+	on_build_start = {}
+	on_build_cancel = {}
+	on_build_complete = {
+		fromfrom.planet = {
+			remove_carrier_flag = has_exe_starbase
+			set_planet_size = 18
+		}
+		add_threat = { who = from amount = 50 }
+		create_fleet = {
+			name = "kuat_dc_ded_fortizar"
+			settings = { spawn_debris = no can_disband = no }
+			effect = {
+				set_fleet_flag = kuat_station_player
+				set_fleet_flag = kuat_station_ded_fortizar
+				set_owner = from
+				create_ship = {
+					design = "NAME_KUAT_DC_DED_FORTIZAR"
+					effect = {
+						set_variable = { which = STARBASE_HEALTH_VAR value = 0 }
+						kuat_battle_disable_ship_at_health = {
+							FLAG = enable_disable_starbase
+							Disable_health = 0.01
+							WHICH = STARBASE_HEALTH_VAR
+							HEALTH = value:kuat_dynamic_exist_life_times
+						}
+					}
+				}
+				from = { save_global_event_target_as = kuat_station_player }
+				# 对应 (-27, -27) 的极坐标近似值（distance≈38, angle=225），使建成后的星基与巨构阶段对齐
+				set_location = { target = fromfrom distance = 38 angle = 225 }
+			}
+		}
+		from = {
+			every_owned_ship = {
+				limit = { is_ship_size = kuat_dc_ded_fortizar }
+				starbase? = {
+					set_ship_construction_type = starbase_shipyard
+				}
+				colony? = { kuat_automatic_ai_colony = yes }
+			}
+		}
+		remove_megastructure = fromfrom
+	}
+	construction_blocks_and_blocked_by = self_type
+	ai_weight = { weight = 5000 }
 }
