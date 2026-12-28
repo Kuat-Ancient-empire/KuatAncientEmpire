@@ -15,7 +15,7 @@ option = {
 	}
 	hidden_effect = {
 		kuat_research_set_tech_name = { KEY = $KEY$ }
-		set_variable = { which = kuat_tech_id_ship_$TECH_AREA$ value = $ID$ }
+		# 已改用按 KEY 独立变量存档，不再需要数字索引变量 kuat_tech_id_ship_$TECH_AREA$
 		set_variable = { which = kuat_$TECH_AREA$_tech_icon_resarch_req value = $REQ_VALUE$ }
 		set_variable = {  
 			which = kuat_$TECH_AREA$_tech_icon_resarch_monthly_value
@@ -25,20 +25,12 @@ option = {
 			limit = { NOT = { has_country_flag = kuat_research_tech_$KEY$_building_cancel_$TECH_AREA$ } }
 			#started
 			kuat_tech_points_max_enable_started = { TECH_AREA = $TECH_AREA$ }
-			kuat_get_array_variable = {
-				ARRAY = stored_kuat_$TECH_AREA$_tech_points_array
-				VARIABLE = kuat_tech_id_ship_$TECH_AREA$
-				OUT = kuat_$TECH_AREA$_tech_icon_resarch_perc
-			}
+			kuat_load_saved_tech_points = { TECH_AREA = $TECH_AREA$ TECH_KEY = $KEY$ }
 			kuat_get_tech_save_research_value_addon = { TECH_AREA = $TECH_AREA$ }
 			#monlthy
 			kuat_calculate_tech_points_monthly_progress_started = { TECH_AREA = $TECH_AREA$ }
 		}
-		else = { kuat_get_array_variable = {
-			ARRAY = stored_kuat_$TECH_AREA$_tech_points_array
-			VARIABLE = kuat_tech_id_ship_$TECH_AREA$
-			OUT = kuat_$TECH_AREA$_tech_icon_resarch_perc
-		} }
+		else = { kuat_load_saved_tech_points = { TECH_AREA = $TECH_AREA$ TECH_KEY = $KEY$ } }
 
 		country_event = { id = kuat_extramonster_expand.34 }
 	}

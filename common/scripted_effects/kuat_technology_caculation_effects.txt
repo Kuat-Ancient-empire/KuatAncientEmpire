@@ -105,8 +105,51 @@ kuat_clear_all_research_system_perc = {
         clear_variable = kuat_$TECH_AREA$_tech_icon_resarch_req
         clear_variable = kuat_extra_$TECH_AREA$_points
         clear_variable = kuat_transfer_$TECH_AREA$_research_max
-        kuat_clear_array_variable = { ARRAY = stored_kuat_$TECH_AREA$_tech_points_array VARIABLE = kuat_tech_id_$TECH_AREA$ }
+        # 按科技独立变量精准清除已存档的研究点数，不再依赖共用 ID 与万级数组
+        clear_variable = kuat_tech_pts_$TECH_AREA$_$TECH$
         remove_country_flag = kuat_research_$TECH$_cancel_$TECH_AREA$
+    }
+}
+
+# 将当前领域的累计研究点数写入对应科技的独立存档变量（取代原 0~9999 数组）
+# 参数：TECH_AREA（physics/society/engineering）、TECH_KEY（普通科技 KEY 或循环科技 TECH）
+# 若尚未累积或数值 <= 0，则直接清除存档变量，避免写入无意义 0 值或产生未设变量警告
+kuat_save_tech_points = {
+    optimize_memory
+    if = {
+        limit = { is_variable_set = kuat_$TECH_AREA$_tech_icon_resarch_multipler_value }
+        if = {
+            limit = { check_variable = { which = kuat_$TECH_AREA$_tech_icon_resarch_multipler_value value > 0 } }
+            set_variable = {
+                which = kuat_tech_pts_$TECH_AREA$_$TECH_KEY$
+                value = kuat_$TECH_AREA$_tech_icon_resarch_multipler_value
+            }
+        }
+        else = {
+            clear_variable = kuat_tech_pts_$TECH_AREA$_$TECH_KEY$
+        }
+    }
+    else = {
+        clear_variable = kuat_tech_pts_$TECH_AREA$_$TECH_KEY$
+    }
+}
+
+# 从对应科技的独立存档变量读取研究点数到 perc 临时变量；未存档时置 0
+# 参数：TECH_AREA（physics/society/engineering）、TECH_KEY（普通科技 KEY 或循环科技 TECH）
+kuat_load_saved_tech_points = {
+    optimize_memory
+    if = {
+        limit = { is_variable_set = kuat_tech_pts_$TECH_AREA$_$TECH_KEY$ }
+        set_variable = {
+            which = kuat_$TECH_AREA$_tech_icon_resarch_perc
+            value = kuat_tech_pts_$TECH_AREA$_$TECH_KEY$
+        }
+    }
+    else = {
+        set_variable = {
+            which = kuat_$TECH_AREA$_tech_icon_resarch_perc
+            value = 0
+        }
     }
 }
 
