@@ -1,4 +1,4 @@
-version="8.1"
+version="8.2"
 tags={
 	"Diplomacy"
 	"Economy"
