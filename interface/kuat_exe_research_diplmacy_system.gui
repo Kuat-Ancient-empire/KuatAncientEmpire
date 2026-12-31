@@ -121,23 +121,37 @@ guiTypes = {
 	###_[窗口]	########################################
 	containerWindowType = {
 		name = "kuat_event_research_diplomacy_window"
-		size = { width = 1280 height = 780 }
+		# === Kuat DC：总宽 1730 = 主终端 1280 + 间距 10 + 右侧延展选单 440（1920x1080 下完整居中无裁切） ===
+		size = { width = 1730 height = 780 }
 		moveable = yes
 		orientation = center
-		position = { x = -640 y = -390 }
-		
-		##_[背景]（Kuat DC：夸特全息蓝图投影台 1280x780）
-        background = { 
-            name = "bg"
-            position = { x = 0 y = 0 }
-            orientation = center
-			quadTextureSprite ="GFX_kuat_dc_holo_bg_1280"
-            alwaystransparent = no
-        }
+		position = { x = -785 y = -390 }
+		clipping = no
+
+		# 根背景透明，收起侧边抽屉时右侧 450px 区域完全隐形
+		background = {
+			name = "bg"
+			position = { x = 0 y = 0 }
+			quadTextureSprite = "GFX_invisible"
+		}
+
+		##_[主窗口背景]（Kuat DC：夸特全息蓝图投影台 1280x780，独立容器避免被右侧抽屉拉伸）
+		containerWindowType = {
+			name = "kuat_research_main_bg"
+			size = { width = 1280 height = 780 }
+			position = { x = 0 y = 0 }
+			orientation = upper_left
+			moveable = no
+			background = {
+				name = "main_bg"
+				quadTextureSprite = "GFX_kuat_dc_holo_bg_1280"
+				alwaystransparent = yes
+			}
+		}
 
 		iconType = {
 			name = "hex_bg"
-			spriteType = "GFX_kuat_planet_view_hex_bg"
+			spriteType = "GFX_invisible"
 			position = { x = 16 y = @ag_invisible_position }
 			alwaysTransparent = yes
 		}
@@ -161,12 +175,12 @@ guiTypes = {
 			position = { x = -72 y = @ag_invisible_position } 
 			spriteType = "GFX_kuat_dc_holo_focus" 
 		}		
-		##_[退出]
+		##_[退出]（锚定至 1280px 主窗口右上角，避免随 1730px 扩展根窗漂移）
 		buttonType = {
 			name = "close"
 			quadTextureSprite = "GFX_kuat_dc_holo_close"
-			position = { x = -37 y = 8 }
-			Orientation = "UPPER_RIGHT"
+			position = { x = 1243 y = 8 }
+			Orientation = "UPPER_LEFT"
 			clicksound = "back_click"
 		}
 		
@@ -207,11 +221,11 @@ guiTypes = {
 			}	
 		}
 		
-		##_[房间]
+		##_[房间]（改用左上锚定 x=10，与原 1280/2-630 严格一致）
 		containerWindowType = {
 			name = "portrait"
-			orientation = CENTER_UP
-			position = { x = -630 y = 60 }
+			orientation = UPPER_LEFT
+			position = { x = 10 y = 60 }
 			size = { width = 964 height = 350 } # hide portrait window
 			iconType = { name = "portrait"			spriteType = "GFX_portrait_gamesetup_mask"				scale = 0.75		position = { x = 7 y = 7 } } # hidden
 			iconType = { name = "black_frame"		spriteType = "GFX_kuat_dc_holo_pic_shadow"			scale = 0.75		position = { x = 2 y = 2 } } # hidden
@@ -272,7 +286,7 @@ guiTypes = {
 		}
 		buttonType = {
 			name = "empire_flag"
-			quadTextureSprite = "GFX_kuat_empire_flag_128_frame"
+			quadTextureSprite = "GFX_empire_flag_128"
 			position = { x = 25 y = @ag_invisible_position }
 			orientation = UPPER_LEFT
 		}
@@ -446,16 +460,27 @@ guiTypes = {
 					alwaysTransparent = yes
 				}
 			}
+			# === Kuat DC：底部操作引导文案，提示直接点击上方领域展开右侧全息选单 ===
+			instantTextBoxType = {
+				name = "kuat_rd_main_hint"
+				orientation = upper_left
+				position = { x = 762 y = 622 }
+				maxWidth = 474
+				maxHeight = 62
+				font = "kuat_cg_16b"
+				text = "kuat_rd_main_hint_desc"
+				format = center
+				alwaysTransparent = yes
+			}
 			@ag_option_list_slider_x_pos_opt = -75
 			@ag_option_list_slider_y_pos_opt = 0
 			listboxType = {
 				name = "option_list"
 				orientation = UPPER_LEFT
-				position = { x = 739 y = 618 } 
-				size = { x = 576 y = 129 }
+				position = { x = 739 y = 700 }
+				size = { x = 576 y = 52 }
 				scrollbarType = "kuat_standardlistbox_slider"
 				offset = { x = @ag_option_list_slider_x_pos_opt y = @ag_option_list_slider_y_pos_opt }
-				#background = ""
 			}
 		}
 
@@ -747,6 +772,38 @@ guiTypes = {
 				clicksound = "select_click"
 				effect = kuat_physics_auto_tech_selected
 			}
+			# === Kuat DC：领域顶栏「选择科技 / 收起选单」两态切换按钮 ===
+			effectButtonType = {
+				name = "kuat_rd_toggle_physics_btn"
+				quadTextureSprite = "GFX_kuat_dc_holo_btn_select_sm"
+				position = { x = 341 y = 3 }
+				size = { width = 120 height = 24 }
+				font = "kuat_cg_16b"
+				text = "kuat_rd_btn_select_sm"
+				clicksound = "ui_click_research_tab"
+				effect = "kuat_rd_toggle_physics"
+			}
+			effectButtonType = {
+				name = "kuat_rd_toggle_physics_active_btn"
+				quadTextureSprite = "GFX_kuat_dc_holo_btn_select_sm_active"
+				position = { x = 341 y = 3 }
+				size = { width = 120 height = 24 }
+				font = "kuat_cg_16b"
+				text = "kuat_rd_btn_select_sm_active"
+				clicksound = "back_click"
+				effect = "kuat_rd_toggle_physics_active"
+			}
+			# === Kuat DC：该领域空闲时覆盖中央的仿原版「点击选择一项新科技」引导大按钮 ===
+			effectButtonType = {
+				name = "kuat_rd_idle_open_physics_btn"
+				quadTextureSprite = "GFX_kuat_dc_holo_btn_select_area"
+				position = { x = 4 y = 34 }
+				size = { width = 456 height = 112 }
+				font = "kuat_cg_16b"
+				text = "kuat_rd_btn_idle_select"
+				clicksound = "ui_click_research_tab"
+				effect = "kuat_rd_idle_open_physics"
+			}
 		}
 
 		#_[背景]
@@ -1026,6 +1083,38 @@ guiTypes = {
 				oversound = "no_sound"
 				clicksound = "select_click"
 				effect = kuat_society_auto_tech_selected
+			}
+			# === Kuat DC：领域顶栏「选择科技 / 收起选单」两态切换按钮 ===
+			effectButtonType = {
+				name = "kuat_rd_toggle_society_btn"
+				quadTextureSprite = "GFX_kuat_dc_holo_btn_select_sm"
+				position = { x = 341 y = 3 }
+				size = { width = 120 height = 24 }
+				font = "kuat_cg_16b"
+				text = "kuat_rd_btn_select_sm"
+				clicksound = "ui_click_research_tab"
+				effect = "kuat_rd_toggle_society"
+			}
+			effectButtonType = {
+				name = "kuat_rd_toggle_society_active_btn"
+				quadTextureSprite = "GFX_kuat_dc_holo_btn_select_sm_active"
+				position = { x = 341 y = 3 }
+				size = { width = 120 height = 24 }
+				font = "kuat_cg_16b"
+				text = "kuat_rd_btn_select_sm_active"
+				clicksound = "back_click"
+				effect = "kuat_rd_toggle_society_active"
+			}
+			# === Kuat DC：该领域空闲时覆盖中央的仿原版「点击选择一项新科技」引导大按钮 ===
+			effectButtonType = {
+				name = "kuat_rd_idle_open_society_btn"
+				quadTextureSprite = "GFX_kuat_dc_holo_btn_select_area"
+				position = { x = 4 y = 34 }
+				size = { width = 456 height = 112 }
+				font = "kuat_cg_16b"
+				text = "kuat_rd_btn_idle_select"
+				clicksound = "ui_click_research_tab"
+				effect = "kuat_rd_idle_open_society"
 			}
 		}
 
@@ -1401,6 +1490,490 @@ guiTypes = {
 				clicksound = "select_click"
 				effect = kuat_engineering_auto_tech_selected
 			}
+			# === Kuat DC：领域顶栏「选择科技 / 收起选单」两态切换按钮 ===
+			effectButtonType = {
+				name = "kuat_rd_toggle_engineering_btn"
+				quadTextureSprite = "GFX_kuat_dc_holo_btn_select_sm"
+				position = { x = 341 y = 3 }
+				size = { width = 120 height = 24 }
+				font = "kuat_cg_16b"
+				text = "kuat_rd_btn_select_sm"
+				clicksound = "ui_click_research_tab"
+				effect = "kuat_rd_toggle_engineering"
+			}
+			effectButtonType = {
+				name = "kuat_rd_toggle_engineering_active_btn"
+				quadTextureSprite = "GFX_kuat_dc_holo_btn_select_sm_active"
+				position = { x = 341 y = 3 }
+				size = { width = 120 height = 24 }
+				font = "kuat_cg_16b"
+				text = "kuat_rd_btn_select_sm_active"
+				clicksound = "back_click"
+				effect = "kuat_rd_toggle_engineering_active"
+			}
+			# === Kuat DC：该领域空闲时覆盖中央的仿原版「点击选择一项新科技」引导大按钮 ===
+			effectButtonType = {
+				name = "kuat_rd_idle_open_engineering_btn"
+				quadTextureSprite = "GFX_kuat_dc_holo_btn_select_area"
+				position = { x = 4 y = 34 }
+				size = { width = 456 height = 112 }
+				font = "kuat_cg_16b"
+				text = "kuat_rd_btn_idle_select"
+				clicksound = "ui_click_research_tab"
+				effect = "kuat_rd_idle_open_engineering"
+			}
+		}
+
+		# ==========================================================================
+		# === Kuat DC：仿原版科技界面右侧延展全息选单（440x780，零事件切换实时刷新） ===
+		# ==========================================================================
+		# 抽屉外壳底板（挂全息流光着色器；收起时隐藏且不阻挡背景）
+		effectButtonType = {
+			name = "kuat_rd_drawer_bg"
+			quadTextureSprite = "GFX_kuat_dc_holo_drawer_bg"
+			position = { x = 1290 y = 0 }
+			size = { width = 440 height = 780 }
+			no_clicksound = yes
+			effect = "kuat_rd_drawer_visible"
+		}
+		# 抽屉顶部三色领域能量标题条（物理冰蓝 / 社会翡翠 / 工程琥珀）
+		effectButtonType = {
+			name = "kuat_rd_drawer_bar_physics"
+			quadTextureSprite = "GFX_kuat_dc_holo_drawer_bar_physics"
+			position = { x = 1302 y = 12 }
+			size = { width = 416 height = 34 }
+			alwaystransparent = yes
+			effect = "kuat_rd_bar_physics"
+		}
+		effectButtonType = {
+			name = "kuat_rd_drawer_bar_society"
+			quadTextureSprite = "GFX_kuat_dc_holo_drawer_bar_society"
+			position = { x = 1302 y = 12 }
+			size = { width = 416 height = 34 }
+			alwaystransparent = yes
+			effect = "kuat_rd_bar_society"
+		}
+		effectButtonType = {
+			name = "kuat_rd_drawer_bar_engineering"
+			quadTextureSprite = "GFX_kuat_dc_holo_drawer_bar_engineering"
+			position = { x = 1302 y = 12 }
+			size = { width = 416 height = 34 }
+			alwaystransparent = yes
+			effect = "kuat_rd_bar_engineering"
+		}
+		# 抽屉动态领域标题、操作副标题与关闭按钮
+		effectButtonType = {
+			name = "kuat_rd_drawer_header"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1318 y = 14 }
+			size = { width = 348 height = 30 }
+			font = "kuat_malgun_goth_24"
+			text = "kuat_rd_drawer_header"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_drawer_visible"
+		}
+		effectButtonType = {
+			name = "kuat_rd_drawer_subtitle"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1308 y = 55 }
+			size = { width = 404 height = 24 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_drawer_subtitle"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_drawer_visible"
+		}
+		effectButtonType = {
+			name = "kuat_rd_close_btn"
+			quadTextureSprite = "GFX_kuat_dc_holo_close"
+			position = { x = 1682 y = 10 }
+			clicksound = "back_click"
+			effect = "kuat_rd_close_btn"
+		}
+		# 当前领域暂无可选项目时的兜底提示
+		effectButtonType = {
+			name = "kuat_rd_empty_notice"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1316 y = 320 }
+			size = { width = 388 height = 96 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_empty_text"
+			format = center
+			alwaystransparent = yes
+			effect = "kuat_rd_empty_notice"
+		}
+		# --- 动态科技卡片槽位 1 (y=94) ---
+		effectButtonType = {
+			name = "kuat_rd_card_slot_1"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card"
+			position = { x = 1306 y = 94 }
+			size = { width = 408 height = 88 }
+			clicksound = "research_click_01"
+			effect = "kuat_rd_card_slot_1"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_active_1"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card_active"
+			position = { x = 1306 y = 94 }
+			size = { width = 408 height = 88 }
+			alwaystransparent = yes
+			effect = "kuat_rd_card_active_1"
+		}
+		effectButtonType = { name = "kuat_rd_icon_s1_g1" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_damage" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g1" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g2" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_fire_rate" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g2" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g3" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_damage" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g3" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g4" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_fire_rate" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g4" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g5" spriteType = "GFX_technology_tech_find_solar_system_endodia" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g5" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g6" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_damage" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g6" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g7" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_rate" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g7" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g8" spriteType = "GFX_technology_tech_repeatable_weapon_type_kuat_contractor" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g8" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g9" spriteType = "GFX_technology_tech_kuat_mega_habitat" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g9" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g10" spriteType = "GFX_technology_tech_kuat_dc_ded_fortizar" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g10" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g11" spriteType = "GFX_technology_tech_kuat_dc_concord_hawk_mountain" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g11" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g12" spriteType = "GFX_technology_tech_kuat_dc_drift_ladon" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g12" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g13" spriteType = "GFX_technology_tech_kuat_dc_drift_flagship_lance" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g13" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g14" spriteType = "GFX_technology_tech_kuat_dc_drifter_frigate_1" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g14" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g15" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_damage" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g15" }
+		effectButtonType = { name = "kuat_rd_icon_s1_g16" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_fire_rate" position = { x = 1320 y = 112 } alwaystransparent = yes effect = "kuat_rd_icon_s1_g16" }
+		effectButtonType = {
+			name = "kuat_rd_card_title_1"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 104 }
+			size = { width = 308 height = 26 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_1_title_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_1"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_sub_1"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 140 }
+			size = { width = 308 height = 30 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_1_sub_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_1"
+		}
+		# --- 动态科技卡片槽位 2 (y=190) ---
+		effectButtonType = {
+			name = "kuat_rd_card_slot_2"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card"
+			position = { x = 1306 y = 190 }
+			size = { width = 408 height = 88 }
+			clicksound = "research_click_01"
+			effect = "kuat_rd_card_slot_2"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_active_2"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card_active"
+			position = { x = 1306 y = 190 }
+			size = { width = 408 height = 88 }
+			alwaystransparent = yes
+			effect = "kuat_rd_card_active_2"
+		}
+		effectButtonType = { name = "kuat_rd_icon_s2_g1" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_damage" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g1" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g2" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_fire_rate" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g2" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g3" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_damage" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g3" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g4" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_fire_rate" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g4" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g5" spriteType = "GFX_technology_tech_find_solar_system_endodia" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g5" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g6" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_damage" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g6" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g7" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_rate" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g7" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g8" spriteType = "GFX_technology_tech_repeatable_weapon_type_kuat_contractor" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g8" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g9" spriteType = "GFX_technology_tech_kuat_mega_habitat" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g9" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g10" spriteType = "GFX_technology_tech_kuat_dc_ded_fortizar" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g10" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g11" spriteType = "GFX_technology_tech_kuat_dc_concord_hawk_mountain" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g11" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g12" spriteType = "GFX_technology_tech_kuat_dc_drift_ladon" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g12" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g13" spriteType = "GFX_technology_tech_kuat_dc_drift_flagship_lance" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g13" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g14" spriteType = "GFX_technology_tech_kuat_dc_drifter_frigate_1" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g14" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g15" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_damage" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g15" }
+		effectButtonType = { name = "kuat_rd_icon_s2_g16" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_fire_rate" position = { x = 1320 y = 208 } alwaystransparent = yes effect = "kuat_rd_icon_s2_g16" }
+		effectButtonType = {
+			name = "kuat_rd_card_title_2"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 200 }
+			size = { width = 308 height = 26 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_2_title_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_2"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_sub_2"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 236 }
+			size = { width = 308 height = 30 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_2_sub_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_2"
+		}
+		# --- 动态科技卡片槽位 3 (y=286) ---
+		effectButtonType = {
+			name = "kuat_rd_card_slot_3"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card"
+			position = { x = 1306 y = 286 }
+			size = { width = 408 height = 88 }
+			clicksound = "research_click_01"
+			effect = "kuat_rd_card_slot_3"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_active_3"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card_active"
+			position = { x = 1306 y = 286 }
+			size = { width = 408 height = 88 }
+			alwaystransparent = yes
+			effect = "kuat_rd_card_active_3"
+		}
+		effectButtonType = { name = "kuat_rd_icon_s3_g1" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_damage" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g1" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g2" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_fire_rate" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g2" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g3" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_damage" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g3" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g4" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_fire_rate" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g4" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g5" spriteType = "GFX_technology_tech_find_solar_system_endodia" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g5" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g6" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_damage" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g6" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g7" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_rate" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g7" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g8" spriteType = "GFX_technology_tech_repeatable_weapon_type_kuat_contractor" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g8" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g9" spriteType = "GFX_technology_tech_kuat_mega_habitat" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g9" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g10" spriteType = "GFX_technology_tech_kuat_dc_ded_fortizar" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g10" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g11" spriteType = "GFX_technology_tech_kuat_dc_concord_hawk_mountain" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g11" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g12" spriteType = "GFX_technology_tech_kuat_dc_drift_ladon" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g12" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g13" spriteType = "GFX_technology_tech_kuat_dc_drift_flagship_lance" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g13" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g14" spriteType = "GFX_technology_tech_kuat_dc_drifter_frigate_1" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g14" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g15" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_damage" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g15" }
+		effectButtonType = { name = "kuat_rd_icon_s3_g16" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_fire_rate" position = { x = 1320 y = 304 } alwaystransparent = yes effect = "kuat_rd_icon_s3_g16" }
+		effectButtonType = {
+			name = "kuat_rd_card_title_3"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 296 }
+			size = { width = 308 height = 26 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_3_title_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_3"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_sub_3"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 332 }
+			size = { width = 308 height = 30 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_3_sub_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_3"
+		}
+		# --- 动态科技卡片槽位 4 (y=382) ---
+		effectButtonType = {
+			name = "kuat_rd_card_slot_4"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card"
+			position = { x = 1306 y = 382 }
+			size = { width = 408 height = 88 }
+			clicksound = "research_click_01"
+			effect = "kuat_rd_card_slot_4"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_active_4"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card_active"
+			position = { x = 1306 y = 382 }
+			size = { width = 408 height = 88 }
+			alwaystransparent = yes
+			effect = "kuat_rd_card_active_4"
+		}
+		effectButtonType = { name = "kuat_rd_icon_s4_g1" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_damage" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g1" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g2" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_fire_rate" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g2" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g3" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_damage" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g3" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g4" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_fire_rate" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g4" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g5" spriteType = "GFX_technology_tech_find_solar_system_endodia" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g5" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g6" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_damage" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g6" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g7" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_rate" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g7" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g8" spriteType = "GFX_technology_tech_repeatable_weapon_type_kuat_contractor" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g8" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g9" spriteType = "GFX_technology_tech_kuat_mega_habitat" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g9" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g10" spriteType = "GFX_technology_tech_kuat_dc_ded_fortizar" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g10" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g11" spriteType = "GFX_technology_tech_kuat_dc_concord_hawk_mountain" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g11" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g12" spriteType = "GFX_technology_tech_kuat_dc_drift_ladon" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g12" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g13" spriteType = "GFX_technology_tech_kuat_dc_drift_flagship_lance" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g13" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g14" spriteType = "GFX_technology_tech_kuat_dc_drifter_frigate_1" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g14" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g15" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_damage" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g15" }
+		effectButtonType = { name = "kuat_rd_icon_s4_g16" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_fire_rate" position = { x = 1320 y = 400 } alwaystransparent = yes effect = "kuat_rd_icon_s4_g16" }
+		effectButtonType = {
+			name = "kuat_rd_card_title_4"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 392 }
+			size = { width = 308 height = 26 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_4_title_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_4"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_sub_4"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 428 }
+			size = { width = 308 height = 30 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_4_sub_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_4"
+		}
+		# --- 动态科技卡片槽位 5 (y=478) ---
+		effectButtonType = {
+			name = "kuat_rd_card_slot_5"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card"
+			position = { x = 1306 y = 478 }
+			size = { width = 408 height = 88 }
+			clicksound = "research_click_01"
+			effect = "kuat_rd_card_slot_5"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_active_5"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card_active"
+			position = { x = 1306 y = 478 }
+			size = { width = 408 height = 88 }
+			alwaystransparent = yes
+			effect = "kuat_rd_card_active_5"
+		}
+		effectButtonType = { name = "kuat_rd_icon_s5_g1" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_damage" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g1" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g2" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_fire_rate" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g2" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g3" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_damage" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g3" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g4" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_fire_rate" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g4" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g5" spriteType = "GFX_technology_tech_find_solar_system_endodia" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g5" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g6" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_damage" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g6" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g7" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_rate" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g7" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g8" spriteType = "GFX_technology_tech_repeatable_weapon_type_kuat_contractor" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g8" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g9" spriteType = "GFX_technology_tech_kuat_mega_habitat" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g9" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g10" spriteType = "GFX_technology_tech_kuat_dc_ded_fortizar" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g10" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g11" spriteType = "GFX_technology_tech_kuat_dc_concord_hawk_mountain" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g11" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g12" spriteType = "GFX_technology_tech_kuat_dc_drift_ladon" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g12" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g13" spriteType = "GFX_technology_tech_kuat_dc_drift_flagship_lance" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g13" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g14" spriteType = "GFX_technology_tech_kuat_dc_drifter_frigate_1" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g14" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g15" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_damage" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g15" }
+		effectButtonType = { name = "kuat_rd_icon_s5_g16" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_fire_rate" position = { x = 1320 y = 496 } alwaystransparent = yes effect = "kuat_rd_icon_s5_g16" }
+		effectButtonType = {
+			name = "kuat_rd_card_title_5"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 488 }
+			size = { width = 308 height = 26 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_5_title_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_5"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_sub_5"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 524 }
+			size = { width = 308 height = 30 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_5_sub_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_5"
+		}
+		# --- 动态科技卡片槽位 6 (y=574) ---
+		effectButtonType = {
+			name = "kuat_rd_card_slot_6"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card"
+			position = { x = 1306 y = 574 }
+			size = { width = 408 height = 88 }
+			clicksound = "research_click_01"
+			effect = "kuat_rd_card_slot_6"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_active_6"
+			quadTextureSprite = "GFX_kuat_dc_holo_tech_card_active"
+			position = { x = 1306 y = 574 }
+			size = { width = 408 height = 88 }
+			alwaystransparent = yes
+			effect = "kuat_rd_card_active_6"
+		}
+		effectButtonType = { name = "kuat_rd_icon_s6_g1" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_damage" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g1" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g2" spriteType = "GFX_technology_tech_repeatable_weapon_type_energy_fire_rate" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g2" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g3" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_damage" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g3" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g4" spriteType = "GFX_technology_tech_repeatable_weapon_type_explosive_fire_rate" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g4" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g5" spriteType = "GFX_technology_tech_find_solar_system_endodia" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g5" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g6" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_damage" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g6" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g7" spriteType = "GFX_technology_tech_repeatable_weapon_type_strike_craft_fire_rate" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g7" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g8" spriteType = "GFX_technology_tech_repeatable_weapon_type_kuat_contractor" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g8" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g9" spriteType = "GFX_technology_tech_kuat_mega_habitat" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g9" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g10" spriteType = "GFX_technology_tech_kuat_dc_ded_fortizar" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g10" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g11" spriteType = "GFX_technology_tech_kuat_dc_concord_hawk_mountain" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g11" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g12" spriteType = "GFX_technology_tech_kuat_dc_drift_ladon" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g12" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g13" spriteType = "GFX_technology_tech_kuat_dc_drift_flagship_lance" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g13" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g14" spriteType = "GFX_technology_tech_kuat_dc_drifter_frigate_1" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g14" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g15" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_damage" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g15" }
+		effectButtonType = { name = "kuat_rd_icon_s6_g16" spriteType = "GFX_technology_tech_repeatable_weapon_type_kinetic_fire_rate" position = { x = 1320 y = 592 } alwaystransparent = yes effect = "kuat_rd_icon_s6_g16" }
+		effectButtonType = {
+			name = "kuat_rd_card_title_6"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 584 }
+			size = { width = 308 height = 26 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_6_title_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_6"
+		}
+		effectButtonType = {
+			name = "kuat_rd_card_sub_6"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1386 y = 620 }
+			size = { width = 308 height = 30 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_slot_6_sub_text"
+			format = left
+			alwaystransparent = yes
+			effect = "kuat_rd_card_text_6"
+		}
+		# --- 抽屉底部分页与缓存重置控制栏 ---
+		effectButtonType = {
+			name = "kuat_rd_page_prev_btn"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_page"
+			position = { x = 1308 y = 690 }
+			size = { width = 110 height = 28 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_btn_prev"
+			clicksound = "tab_click"
+			effect = "kuat_rd_page_prev_btn"
+		}
+		effectButtonType = {
+			name = "kuat_rd_page_label"
+			quadTextureSprite = "GFX_invisible"
+			position = { x = 1424 y = 690 }
+			size = { width = 172 height = 28 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_page_label"
+			format = center
+			alwaystransparent = yes
+			effect = "kuat_rd_drawer_visible"
+		}
+		effectButtonType = {
+			name = "kuat_rd_page_next_btn"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_page"
+			position = { x = 1602 y = 690 }
+			size = { width = 110 height = 28 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_btn_next"
+			clicksound = "tab_click"
+			effect = "kuat_rd_page_next_btn"
+		}
+		effectButtonType = {
+			name = "kuat_rd_reset_cache_btn"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_page"
+			position = { x = 1455 y = 728 }
+			size = { width = 110 height = 28 }
+			font = "kuat_cg_16b"
+			text = "kuat_rd_btn_reset"
+			clicksound = "interface"
+			effect = "kuat_rd_reset_cache_btn"
 		}
 	}
 }

@@ -201,3 +201,390 @@ kuat_engineering_auto_tech_selected = {
 		} }
 	}
 }
+
+# === Kuat DC: 科研侧边延展抽屉系统 ===
+# 三大领域顶栏右侧「选择科技 / 收起」两态切换按钮
+kuat_rd_toggle_physics = {
+	potential = { hidden_trigger = { from = { is_scope_type = country NOT = { has_country_flag = kuat_rd_open_physics } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = {
+		custom_tooltip = "kuat_rd_toggle_physics_tt"
+		hidden_effect = { from = { kuat_rd_toggle_drawer_area = { AREA = physics } } }
+	}
+}
+kuat_rd_toggle_physics_active = {
+	potential = { hidden_trigger = { from = { is_scope_type = country has_country_flag = kuat_rd_open_physics } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = {
+		custom_tooltip = "kuat_rd_close_drawer_tt"
+		hidden_effect = { from = { kuat_rd_toggle_drawer_area = { AREA = physics } } }
+	}
+}
+# physics 领域空闲时的中央仿原版「点击选择一项新科技」引导大按钮
+kuat_rd_idle_open_physics = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_is_any_researching = { physics = yes } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = {
+		custom_tooltip = "kuat_rd_toggle_physics_tt"
+		hidden_effect = { from = { kuat_rd_toggle_drawer_area = { AREA = physics } } }
+	}
+}
+kuat_rd_toggle_society = {
+	potential = { hidden_trigger = { from = { is_scope_type = country NOT = { has_country_flag = kuat_rd_open_society } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = {
+		custom_tooltip = "kuat_rd_toggle_society_tt"
+		hidden_effect = { from = { kuat_rd_toggle_drawer_area = { AREA = society } } }
+	}
+}
+kuat_rd_toggle_society_active = {
+	potential = { hidden_trigger = { from = { is_scope_type = country has_country_flag = kuat_rd_open_society } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = {
+		custom_tooltip = "kuat_rd_close_drawer_tt"
+		hidden_effect = { from = { kuat_rd_toggle_drawer_area = { AREA = society } } }
+	}
+}
+# society 领域空闲时的中央仿原版「点击选择一项新科技」引导大按钮
+kuat_rd_idle_open_society = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_is_any_researching = { society = yes } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = {
+		custom_tooltip = "kuat_rd_toggle_society_tt"
+		hidden_effect = { from = { kuat_rd_toggle_drawer_area = { AREA = society } } }
+	}
+}
+kuat_rd_toggle_engineering = {
+	potential = { hidden_trigger = { from = { is_scope_type = country NOT = { has_country_flag = kuat_rd_open_engineering } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = {
+		custom_tooltip = "kuat_rd_toggle_engineering_tt"
+		hidden_effect = { from = { kuat_rd_toggle_drawer_area = { AREA = engineering } } }
+	}
+}
+kuat_rd_toggle_engineering_active = {
+	potential = { hidden_trigger = { from = { is_scope_type = country has_country_flag = kuat_rd_open_engineering } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = {
+		custom_tooltip = "kuat_rd_close_drawer_tt"
+		hidden_effect = { from = { kuat_rd_toggle_drawer_area = { AREA = engineering } } }
+	}
+}
+# engineering 领域空闲时的中央仿原版「点击选择一项新科技」引导大按钮
+kuat_rd_idle_open_engineering = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_is_any_researching = { engineering = yes } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = {
+		custom_tooltip = "kuat_rd_toggle_engineering_tt"
+		hidden_effect = { from = { kuat_rd_toggle_drawer_area = { AREA = engineering } } }
+	}
+}
+
+# 侧边抽屉底板与只读通用层（任一领域展开时显示）
+kuat_rd_drawer_visible = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+# 抽屉顶部三色领域能量条
+kuat_rd_bar_physics = {
+	potential = { hidden_trigger = { from = { is_scope_type = country has_country_flag = kuat_rd_open_physics } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_bar_society = {
+	potential = { hidden_trigger = { from = { is_scope_type = country has_country_flag = kuat_rd_open_society } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_bar_engineering = {
+	potential = { hidden_trigger = { from = { is_scope_type = country has_country_flag = kuat_rd_open_engineering } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+# 抽屉右上角关闭按钮
+kuat_rd_close_btn = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = {
+		custom_tooltip = "kuat_rd_close_drawer_tt"
+		hidden_effect = { from = { kuat_rd_close_drawer = yes } }
+	}
+}
+# 当前领域暂无可选项目时的中央兜底提示
+kuat_rd_empty_notice = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_total_count value < 1 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+# 底部分页：上一页 / 下一页 / 清空本领域缓存
+kuat_rd_page_prev_btn = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes } } }
+	allow = { hidden_trigger = { from = { check_variable = { which = kuat_rd_page value > 1 } } } }
+	effect = {
+		custom_tooltip = "kuat_rd_page_prev_tt"
+		hidden_effect = { from = { subtract_variable = { which = kuat_rd_page value = 1 } kuat_rd_rebuild_page = yes } }
+	}
+}
+kuat_rd_page_next_btn = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes } } }
+	allow = { hidden_trigger = { from = { check_variable = { which = kuat_rd_page value < kuat_rd_total_pages } } } }
+	effect = {
+		custom_tooltip = "kuat_rd_page_next_tt"
+		hidden_effect = { from = { change_variable = { which = kuat_rd_page value = 1 } kuat_rd_rebuild_page = yes } }
+	}
+}
+kuat_rd_reset_cache_btn = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = {
+		custom_tooltip = "kuat_rd_reset_cache_tt"
+		hidden_effect = { from = { kuat_rd_reset_current_area_cache = yes } }
+	}
+}
+
+# --- 动态槽位 1：卡片主体、在研高亮框、文本显示与专属图标 ---
+kuat_rd_card_slot_1 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value > 0 } } } }
+	allow = {
+		custom_tooltip_fail = {
+			text = "kuat_rd_already_researching_fail"
+			from = { NOT = { kuat_rd_slot_is_active = { SLOT = 1 } } }
+		}
+	}
+	effect = {
+		custom_tooltip = "kuat_rd_slot_1_tooltip"
+		hidden_effect = { from = { kuat_rd_select_slot = { SLOT = 1 } } }
+	}
+}
+kuat_rd_card_active_1 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes kuat_rd_slot_is_active = { SLOT = 1 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_card_text_1 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value > 0 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_icon_s1_g1 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 1 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g2 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 2 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g3 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 3 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g4 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 4 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g5 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 5 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g6 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 6 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g7 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 7 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g8 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes OR = { check_variable = { which = kuat_rd_slot_1 value = 8 } check_variable = { which = kuat_rd_slot_1 value = 9 } check_variable = { which = kuat_rd_slot_1 value = 10 } check_variable = { which = kuat_rd_slot_1 value = 11 } check_variable = { which = kuat_rd_slot_1 value = 12 } check_variable = { which = kuat_rd_slot_1 value = 13 } } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g9 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 14 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g10 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 15 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g11 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 16 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g12 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 17 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g13 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 18 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g14 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 19 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g15 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 20 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s1_g16 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_1 value = 21 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+
+# --- 动态槽位 2：卡片主体、在研高亮框、文本显示与专属图标 ---
+kuat_rd_card_slot_2 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value > 0 } } } }
+	allow = {
+		custom_tooltip_fail = {
+			text = "kuat_rd_already_researching_fail"
+			from = { NOT = { kuat_rd_slot_is_active = { SLOT = 2 } } }
+		}
+	}
+	effect = {
+		custom_tooltip = "kuat_rd_slot_2_tooltip"
+		hidden_effect = { from = { kuat_rd_select_slot = { SLOT = 2 } } }
+	}
+}
+kuat_rd_card_active_2 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes kuat_rd_slot_is_active = { SLOT = 2 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_card_text_2 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value > 0 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_icon_s2_g1 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 1 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g2 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 2 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g3 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 3 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g4 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 4 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g5 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 5 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g6 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 6 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g7 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 7 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g8 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes OR = { check_variable = { which = kuat_rd_slot_2 value = 8 } check_variable = { which = kuat_rd_slot_2 value = 9 } check_variable = { which = kuat_rd_slot_2 value = 10 } check_variable = { which = kuat_rd_slot_2 value = 11 } check_variable = { which = kuat_rd_slot_2 value = 12 } check_variable = { which = kuat_rd_slot_2 value = 13 } } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g9 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 14 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g10 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 15 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g11 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 16 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g12 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 17 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g13 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 18 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g14 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 19 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g15 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 20 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s2_g16 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_2 value = 21 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+
+# --- 动态槽位 3：卡片主体、在研高亮框、文本显示与专属图标 ---
+kuat_rd_card_slot_3 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value > 0 } } } }
+	allow = {
+		custom_tooltip_fail = {
+			text = "kuat_rd_already_researching_fail"
+			from = { NOT = { kuat_rd_slot_is_active = { SLOT = 3 } } }
+		}
+	}
+	effect = {
+		custom_tooltip = "kuat_rd_slot_3_tooltip"
+		hidden_effect = { from = { kuat_rd_select_slot = { SLOT = 3 } } }
+	}
+}
+kuat_rd_card_active_3 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes kuat_rd_slot_is_active = { SLOT = 3 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_card_text_3 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value > 0 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_icon_s3_g1 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 1 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g2 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 2 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g3 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 3 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g4 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 4 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g5 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 5 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g6 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 6 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g7 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 7 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g8 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes OR = { check_variable = { which = kuat_rd_slot_3 value = 8 } check_variable = { which = kuat_rd_slot_3 value = 9 } check_variable = { which = kuat_rd_slot_3 value = 10 } check_variable = { which = kuat_rd_slot_3 value = 11 } check_variable = { which = kuat_rd_slot_3 value = 12 } check_variable = { which = kuat_rd_slot_3 value = 13 } } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g9 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 14 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g10 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 15 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g11 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 16 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g12 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 17 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g13 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 18 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g14 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 19 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g15 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 20 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s3_g16 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_3 value = 21 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+
+# --- 动态槽位 4：卡片主体、在研高亮框、文本显示与专属图标 ---
+kuat_rd_card_slot_4 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value > 0 } } } }
+	allow = {
+		custom_tooltip_fail = {
+			text = "kuat_rd_already_researching_fail"
+			from = { NOT = { kuat_rd_slot_is_active = { SLOT = 4 } } }
+		}
+	}
+	effect = {
+		custom_tooltip = "kuat_rd_slot_4_tooltip"
+		hidden_effect = { from = { kuat_rd_select_slot = { SLOT = 4 } } }
+	}
+}
+kuat_rd_card_active_4 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes kuat_rd_slot_is_active = { SLOT = 4 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_card_text_4 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value > 0 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_icon_s4_g1 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 1 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g2 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 2 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g3 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 3 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g4 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 4 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g5 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 5 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g6 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 6 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g7 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 7 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g8 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes OR = { check_variable = { which = kuat_rd_slot_4 value = 8 } check_variable = { which = kuat_rd_slot_4 value = 9 } check_variable = { which = kuat_rd_slot_4 value = 10 } check_variable = { which = kuat_rd_slot_4 value = 11 } check_variable = { which = kuat_rd_slot_4 value = 12 } check_variable = { which = kuat_rd_slot_4 value = 13 } } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g9 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 14 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g10 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 15 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g11 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 16 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g12 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 17 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g13 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 18 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g14 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 19 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g15 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 20 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s4_g16 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_4 value = 21 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+
+# --- 动态槽位 5：卡片主体、在研高亮框、文本显示与专属图标 ---
+kuat_rd_card_slot_5 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value > 0 } } } }
+	allow = {
+		custom_tooltip_fail = {
+			text = "kuat_rd_already_researching_fail"
+			from = { NOT = { kuat_rd_slot_is_active = { SLOT = 5 } } }
+		}
+	}
+	effect = {
+		custom_tooltip = "kuat_rd_slot_5_tooltip"
+		hidden_effect = { from = { kuat_rd_select_slot = { SLOT = 5 } } }
+	}
+}
+kuat_rd_card_active_5 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes kuat_rd_slot_is_active = { SLOT = 5 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_card_text_5 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value > 0 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_icon_s5_g1 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 1 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g2 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 2 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g3 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 3 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g4 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 4 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g5 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 5 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g6 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 6 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g7 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 7 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g8 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes OR = { check_variable = { which = kuat_rd_slot_5 value = 8 } check_variable = { which = kuat_rd_slot_5 value = 9 } check_variable = { which = kuat_rd_slot_5 value = 10 } check_variable = { which = kuat_rd_slot_5 value = 11 } check_variable = { which = kuat_rd_slot_5 value = 12 } check_variable = { which = kuat_rd_slot_5 value = 13 } } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g9 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 14 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g10 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 15 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g11 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 16 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g12 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 17 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g13 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 18 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g14 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 19 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g15 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 20 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s5_g16 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_5 value = 21 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+
+# --- 动态槽位 6：卡片主体、在研高亮框、文本显示与专属图标 ---
+kuat_rd_card_slot_6 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value > 0 } } } }
+	allow = {
+		custom_tooltip_fail = {
+			text = "kuat_rd_already_researching_fail"
+			from = { NOT = { kuat_rd_slot_is_active = { SLOT = 6 } } }
+		}
+	}
+	effect = {
+		custom_tooltip = "kuat_rd_slot_6_tooltip"
+		hidden_effect = { from = { kuat_rd_select_slot = { SLOT = 6 } } }
+	}
+}
+kuat_rd_card_active_6 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes kuat_rd_slot_is_active = { SLOT = 6 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_card_text_6 = {
+	potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value > 0 } } } }
+	allow = { hidden_trigger = { always = yes } }
+	effect = { }
+}
+kuat_rd_icon_s6_g1 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 1 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g2 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 2 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g3 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 3 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g4 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 4 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g5 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 5 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g6 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 6 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g7 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 7 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g8 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes OR = { check_variable = { which = kuat_rd_slot_6 value = 8 } check_variable = { which = kuat_rd_slot_6 value = 9 } check_variable = { which = kuat_rd_slot_6 value = 10 } check_variable = { which = kuat_rd_slot_6 value = 11 } check_variable = { which = kuat_rd_slot_6 value = 12 } check_variable = { which = kuat_rd_slot_6 value = 13 } } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g9 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 14 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g10 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 15 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g11 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 16 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g12 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 17 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g13 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 18 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g14 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 19 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g15 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 20 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }
+kuat_rd_icon_s6_g16 = { potential = { hidden_trigger = { from = { is_scope_type = country kuat_rd_any_open = yes check_variable = { which = kuat_rd_slot_6 value = 21 } } } } allow = { hidden_trigger = { always = yes } } effect = { } }

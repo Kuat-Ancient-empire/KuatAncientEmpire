@@ -178,3 +178,269 @@ kuat_research_clear_tech_name_continue = {
     optimize_memory
     remove_country_flag = kuat_research_$TECH$_continue
 }
+
+# === Kuat DC: 科研侧边延展抽屉系统 ===
+# 无损保存并取消指定领域当前正在研究的科技（复用独立变量存档逻辑，供取消按钮与抽屉一键切换共用）
+kuat_rd_cancel_current_physics = {
+	optimize_memory
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_repeatable_button_cancel TECH_AREA = physics TECH = tech_repeatable_weapon_type_energy_damage }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_repeatable_button_cancel TECH_AREA = physics TECH = tech_repeatable_weapon_type_energy_fire_rate }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_repeatable_button_cancel TECH_AREA = physics TECH = tech_repeatable_weapon_type_explosive_damage }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_repeatable_button_cancel TECH_AREA = physics TECH = tech_repeatable_weapon_type_explosive_fire_rate }
+}
+kuat_rd_cancel_current_society = {
+	optimize_memory
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = society KEY = find_solar_system_endodia }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_repeatable_button_cancel TECH_AREA = society TECH = tech_repeatable_weapon_type_strike_craft_fire_damage }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_repeatable_button_cancel TECH_AREA = society TECH = tech_repeatable_weapon_type_strike_craft_fire_rate }
+}
+kuat_rd_cancel_current_engineering = {
+	optimize_memory
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = Name_boss_crisis_DC_BOSS }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = Name_boss_crisis_DB_BOSS }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = Name_boss_crisis_DF_BOSS }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = Name_boss_crisis_SP_BOSS }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = Name_boss_crisis_SPC_BOSS }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = Name_boss_crisis_SPF_BOSS }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = kuat_mega_habitat }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = kuat_dc_ded_fortizar }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = kuat_dc_concord_hawk_mountain }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = kuat_dc_drift_ladon }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = kuat_dc_drift_flagship_lance }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_normal_button_cancel TECH_AREA = engineering KEY = kuat_dc_drifter_frigate_1 }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_repeatable_button_cancel TECH_AREA = engineering TECH = tech_repeatable_weapon_type_kinetic_damage }
+	inline_script = { script = kuat_reasearch_event/kuat_system_research_repeatable_button_cancel TECH_AREA = engineering TECH = tech_repeatable_weapon_type_kinetic_fire_rate }
+}
+
+# 启动普通科技（自动无损存档并切换同领域旧科研，精准恢复本科技独立存档点数并重置活跃进度变量）
+kuat_rd_start_normal_tech = {
+	optimize_memory
+	kuat_rd_cancel_current_$TECH_AREA$ = yes
+	clear_variable = kuat_$TECH_AREA$_tech_icon_resarch_total_perc
+	clear_variable = kuat_$TECH_AREA$_tech_icon_resarch_multipler_value
+	clear_variable = kuat_$TECH_AREA$_tech_icon_resarch_perc
+	clear_variable = kuat_extra_$TECH_AREA$_points
+	kuat_research_set_tech_name = { KEY = $KEY$ }
+	set_variable = { which = kuat_$TECH_AREA$_tech_icon_resarch_req value = $REQ_VALUE$ }
+	set_variable = {
+		which = kuat_$TECH_AREA$_tech_icon_resarch_monthly_value
+		value = value:kuat_situation_research_technology_system_value|RESOURCE|$TECH_AREA$_research|
+	}
+	if = {
+		limit = { NOT = { has_country_flag = kuat_research_tech_$KEY$_building_cancel_$TECH_AREA$ } }
+		kuat_tech_points_max_enable_started = { TECH_AREA = $TECH_AREA$ }
+	}
+	kuat_load_saved_tech_points = { TECH_AREA = $TECH_AREA$ TECH_KEY = $KEY$ }
+	if = {
+		limit = { check_variable = { which = kuat_$TECH_AREA$_tech_icon_resarch_perc value > 0 } }
+		change_variable = { which = kuat_$TECH_AREA$_tech_icon_resarch_multipler_value value = kuat_$TECH_AREA$_tech_icon_resarch_perc }
+		kuat_get_tech_save_research_value_addon = { TECH_AREA = $TECH_AREA$ }
+	}
+	set_variable = { which = kuat_$TECH_AREA$_tech_icon_resarch_perc value = value:kuat_calculate_tech_points_currently_progress_started_value|TECH_AREA|$TECH_AREA$| }
+	kuat_calculate_tech_points_monthly_progress_started = { TECH_AREA = $TECH_AREA$ }
+}
+
+# 启动循环科技（自动无损存档并切换同领域旧科研，按当前循环等级重算需求并恢复存档点数）
+kuat_rd_start_repeatable_tech = {
+	optimize_memory
+	kuat_rd_cancel_current_$TECH_AREA$ = yes
+	clear_variable = kuat_$TECH_AREA$_tech_icon_resarch_total_perc
+	clear_variable = kuat_$TECH_AREA$_tech_icon_resarch_multipler_value
+	clear_variable = kuat_$TECH_AREA$_tech_icon_resarch_perc
+	clear_variable = kuat_extra_$TECH_AREA$_points
+	kuat_research_set_tech_name = { TECH = $TECH$ }
+	set_variable = { which = tier_$TECH$ value = modifier:$TECH_MODIFIER$ }
+	divide_variable = { which = tier_$TECH$ value = 0.05 }
+	set_variable = {
+		which = kuat_$TECH_AREA$_tech_icon_resarch_req
+		value = value:kuat_reapeatable_value_req|VALUE|tier_$TECH$|
+	}
+	set_variable = {
+		which = kuat_$TECH_AREA$_tech_icon_resarch_monthly_value
+		value = value:kuat_situation_research_technology_system_value|RESOURCE|$TECH_AREA$_research|
+	}
+	if = {
+		limit = { NOT = { has_country_flag = kuat_research_$TECH$_cancel_$TECH_AREA$ } }
+		kuat_tech_points_max_enable_started = { TECH_AREA = $TECH_AREA$ }
+	}
+	kuat_load_saved_tech_points = { TECH_AREA = $TECH_AREA$ TECH_KEY = $TECH$ }
+	if = {
+		limit = { check_variable = { which = kuat_$TECH_AREA$_tech_icon_resarch_perc value > 0 } }
+		change_variable = { which = kuat_$TECH_AREA$_tech_icon_resarch_multipler_value value = kuat_$TECH_AREA$_tech_icon_resarch_perc }
+		kuat_get_tech_save_research_value_addon = { TECH_AREA = $TECH_AREA$ }
+	}
+	set_variable = { which = kuat_$TECH_AREA$_tech_icon_resarch_perc value = value:kuat_calculate_tech_points_currently_progress_started_value|TECH_AREA|$TECH_AREA$| }
+	kuat_calculate_tech_points_monthly_progress_started = { TECH_AREA = $TECH_AREA$ }
+}
+
+# 关闭侧边抽屉并清理界面临时变量（在关闭按钮、选完科技或主事件退出后调用）
+kuat_rd_close_drawer = {
+	optimize_memory
+	remove_country_flag = kuat_rd_open_physics
+	remove_country_flag = kuat_rd_open_society
+	remove_country_flag = kuat_rd_open_engineering
+	clear_variable = kuat_rd_page
+	clear_variable = kuat_rd_total_pages
+	clear_variable = kuat_rd_total_count
+	clear_variable = kuat_rd_slot_1
+	clear_variable = kuat_rd_slot_2
+	clear_variable = kuat_rd_slot_3
+	clear_variable = kuat_rd_slot_4
+	clear_variable = kuat_rd_slot_5
+	clear_variable = kuat_rd_slot_6
+}
+
+# 切换指定领域的侧边抽屉：若该领域已展开则收起，否则切换展开并从第 1 页重排槽位
+kuat_rd_toggle_drawer_area = {
+	optimize_memory
+	if = {
+		limit = { has_country_flag = kuat_rd_open_$AREA$ }
+		kuat_rd_close_drawer = yes
+	}
+	else = {
+		remove_country_flag = kuat_rd_open_physics
+		remove_country_flag = kuat_rd_open_society
+		remove_country_flag = kuat_rd_open_engineering
+		set_country_flag = kuat_rd_open_$AREA$
+		set_variable = { which = kuat_rd_page value = 1 }
+		kuat_rd_rebuild_page = yes
+	}
+}
+
+# 强制展开指定领域的侧边抽屉（供旧事件 .32/.35/.36 向后兼容桥接使用）
+kuat_rd_force_open_area = {
+	optimize_memory
+	remove_country_flag = kuat_rd_open_physics
+	remove_country_flag = kuat_rd_open_society
+	remove_country_flag = kuat_rd_open_engineering
+	set_country_flag = kuat_rd_open_$AREA$
+	set_variable = { which = kuat_rd_page value = 1 }
+	kuat_rd_rebuild_page = yes
+}
+
+# 单次槽位填充宏：将符合条件的科技 ID 紧凑填入当前页对应的 1~6 号槽位
+kuat_rd_push_tech = {
+	optimize_memory
+	change_variable = { which = kuat_rd_iter value = 1 }
+	if = { limit = { check_variable = { which = kuat_rd_iter value = kuat_rd_idx_1 } } set_variable = { which = kuat_rd_slot_1 value = $ID$ } }
+	else_if = { limit = { check_variable = { which = kuat_rd_iter value = kuat_rd_idx_2 } } set_variable = { which = kuat_rd_slot_2 value = $ID$ } }
+	else_if = { limit = { check_variable = { which = kuat_rd_iter value = kuat_rd_idx_3 } } set_variable = { which = kuat_rd_slot_3 value = $ID$ } }
+	else_if = { limit = { check_variable = { which = kuat_rd_iter value = kuat_rd_idx_4 } } set_variable = { which = kuat_rd_slot_4 value = $ID$ } }
+	else_if = { limit = { check_variable = { which = kuat_rd_iter value = kuat_rd_idx_5 } } set_variable = { which = kuat_rd_slot_5 value = $ID$ } }
+	else_if = { limit = { check_variable = { which = kuat_rd_iter value = kuat_rd_idx_6 } } set_variable = { which = kuat_rd_slot_6 value = $ID$ } }
+}
+
+# 重建当前展开领域与当前页的 6 个动态紧凑槽位，并同步计算总项数与总页数
+kuat_rd_rebuild_page = {
+	optimize_memory
+	if = { limit = { NOT = { check_variable = { which = kuat_rd_page value >= 1 } } } set_variable = { which = kuat_rd_page value = 1 } }
+	set_variable = { which = kuat_rd_slot_1 value = 0 }
+	set_variable = { which = kuat_rd_slot_2 value = 0 }
+	set_variable = { which = kuat_rd_slot_3 value = 0 }
+	set_variable = { which = kuat_rd_slot_4 value = 0 }
+	set_variable = { which = kuat_rd_slot_5 value = 0 }
+	set_variable = { which = kuat_rd_slot_6 value = 0 }
+	set_variable = { which = kuat_rd_iter value = 0 }
+	# 计算本页 6 个目标序号：(page - 1) * 6 + 1..6
+	set_variable = { which = kuat_rd_idx_1 value = kuat_rd_page }
+	subtract_variable = { which = kuat_rd_idx_1 value = 1 }
+	multiply_variable = { which = kuat_rd_idx_1 value = 6 }
+	change_variable = { which = kuat_rd_idx_1 value = 1 }
+	set_variable = { which = kuat_rd_idx_2 value = kuat_rd_idx_1 } change_variable = { which = kuat_rd_idx_2 value = 1 }
+	set_variable = { which = kuat_rd_idx_3 value = kuat_rd_idx_1 } change_variable = { which = kuat_rd_idx_3 value = 2 }
+	set_variable = { which = kuat_rd_idx_4 value = kuat_rd_idx_1 } change_variable = { which = kuat_rd_idx_4 value = 3 }
+	set_variable = { which = kuat_rd_idx_5 value = kuat_rd_idx_1 } change_variable = { which = kuat_rd_idx_5 value = 4 }
+	set_variable = { which = kuat_rd_idx_6 value = kuat_rd_idx_1 } change_variable = { which = kuat_rd_idx_6 value = 5 }
+	if = {
+		limit = { has_country_flag = kuat_rd_open_physics }
+		if = { limit = { has_technology = tech_repeatable_weapon_type_energy_damage } kuat_rd_push_tech = { ID = 1 } }
+		if = { limit = { has_technology = tech_repeatable_weapon_type_energy_fire_rate } kuat_rd_push_tech = { ID = 2 } }
+		if = { limit = { has_technology = tech_repeatable_weapon_type_explosive_damage } kuat_rd_push_tech = { ID = 3 } }
+		if = { limit = { has_technology = tech_repeatable_weapon_type_explosive_fire_rate } kuat_rd_push_tech = { ID = 4 } }
+	}
+	else_if = {
+		limit = { has_country_flag = kuat_rd_open_society }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = find_solar_system_endodia } NOT = { kuat_research_has_tech_name = { KEY_FINISH = find_solar_system_endodia } } } kuat_rd_push_tech = { ID = 5 } }
+		if = { limit = { has_technology = tech_repeatable_weapon_type_strike_craft_fire_damage } kuat_rd_push_tech = { ID = 6 } }
+		if = { limit = { has_technology = tech_repeatable_weapon_type_strike_craft_fire_rate } kuat_rd_push_tech = { ID = 7 } }
+	}
+	else_if = {
+		limit = { has_country_flag = kuat_rd_open_engineering }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = Name_boss_crisis_DC_BOSS } NOT = { kuat_research_has_tech_name = { KEY_FINISH = Name_boss_crisis_DC_BOSS } } } kuat_rd_push_tech = { ID = 8 } }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = Name_boss_crisis_DB_BOSS } NOT = { kuat_research_has_tech_name = { KEY_FINISH = Name_boss_crisis_DB_BOSS } } } kuat_rd_push_tech = { ID = 9 } }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = Name_boss_crisis_DF_BOSS } NOT = { kuat_research_has_tech_name = { KEY_FINISH = Name_boss_crisis_DF_BOSS } } } kuat_rd_push_tech = { ID = 10 } }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = Name_boss_crisis_SP_BOSS } NOT = { kuat_research_has_tech_name = { KEY_FINISH = Name_boss_crisis_SP_BOSS } } } kuat_rd_push_tech = { ID = 11 } }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = Name_boss_crisis_SPC_BOSS } NOT = { kuat_research_has_tech_name = { KEY_FINISH = Name_boss_crisis_SPC_BOSS } } } kuat_rd_push_tech = { ID = 12 } }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = Name_boss_crisis_SPF_BOSS } NOT = { kuat_research_has_tech_name = { KEY_FINISH = Name_boss_crisis_SPF_BOSS } } } kuat_rd_push_tech = { ID = 13 } }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = kuat_mega_habitat } NOT = { kuat_research_has_tech_name = { KEY_FINISH = kuat_mega_habitat } } } kuat_rd_push_tech = { ID = 14 } }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = kuat_dc_ded_fortizar } NOT = { kuat_research_has_tech_name = { KEY_FINISH = kuat_dc_ded_fortizar } } } kuat_rd_push_tech = { ID = 15 } }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = kuat_dc_concord_hawk_mountain } NOT = { kuat_research_has_tech_name = { KEY_FINISH = kuat_dc_concord_hawk_mountain } } } kuat_rd_push_tech = { ID = 16 } }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = kuat_dc_drift_ladon } NOT = { kuat_research_has_tech_name = { KEY_FINISH = kuat_dc_drift_ladon } } } kuat_rd_push_tech = { ID = 17 } }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = kuat_dc_drift_flagship_lance } NOT = { kuat_research_has_tech_name = { KEY_FINISH = kuat_dc_drift_flagship_lance } } } kuat_rd_push_tech = { ID = 18 } }
+		if = { limit = { kuat_research_has_tech_name = { KEY_RESEARCH = kuat_dc_drifter_frigate_1 } NOT = { kuat_research_has_tech_name = { KEY_FINISH = kuat_dc_drifter_frigate_1 } } } kuat_rd_push_tech = { ID = 19 } }
+		if = { limit = { has_technology = tech_repeatable_weapon_type_kinetic_damage } kuat_rd_push_tech = { ID = 20 } }
+		if = { limit = { has_technology = tech_repeatable_weapon_type_kinetic_fire_rate } kuat_rd_push_tech = { ID = 21 } }
+	}
+	set_variable = { which = kuat_rd_total_count value = kuat_rd_iter }
+	if = { limit = { check_variable = { which = kuat_rd_total_count value <= 6 } } set_variable = { which = kuat_rd_total_pages value = 1 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_total_count value <= 12 } } set_variable = { which = kuat_rd_total_pages value = 2 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_total_count value <= 18 } } set_variable = { which = kuat_rd_total_pages value = 3 } }
+	else = { set_variable = { which = kuat_rd_total_pages value = 4 } }
+	clear_variable = kuat_rd_iter
+	clear_variable = kuat_rd_idx_1
+	clear_variable = kuat_rd_idx_2
+	clear_variable = kuat_rd_idx_3
+	clear_variable = kuat_rd_idx_4
+	clear_variable = kuat_rd_idx_5
+	clear_variable = kuat_rd_idx_6
+}
+
+# 点击槽位卡片时按槽位存储的科技 ID 派发启动逻辑并收起抽屉
+kuat_rd_select_slot = {
+	optimize_memory
+	if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 1 } } kuat_rd_start_repeatable_tech = { TECH_AREA = physics TECH = tech_repeatable_weapon_type_energy_damage TECH_MODIFIER = weapon_type_energy_weapon_damage_mult } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 2 } } kuat_rd_start_repeatable_tech = { TECH_AREA = physics TECH = tech_repeatable_weapon_type_energy_fire_rate TECH_MODIFIER = weapon_type_energy_weapon_fire_rate_mult } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 3 } } kuat_rd_start_repeatable_tech = { TECH_AREA = physics TECH = tech_repeatable_weapon_type_explosive_damage TECH_MODIFIER = weapon_type_explosive_weapon_damage_mult } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 4 } } kuat_rd_start_repeatable_tech = { TECH_AREA = physics TECH = tech_repeatable_weapon_type_explosive_fire_rate TECH_MODIFIER = weapon_type_explosive_weapon_fire_rate_mult } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 5 } } kuat_rd_start_normal_tech = { TECH_AREA = society KEY = find_solar_system_endodia REQ_VALUE = 200000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 6 } } kuat_rd_start_repeatable_tech = { TECH_AREA = society TECH = tech_repeatable_weapon_type_strike_craft_fire_damage TECH_MODIFIER = weapon_type_strike_craft_weapon_damage_mult } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 7 } } kuat_rd_start_repeatable_tech = { TECH_AREA = society TECH = tech_repeatable_weapon_type_strike_craft_fire_rate TECH_MODIFIER = weapon_type_strike_craft_weapon_fire_rate_mult } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 8 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = Name_boss_crisis_DC_BOSS REQ_VALUE = 1000000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 9 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = Name_boss_crisis_DB_BOSS REQ_VALUE = 2000000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 10 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = Name_boss_crisis_DF_BOSS REQ_VALUE = 3000000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 11 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = Name_boss_crisis_SP_BOSS REQ_VALUE = 2000000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 12 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = Name_boss_crisis_SPC_BOSS REQ_VALUE = 1000000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 13 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = Name_boss_crisis_SPF_BOSS REQ_VALUE = 3000000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 14 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = kuat_mega_habitat REQ_VALUE = 2000000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 15 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = kuat_dc_ded_fortizar REQ_VALUE = 3000000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 16 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = kuat_dc_concord_hawk_mountain REQ_VALUE = 3000000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 17 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = kuat_dc_drift_ladon REQ_VALUE = 2500000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 18 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = kuat_dc_drift_flagship_lance REQ_VALUE = 3500000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 19 } } kuat_rd_start_normal_tech = { TECH_AREA = engineering KEY = kuat_dc_drifter_frigate_1 REQ_VALUE = 1500000 } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 20 } } kuat_rd_start_repeatable_tech = { TECH_AREA = engineering TECH = tech_repeatable_weapon_type_kinetic_damage TECH_MODIFIER = weapon_type_kinetic_weapon_damage_mult } }
+	else_if = { limit = { check_variable = { which = kuat_rd_slot_$SLOT$ value = 21 } } kuat_rd_start_repeatable_tech = { TECH_AREA = engineering TECH = tech_repeatable_weapon_type_kinetic_fire_rate TECH_MODIFIER = weapon_type_kinetic_weapon_fire_rate_mult } }
+	kuat_rd_close_drawer = yes
+}
+
+# 清空当前展开领域的循环科技取消缓存（保留原事件刷新数据功能）
+kuat_rd_reset_current_area_cache = {
+	optimize_memory
+	if = {
+		limit = { has_country_flag = kuat_rd_open_physics }
+		kuat_clear_all_research_system_perc = { TECH = tech_repeatable_weapon_type_energy_damage TECH_AREA = physics }
+		kuat_clear_all_research_system_perc = { TECH = tech_repeatable_weapon_type_energy_fire_rate TECH_AREA = physics }
+		kuat_clear_all_research_system_perc = { TECH = tech_repeatable_weapon_type_explosive_damage TECH_AREA = physics }
+		kuat_clear_all_research_system_perc = { TECH = tech_repeatable_weapon_type_explosive_fire_rate TECH_AREA = physics }
+	}
+	else_if = {
+		limit = { has_country_flag = kuat_rd_open_society }
+		kuat_clear_all_research_system_perc = { TECH = tech_repeatable_weapon_type_strike_craft_fire_damage TECH_AREA = society }
+		kuat_clear_all_research_system_perc = { TECH = tech_repeatable_weapon_type_strike_craft_fire_rate TECH_AREA = society }
+	}
+	else_if = {
+		limit = { has_country_flag = kuat_rd_open_engineering }
+		kuat_clear_all_research_system_perc = { TECH = tech_repeatable_weapon_type_kinetic_damage TECH_AREA = engineering }
+		kuat_clear_all_research_system_perc = { TECH = tech_repeatable_weapon_type_kinetic_fire_rate TECH_AREA = engineering }
+	}
+	kuat_rd_rebuild_page = yes
+}
