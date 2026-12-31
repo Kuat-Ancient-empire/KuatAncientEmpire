@@ -12,7 +12,7 @@
 @kuat_event_window_background_width_scaled = 615
 @kuat_event_window_background_height_scaled = 478
 @kuat_alien_message_background_height_scaled = 203
-@kuat_alien_message_height_scaled = 176
+@kuat_alien_message_height_scaled = 186
 @kuat_option_list_y_pos_scaled = 463
 @kuat_option_list_slider_x_pos_scaled = 18
 
@@ -161,15 +161,14 @@ guiTypes = {
 			}
 			alwaysTransparent = yes
 		}
+		# 顶部绯红条系统本地化标题（复用引擎绑定的 heading，自动写入事件 diplomatic_title 或原版 INCOMING_TRANSMISSION，不硬编码文本）
 		instantTextBoxType = {
-			name = "kuat_dc_prestige_alert_label"
+			name = "heading"
 			font = "kuat_cg_16b"
-			text = "kuat_dc_prestige_alert_header"
+			text = "INCOMING_TRANSMISSION"
 			position = { x = 44 y = -22 }
 			maxWidth = 402
 			maxHeight = 20
-			format = center
-			fixedSize = yes
 			if_scaled_resolution = {
 				min_height = 1440
 				font = "kuat_cg_16b_scaled"
@@ -177,6 +176,9 @@ guiTypes = {
 				maxWidth = 505
 				maxHeight = 24
 			}
+			format = center
+			text_color_code = "H"
+			fixedSize = yes
 			alwaysTransparent = yes
 		}
 		iconType = {
@@ -216,28 +218,19 @@ guiTypes = {
 			Orientation = "UPPER_RIGHT"
 			clicksound = "back_click"
 		}
-		instantTextBoxType = {
-			name = "heading"
-			font = "kuat_malgun_goth_24"
-			text = "DIPLOMACY"
-			position = { x = 0 y = @kuat_invisible_position }
-			maxWidth = 543
-			maxHeight = 22
-			fixedSize = yes
-			alwaysTransparent = yes
-		}
 		#######################################################
+		# 正文说明底板（默认值必须位于 if_scaled_resolution 之前，防止 1440p 贴图被后续属性覆写）
 		buttonType = {
 			name = "alien_message_background"
 			size = { x = 462 y = @kuat_alien_message_background_height }
-			position = { x = 13 y = 220 }
+			position = { x = 14 y = 220 }
+			spriteType = "GFX_kuat_dc_prestige_msg_bg_short"
 			if_scaled_resolution = {
 				min_height = 1440
-				position = { x = 17 y = 255 }
-				size = { width = 575 height = @kuat_alien_message_background_height_scaled }
+				position = { x = 20 y = 255 }
+				size = { x = 575 y = @kuat_alien_message_background_height_scaled }
 				spriteType = "GFX_kuat_dc_prestige_msg_bg_short_scaled"
-			}		
-			spriteType = "GFX_kuat_dc_prestige_msg_bg_short"
+			}
 			alwaysTransparent = yes
 		}
 		instantTextBoxType = {
@@ -249,10 +242,10 @@ guiTypes = {
 			if_scaled_resolution = {
 				min_height = 1440
 				font = "kuat_cg_16b_scaled"
-				position = { x = 30 y = 257 }
-				maxWidth = 563
+				position = { x = 34 y = 263 }
+				maxWidth = 547
 				maxHeight = @kuat_alien_message_height_scaled
-			}			
+			}
 			format = left
 			scrollbartype = "kuat_event_m_desc_standardlistbox_slider"
 			#text_color_code = "E"
@@ -284,24 +277,26 @@ guiTypes = {
 			}	
 		}
 		#######################################################
+		# 事件插图区：使用无切角矩形立绘 GFX_portrait_room，并与黑金细框/扫描线严格同中心等比缩放（1080p=0.479 / 1440p=0.596）
 		containerWindowType = {
 			name = "portrait"
 			size = { width = 490 height = 620 }
 			if_scaled_resolution = {
 				min_height = 1440
 				size = { width = 615 height = 775 }
-			}			
+			}
 			position = { x = 0 y = -88 }
 			clipping = yes
 			iconType = {
 				name = "portrait"
-				position = { x = 21.5 y = 135.5 }
-				spriteType = "GFX_portrait_gamesetup_mask"
+				position = { x = 17 y = 133.6 }
+				spriteType = "GFX_portrait_room"
 				alwaysTransparent = yes
-				scale = 0.4775
+				scale = 0.479
 				if_scaled_resolution = {
 					min_height = 1440
-					scale = 0.596875
+					position = { x = 23.8 y = 132.7 }
+					scale = 0.596
 				}
 			}
 			iconType = {
@@ -311,11 +306,11 @@ guiTypes = {
 				centerPosition = yes
 				position = { x = 0 y = 215 }
 				alwaystransparent = yes
-				scale = 0.471
+				scale = 0.479
 				if_scaled_resolution = {
 					min_height = 1440
-					position = { x = -5 y = 232 }
-					scale = 0.58875
+					position = { x = 0 y = 234 }
+					scale = 0.596
 				}
 			}
 			iconType = {
@@ -325,12 +320,12 @@ guiTypes = {
 				centerPosition = yes
 				position = { x = 0 y = 215 }
 				alwaystransparent = yes
-				scale = 0.471
+				scale = 0.479
 				if_scaled_resolution = {
 					min_height = 1440
-					position = { x = -5 y = 232 }
-					scale = 0.58875
-				}				
+					position = { x = 0 y = 234 }
+					scale = 0.596
+				}
 			}
 			iconType = {
 				name = "city_frame"
@@ -470,20 +465,26 @@ guiTypes = {
 		containerWindowType = {
 			name = "EVENT_DIPLO"
 			position = { x = 6 y = 0 }
-			size = { width=476 height=32 }
+			size = { width = 476 height = 32 }
+			if_scaled_resolution = {
+				min_height = 1440
+				size = { width = 603 height = 32 }
+			}
 			moveable = no
-			instantTextBoxType={
+			# 标题默认值前置，避免 1440p 下 position/maxWidth 被后续默认值覆盖导致左偏
+			instantTextBoxType = {
 				name = "action_title"
 				font = "kuat_malgun_goth_24"
-				if_scaled_resolution = {
-					min_height = 1440
-					font = "kuat_malgun_goth_24_scaled"
-					position = { x = 45 y = 5 }
-					maxWidth = 515
-				}				
 				position = { x = 31 y = 5 }
 				maxWidth = 416
 				maxHeight = 32
+				if_scaled_resolution = {
+					min_height = 1440
+					font = "kuat_malgun_goth_24_scaled"
+					position = { x = 44 y = 5 }
+					maxWidth = 515
+					maxHeight = 34
+				}
 				format = center
 				text_color_code = "E"
 				alwaysTransparent = yes
