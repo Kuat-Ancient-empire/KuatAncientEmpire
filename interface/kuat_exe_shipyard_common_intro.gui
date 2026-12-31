@@ -460,119 +460,143 @@ guiTypes = {
 			}
 		}
 		
-		@kuat_option_local = 761
-		@kuat_option_local_s1 = 739
-		@kuat_option_local_pos = 32
-		@kuat_option_local_t1 = 110
-		#specrial shipyard
+		# === Kuat DC：星舰批量订购控制台（三段嵌入式步进布局：左减 46 + 缝 6 + 中确认 390 + 缝 6 + 右加 46 = 494） ===
+		@kuat_order_row_x = 752
+		@kuat_order_btn_x = 804
+		@kuat_order_plus_x = 1200
+		@kuat_order_row_step = 43
+		@kuat_order_row_y0 = 117
+
+		# 顶部舰队规模全息能量条（494x32，与下方 9 行订购条左右精确齐平）
+		effectButtonType = {
+			name = "kuat_shipyard_text_commandline"
+			font = "kuat_cg_16b"
+			size = { width = 494 height = 32 }
+			position = { x = @kuat_order_row_x y = 76 }
+			text = "kuat_shipyard.31.a.desc"
+			quadTextureSprite = "GFX_kuat_dc_holo_shipyard_hdr"
+			no_clicksound = yes
+			effect = kuat_confirm_shipyard_order_group
+		}
+
+		# 0: 痛苦级（HSD）
 		iconType = {
 			name = "kuat_addship_horriwor_triggers_option_off_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_476_off"
-			position = { x = @kuat_option_local y = @[ kuat_option_local_t1 + 0 * kuat_option_local_pos ] }
-		}
-		effectButtonType = {
-			name = "kuat_addship_horriwor_triggers_option_on_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_520"
-			position = { x = @kuat_option_local_s1 y = @[ kuat_option_local_t1 + 0 * kuat_option_local_pos ] }
-			clicksound = interface
-			font = "kuat_cg_16b"
-			text = "kuat_shipyard.31.a_HSD"
-			effect = kuat_confirm_shipyard_order_HSD 
-		}
-		effectButtonType = {
-			name = "kuat_add_ship_fleet_botton_horriwor"
-			quadTextureSprite = "gfx_kuat_horizontal_right_button" 
-			clicksound = interface
-			position = { x = 1225 y = @[ kuat_option_local_t1 + 0 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
-			effect = kuat_set_fleet_shipyard_add_HSD
+			quadTextureSprite = "GFX_kuat_dc_holo_order_row_off"
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 0 * kuat_order_row_step ] }
 		}
 		effectButtonType = {
 			name = "kuat_dicrease_ship_fleet_botton_horriwor"
-			quadTextureSprite = "gfx_kuat_horizontal_left_button" 
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_minus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 0 * kuat_order_row_step ] }
 			clicksound = interface
-			position = { x = 753 y = @[ kuat_option_local_t1 + 0 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
 			effect = kuat_set_fleet_shipyard_dicrease_HSD
 		}
+		effectButtonType = {
+			name = "kuat_addship_horriwor_triggers_option_on_botton"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_order_390"
+			size = { width = 390 height = 36 }
+			position = { x = @kuat_order_btn_x y = @[ kuat_order_row_y0 + 0 * kuat_order_row_step ] }
+			clicksound = interface
+			font = "kuat_cg_16b"
+			text = "kuat_shipyard.31.a_HSD"
+			effect = kuat_confirm_shipyard_order_HSD
+		}
+		effectButtonType = {
+			name = "kuat_add_ship_fleet_botton_horriwor"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_plus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_plus_x y = @[ kuat_order_row_y0 + 0 * kuat_order_row_step ] }
+			clicksound = interface
+			effect = kuat_set_fleet_shipyard_add_HSD
+		}
 
+		# 1: 帝国级（ISD）
 		iconType = {
 			name = "kuat_addship_Imperial_triggers_option_off_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_476_off"
-			position = { x = @kuat_option_local y = @[ kuat_option_local_t1 + 1 * kuat_option_local_pos ] }
-		}
-		effectButtonType = {
-			name = "kuat_addship_Imperial_triggers_option_on_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_520"
-			position = { x = @kuat_option_local_s1 y = @[ kuat_option_local_t1 + 1 * kuat_option_local_pos ] }
-			clicksound = interface
-			font = "kuat_cg_16b"
-			text = "kuat_shipyard.31.a_ISD"
-			effect = kuat_confirm_shipyard_order_ISD 
-		}
-		effectButtonType = {
-			name = "kuat_add_ship_fleet_botton_imperal"
-			quadTextureSprite = "gfx_kuat_horizontal_right_button" 
-			clicksound = interface
-			position = { x = 1225 y = @[ kuat_option_local_t1 + 1 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
-			effect = kuat_set_fleet_shipyard_add_ISD
+			quadTextureSprite = "GFX_kuat_dc_holo_order_row_off"
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 1 * kuat_order_row_step ] }
 		}
 		effectButtonType = {
 			name = "kuat_dicrease_ship_fleet_botton_imperal"
-			quadTextureSprite = "gfx_kuat_horizontal_left_button" 
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_minus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 1 * kuat_order_row_step ] }
 			clicksound = interface
-			position = { x = 753 y = @[ kuat_option_local_t1 + 1 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
 			effect = kuat_set_fleet_shipyard_dicrease_ISD
 		}
+		effectButtonType = {
+			name = "kuat_addship_Imperial_triggers_option_on_botton"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_order_390"
+			size = { width = 390 height = 36 }
+			position = { x = @kuat_order_btn_x y = @[ kuat_order_row_y0 + 1 * kuat_order_row_step ] }
+			clicksound = interface
+			font = "kuat_cg_16b"
+			text = "kuat_shipyard.31.a_ISD"
+			effect = kuat_confirm_shipyard_order_ISD
+		}
+		effectButtonType = {
+			name = "kuat_add_ship_fleet_botton_imperal"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_plus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_plus_x y = @[ kuat_order_row_y0 + 1 * kuat_order_row_step ] }
+			clicksound = interface
+			effect = kuat_set_fleet_shipyard_add_ISD
+		}
 
+		# 2: 复兴级（RSD）
 		iconType = {
 			name = "kuat_addship_Resugrant_triggers_option_off_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_476_off"
-			position = { x = @kuat_option_local y = @[ kuat_option_local_t1 + 2 * kuat_option_local_pos ] }
-		}
-		effectButtonType = {
-			name = "kuat_addship_Resugrant_triggers_option_on_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_520"
-			position = { x = @kuat_option_local_s1 y = @[ kuat_option_local_t1 + 2 * kuat_option_local_pos ] }
-			clicksound = interface
-			font = "kuat_cg_16b"
-			text = "kuat_shipyard.31.a_RSD"
-			effect = kuat_confirm_shipyard_order_RSD 
-		}
-		effectButtonType = {
-			name = "kuat_add_ship_fleet_botton_resurant"
-			quadTextureSprite = "gfx_kuat_horizontal_right_button" 
-			clicksound = interface
-			position = { x = 1225 y = @[ kuat_option_local_t1 + 2 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
-			effect = kuat_set_fleet_shipyard_add_RSD
+			quadTextureSprite = "GFX_kuat_dc_holo_order_row_off"
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 2 * kuat_order_row_step ] }
 		}
 		effectButtonType = {
 			name = "kuat_dicrease_ship_fleet_botton_resugrant"
-			quadTextureSprite = "gfx_kuat_horizontal_left_button" 
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_minus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 2 * kuat_order_row_step ] }
 			clicksound = interface
-			position = { x = 753 y = @[ kuat_option_local_t1 + 2 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
 			effect = kuat_set_fleet_shipyard_dicrease_RSD
 		}
+		effectButtonType = {
+			name = "kuat_addship_Resugrant_triggers_option_on_botton"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_order_390"
+			size = { width = 390 height = 36 }
+			position = { x = @kuat_order_btn_x y = @[ kuat_order_row_y0 + 2 * kuat_order_row_step ] }
+			clicksound = interface
+			font = "kuat_cg_16b"
+			text = "kuat_shipyard.31.a_RSD"
+			effect = kuat_confirm_shipyard_order_RSD
+		}
+		effectButtonType = {
+			name = "kuat_add_ship_fleet_botton_resurant"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_plus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_plus_x y = @[ kuat_order_row_y0 + 2 * kuat_order_row_step ] }
+			clicksound = interface
+			effect = kuat_set_fleet_shipyard_add_RSD
+		}
 
+		# 3: 轻骑兵级（CLD）
 		iconType = {
 			name = "kuat_addship_cavelry_triggers_option_off_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_476_off"
-			position = { x = @kuat_option_local y = @[ kuat_option_local_t1 + 3 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_order_row_off"
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 3 * kuat_order_row_step ] }
+		}
+		effectButtonType = {
+			name = "kuat_dicrease_ship_fleet_botton_cavelry"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_minus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 3 * kuat_order_row_step ] }
+			clicksound = interface
+			effect = kuat_set_fleet_shipyard_dicrease_CLD
 		}
 		effectButtonType = {
 			name = "kuat_addship_cavelry_triggers_option_on_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_520"
-			position = { x = @kuat_option_local_s1 y = @[ kuat_option_local_t1 + 3 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_order_390"
+			size = { width = 390 height = 36 }
+			position = { x = @kuat_order_btn_x y = @[ kuat_order_row_y0 + 3 * kuat_order_row_step ] }
 			clicksound = interface
 			font = "kuat_cg_16b"
 			text = "kuat_shipyard.31.a_CLD"
@@ -580,32 +604,32 @@ guiTypes = {
 		}
 		effectButtonType = {
 			name = "kuat_add_ship_fleet_botton_cavelry"
-			quadTextureSprite = "gfx_kuat_horizontal_right_button" 
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_plus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_plus_x y = @[ kuat_order_row_y0 + 3 * kuat_order_row_step ] }
 			clicksound = interface
-			position = { x = 1225 y = @[ kuat_option_local_t1 + 3 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
 			effect = kuat_set_fleet_shipyard_add_CLD
 		}
-		effectButtonType = {
-			name = "kuat_dicrease_ship_fleet_botton_cavelry"
-			quadTextureSprite = "gfx_kuat_horizontal_left_button" 
-			clicksound = interface
-			position = { x = 753 y = @[ kuat_option_local_t1 + 3 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
-			effect = kuat_set_fleet_shipyard_dicrease_CLD
-		}
 
+		# 4: 统治者级无畏舰（DSDD）
 		iconType = {
 			name = "kuat_addship_dominance_triggers_option_off_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_476_off"
-			position = { x = @kuat_option_local y = @[ kuat_option_local_t1 + 4 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_order_row_off"
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 4 * kuat_order_row_step ] }
+		}
+		effectButtonType = {
+			name = "kuat_dicrease_ship_fleet_botton_dominance"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_minus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 4 * kuat_order_row_step ] }
+			clicksound = interface
+			effect = kuat_set_fleet_shipyard_dicrease_DSDD
 		}
 		effectButtonType = {
 			name = "kuat_addship_dominance_triggers_option_on_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_520"
-			position = { x = @kuat_option_local_s1 y = @[ kuat_option_local_t1 + 4 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_order_390"
+			size = { width = 390 height = 36 }
+			position = { x = @kuat_order_btn_x y = @[ kuat_order_row_y0 + 4 * kuat_order_row_step ] }
 			clicksound = interface
 			font = "kuat_cg_16b"
 			text = "kuat_shipyard.31.a_DSDD"
@@ -613,32 +637,32 @@ guiTypes = {
 		}
 		effectButtonType = {
 			name = "kuat_add_ship_fleet_botton_dominance"
-			quadTextureSprite = "gfx_kuat_horizontal_right_button" 
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_plus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_plus_x y = @[ kuat_order_row_y0 + 4 * kuat_order_row_step ] }
 			clicksound = interface
-			position = { x = 1225 y = @[ kuat_option_local_t1 + 4 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
 			effect = kuat_set_fleet_shipyard_add_DSDD
 		}
-		effectButtonType = {
-			name = "kuat_dicrease_ship_fleet_botton_dominance"
-			quadTextureSprite = "gfx_kuat_horizontal_left_button" 
-			clicksound = interface
-			position = { x = 753 y = @[ kuat_option_local_t1 + 4 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
-			effect = kuat_set_fleet_shipyard_dicrease_DSDD
-		}
 
+		# 5: 日蚀级无畏舰（ESDD）
 		iconType = {
 			name = "kuat_addship_eclipse_triggers_option_off_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_476_off"
-			position = { x = @kuat_option_local y = @[ kuat_option_local_t1 + 5 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_order_row_off"
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 5 * kuat_order_row_step ] }
+		}
+		effectButtonType = {
+			name = "kuat_dicrease_ship_fleet_botton_eclipse"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_minus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 5 * kuat_order_row_step ] }
+			clicksound = interface
+			effect = kuat_set_fleet_shipyard_dicrease_ESDD
 		}
 		effectButtonType = {
 			name = "kuat_addship_eclipse_triggers_option_on_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_520"
-			position = { x = @kuat_option_local_s1 y = @[ kuat_option_local_t1 + 5 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_order_390"
+			size = { width = 390 height = 36 }
+			position = { x = @kuat_order_btn_x y = @[ kuat_order_row_y0 + 5 * kuat_order_row_step ] }
 			clicksound = interface
 			font = "kuat_cg_16b"
 			text = "kuat_shipyard.31.a_ESDD"
@@ -646,32 +670,32 @@ guiTypes = {
 		}
 		effectButtonType = {
 			name = "kuat_add_ship_fleet_botton_eclipse"
-			quadTextureSprite = "gfx_kuat_horizontal_right_button" 
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_plus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_plus_x y = @[ kuat_order_row_y0 + 5 * kuat_order_row_step ] }
 			clicksound = interface
-			position = { x = 1225 y = @[ kuat_option_local_t1 + 5 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
 			effect = kuat_set_fleet_shipyard_add_ESDD
 		}
-		effectButtonType = {
-			name = "kuat_dicrease_ship_fleet_botton_eclipse"
-			quadTextureSprite = "gfx_kuat_horizontal_left_button" 
-			clicksound = interface
-			position = { x = 753 y = @[ kuat_option_local_t1 + 5 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
-			effect = kuat_set_fleet_shipyard_dicrease_ESDD
-		}
 
+		# 6: 复仇级无畏舰（VSDD）
 		iconType = {
 			name = "kuat_addship_Vengeance_triggers_option_off_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_476_off"
-			position = { x = @kuat_option_local y = @[ kuat_option_local_t1 + 6 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_order_row_off"
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 6 * kuat_order_row_step ] }
+		}
+		effectButtonType = {
+			name = "kuat_dicrease_ship_fleet_botton_Vengeance"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_minus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 6 * kuat_order_row_step ] }
+			clicksound = interface
+			effect = kuat_set_fleet_shipyard_dicrease_VSDD
 		}
 		effectButtonType = {
 			name = "kuat_addship_Vengeance_triggers_option_on_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_520"
-			position = { x = @kuat_option_local_s1 y = @[ kuat_option_local_t1 + 6 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_order_390"
+			size = { width = 390 height = 36 }
+			position = { x = @kuat_order_btn_x y = @[ kuat_order_row_y0 + 6 * kuat_order_row_step ] }
 			clicksound = interface
 			font = "kuat_cg_16b"
 			text = "kuat_shipyard.31.a_VSDD"
@@ -679,32 +703,32 @@ guiTypes = {
 		}
 		effectButtonType = {
 			name = "kuat_add_ship_fleet_botton_Vengeance"
-			quadTextureSprite = "gfx_kuat_horizontal_right_button" 
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_plus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_plus_x y = @[ kuat_order_row_y0 + 6 * kuat_order_row_step ] }
 			clicksound = interface
-			position = { x = 1225 y = @[ kuat_option_local_t1 + 6 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
 			effect = kuat_set_fleet_shipyard_add_VSDD
 		}
-		effectButtonType = {
-			name = "kuat_dicrease_ship_fleet_botton_Vengeance"
-			quadTextureSprite = "gfx_kuat_horizontal_left_button" 
-			clicksound = interface
-			position = { x = 753 y = @[ kuat_option_local_t1 + 6 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
-			effect = kuat_set_fleet_shipyard_dicrease_VSDD
-		}
 
+		# 7: 赛斯顿级（XSD）
 		iconType = {
 			name = "kuat_addship_Xyston_triggers_option_off_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_476_off"
-			position = { x = @kuat_option_local y = @[ kuat_option_local_t1 + 7 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_order_row_off"
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 7 * kuat_order_row_step ] }
+		}
+		effectButtonType = {
+			name = "kuat_dicrease_ship_fleet_botton_Xyston"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_minus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 7 * kuat_order_row_step ] }
+			clicksound = interface
+			effect = kuat_set_fleet_shipyard_dicrease_XSD
 		}
 		effectButtonType = {
 			name = "kuat_addship_Xyston_triggers_option_on_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_520"
-			position = { x = @kuat_option_local_s1 y = @[ kuat_option_local_t1 + 7 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_order_390"
+			size = { width = 390 height = 36 }
+			position = { x = @kuat_order_btn_x y = @[ kuat_order_row_y0 + 7 * kuat_order_row_step ] }
 			clicksound = interface
 			font = "kuat_cg_16b"
 			text = "kuat_shipyard.31.a_XSD"
@@ -712,32 +736,32 @@ guiTypes = {
 		}
 		effectButtonType = {
 			name = "kuat_add_ship_fleet_botton_Xyston"
-			quadTextureSprite = "gfx_kuat_horizontal_right_button" 
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_plus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_plus_x y = @[ kuat_order_row_y0 + 7 * kuat_order_row_step ] }
 			clicksound = interface
-			position = { x = 1225 y = @[ kuat_option_local_t1 + 7 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
 			effect = kuat_set_fleet_shipyard_add_XSD
 		}
-		effectButtonType = {
-			name = "kuat_dicrease_ship_fleet_botton_Xyston"
-			quadTextureSprite = "gfx_kuat_horizontal_left_button" 
-			clicksound = interface
-			position = { x = 753 y = @[ kuat_option_local_t1 + 7 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
-			effect = kuat_set_fleet_shipyard_dicrease_XSD
-		}
 
+		# 8: 角斗士级（GSD）
 		iconType = {
 			name = "kuat_addship_Gladiator_triggers_option_off_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_476_off"
-			position = { x = @kuat_option_local y = @[ kuat_option_local_t1 + 8 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_order_row_off"
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 8 * kuat_order_row_step ] }
+		}
+		effectButtonType = {
+			name = "kuat_dicrease_ship_fleet_botton_Gladiator"
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_minus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_row_x y = @[ kuat_order_row_y0 + 8 * kuat_order_row_step ] }
+			clicksound = interface
+			effect = kuat_set_fleet_shipyard_dicrease_GSD
 		}
 		effectButtonType = {
 			name = "kuat_addship_Gladiator_triggers_option_on_botton"
-			quadTextureSprite = "GFX_kuat_dc_holo_btn_520"
-			position = { x = @kuat_option_local_s1 y = @[ kuat_option_local_t1 + 8 * kuat_option_local_pos ] }
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_order_390"
+			size = { width = 390 height = 36 }
+			position = { x = @kuat_order_btn_x y = @[ kuat_order_row_y0 + 8 * kuat_order_row_step ] }
 			clicksound = interface
 			font = "kuat_cg_16b"
 			text = "kuat_shipyard.31.a_GSD"
@@ -745,31 +769,11 @@ guiTypes = {
 		}
 		effectButtonType = {
 			name = "kuat_add_ship_fleet_botton_Gladiator"
-			quadTextureSprite = "gfx_kuat_horizontal_right_button" 
+			quadTextureSprite = "GFX_kuat_dc_holo_btn_plus"
+			size = { width = 46 height = 36 }
+			position = { x = @kuat_order_plus_x y = @[ kuat_order_row_y0 + 8 * kuat_order_row_step ] }
 			clicksound = interface
-			position = { x = 1225 y = @[ kuat_option_local_t1 + 8 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
 			effect = kuat_set_fleet_shipyard_add_GSD
-		}
-		effectButtonType = {
-			name = "kuat_dicrease_ship_fleet_botton_Gladiator"
-			quadTextureSprite = "gfx_kuat_horizontal_left_button" 
-			clicksound = interface
-			position = { x = 753 y = @[ kuat_option_local_t1 + 8 * kuat_option_local_pos + 4 ] }
-			font = "kuat_cg_16b"
-			scale = 1.3
-			effect = kuat_set_fleet_shipyard_dicrease_GSD
-		}
-
-		effectButtonType = {
-			name = "kuat_shipyard_text_commandline"
-			font = "kuat_cg_16b"
-			size = { width = 495 height = 27 }
-			position = { x = 753 y = 79 }
-			text = "kuat_shipyard.31.a.desc"
-			quadTextureSprite = "GFX_kuat_dc_holo_sub_panel_bg"
-			effect = kuat_confirm_shipyard_order_group
 		}
 	}
 }
