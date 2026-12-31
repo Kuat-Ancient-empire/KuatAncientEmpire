@@ -14,95 +14,22 @@ fleet_event = {
 	option = { name = kuat_fleet_calling.8.a }
 }
 
-#on entering system fleet
+# 旗舰跃迁入场：舰队进入星系时只驱动符合筛选条件的舰船切换到 jump_in，播放从小到大的缩放动画。
+# on_entering_system_fleet 的当前作用域是舰队，every_owned_ship 在此逐个处理该舰队舰船。
 fleet_event = {
-	id = kuat_fleet_calling.11
+	id = kuat_fleet_calling.16
 	hide_window = yes
 	is_triggered_only = yes
 
 	trigger = {
 		has_global_flag = enable_ftl_ship_animation
-		NOT = { has_global_flag = kuat_set_forcetrigger_order_enable_crisis_eve_system }
-		any_owned_ship = { 
-			kuat_is_animation_ftl_ship = yes 
-		}
-		from? = { any_fleet_in_system = {
-			exists = controller
-			controller? = { is_hostile = root.owner }
-		} }
+		any_owned_ship = { kuat_is_animation_ftl_ship = yes }
 	}
 
-	immediate = {  
-		if = {
-			limit = { NOT = { has_fleet_flag = kuat_fleet_calling_12_event_lock } }
-			set_timed_fleet_flag = { flag = kuat_fleet_calling_12_event_lock_temple days = 12 }
-			set_event_locked = yes set_fleet_flag = kuat_fleet_calling_12_event_lock
-			fleet_event = { id = kuat_fleet_calling.12 days = 12 }
-		}
-		from? = { 
-			every_ship_in_system = {
-				limit = { 
-					exists = controller controller? = { is_hostile = root.owner }
-					NOT = { has_ship_flag = kuat_fleet_jump_drive_support_temple } 
-					NOT = { check_modifier_value = { modifier = ship_speed_reduction value = 1 } }
-				}
-				set_variable = { which = kuat_fleet_jump_drive_support_temple value = modifier:ship_speed_reduction }
-				subtract_variable = { which = kuat_fleet_jump_drive_support_temple value = 1 }
-				add_modifier = { modifier = kuat_fleet_jump_drive_support multiplier = kuat_fleet_jump_drive_support_temple days = 12 }
-				clear_variable = kuat_fleet_jump_drive_support_temple
-				set_timed_ship_flag = { flag = kuat_fleet_jump_drive_support_temple days = 12 }
-				# 使用固定舰队标记替代 @root 动态拼接，配合修正过期判定即可完成刷新且不泄漏槽位
-				fleet = { set_fleet_flag = kuat_fleet_jump_drive_support_pending }
-			}	
-		}
-	}
-}
-
-fleet_event = {
-	id = kuat_fleet_calling.12
-	hide_window = yes
-	is_triggered_only = yes
-	trigger = { exists = this }
-	immediate = { 
-		set_event_locked = no 
-		remove_fleet_flag = kuat_fleet_calling_12_event_lock 
-		every_combatant_fleet = { 
-			limit = { 
-				has_fleet_flag = kuat_fleet_jump_drive_support_pending
-				NOT = { has_modifier = kuat_fleet_jump_drive_support }
-			}
-			add_modifier = { modifier = begin_modifier_updated_batch_modifier days = 1 } 
-			remove_fleet_flag = kuat_fleet_jump_drive_support_pending
-		}
-	}
-}
-
-#ON MONTH FOR SAFETY
-country_event = {
-	id = kuat_fleet_calling.13
-	hide_window = yes
-	is_triggered_only = yes
-	trigger = {
-		any_owned_fleet = {
-			NOT = { has_fleet_flag = kuat_fleet_calling_12_event_lock_temple }
-			has_fleet_flag = kuat_fleet_calling_12_event_lock
-		}
-	}
 	immediate = {
-		every_owned_fleet = {
-			limit = {
-				NOT = { has_fleet_flag = kuat_fleet_calling_12_event_lock_temple }
-				has_fleet_flag = kuat_fleet_calling_12_event_lock
-			}
-			every_galaxy_fleet = {
-				limit = { 
-					has_fleet_flag = kuat_fleet_jump_drive_support_pending
-					NOT = { has_modifier = kuat_fleet_jump_drive_support }
-				}
-				add_modifier = { modifier = begin_modifier_updated_batch_modifier days = 1 }
-				remove_fleet_flag = kuat_fleet_jump_drive_support_pending
-			}
-			set_event_locked = no remove_fleet_flag = kuat_fleet_calling_12_event_lock
+		every_owned_ship = {
+			limit = { kuat_is_animation_ftl_ship = yes }
+			set_animation_state = jump_in
 		}
 	}
 }
