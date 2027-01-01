@@ -1,61 +1,396 @@
+# 弑星者基地发射炮口分层粒子特效（取代旧式 8000 cloud.dds 雾点堆叠，保持零 DLC 依赖）
+# 注意：蓄能/吸星粒子 exe_starkiller_sun_drain_effect.asset 按需求原样锁定未作修改
 particle={
 	name="SW_starkiller_red_effect"
+	# 炮口持续白炽核心光球
 	subsystem={
-		name="super_laser"
-		max_amount=8000
+		name="muzzle_core"
+		max_amount=6
 		slave_particles=0
+		sort="depth"
 		emitter_type="point"
 		invert=no
 		trail=no
+		spritesheet_animation=no
 		local_space=yes
 		billboard=yes
 		hide=no
 		texture={
-			file="gfx/particles/cloud.dds"
+			file="gfx/particles/glow_circle.dds"
 			x=1
 			y=1
 			shader="ParticleAdditive"
 		}
 		color={
 			x=255
-			y=100
-			z=100
-			alpha=150,alpha_fade
+			y=235
+			z=215
+			alpha=235,skb_pulse_alpha
 		}
 		position={
 		}
 		duration=-1
-		velocity_pitch=1.5
-		velocity={ 30 30 }
-		life={ 1 0.5 }
-		emission=8000
-		size=0.05
+		life={ 0.35 0.08 }
+		emission=12
+		size={ 5.5,skb_pulse_size 1.0 }
+		rotation={ 0 180 }
+	}
+	# 炮口猩红日冕外晕
+	subsystem={
+		name="muzzle_corona"
+		max_amount=6
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		spritesheet_animation=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/flare.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255
+			y=52
+			z=36
+			alpha=190,skb_pulse_alpha
+		}
+		position={
+		}
+		duration=-1
+		life={ 0.55 0.1 }
+		emission=8
+		size={ 13.0,skb_pulse_size 2.0 }
+		rotation={ 0 180 }
+	}
+	# 持续横向变形镜头耀斑（模拟《原力觉醒》出膛眩光）
+	subsystem={
+		name="muzzle_streak"
+		max_amount=4
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		spritesheet_animation=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/lens_flare_sharp.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255
+			y=145
+			z=120
+			alpha=225,skb_pulse_alpha
+		}
+		position={
+		}
+		duration=-1
+		life={ 0.45 0.08 }
+		emission=6
+		size={ 22.0,skb_pulse_size 3.0 }
+		rotation={ 0 0 }
+	}
+	# 炮口周期性扩散的猩红冲击波环（原地居中放大并面向镜头，避免默认 +X 速度导致偏离束轴）
+	subsystem={
+		name="muzzle_shock"
+		max_amount=4
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		spritesheet_animation=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/kuat_skb_shock_ring.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255
+			y=105
+			z=75
+			alpha=185,skb_ring_alpha
+		}
+		position={
+			z=0.05
+		}
+		duration=-1
+		velocity=0
+		life={ 0.85 0.1 }
+		emission=2.2
+		size={ 13.0,skb_ring_grow 1.5 }
+		rotation={ 0 180 }
+	}
+	# 高速赤红电浆飞溅火花
+	subsystem={
+		name="muzzle_sparks"
+		max_amount=22
+		slave_particles=0
+		sort="depth"
+		emitter_type="sphere"
+		sphere_emitter_radius={ 0.5 0.3 }
+		sphere_emitter_yaw={ 0 180 }
+		sphere_emitter_pitch={ 0 180 }
+		invert=no
+		trail=no
+		spritesheet_animation=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/spark_tex.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255
+			y=165
+			z=105
+			alpha=235,skb_spark_alpha
+		}
+		position={
+		}
+		duration=-1
+		velocity_pitch={ 0 28 }
+		velocity_yaw={ 0 180 }
+		velocity={ 26 8 }
+		life={ 0.65 0.25 }
+		emission=24
+		size={ 0.85,skb_spark_shrink 0.3 }
+		rotation={ 0 180 }
 	}
 	animation={
-		name="alpha_fade"
+		name="skb_pulse_alpha"
 		start=0
 		duration=1
 		repeat=no
 		minValue=0
 		maxValue=1
 		curve={
-			0 1 0.40882 1 1 1 
+			0 0 0.2 1 0.72 0.88 1 0
 		}
 		op="MUL"
 		time="life"
 	}
-	force={
-		type="planar"
-		name="force0"
+	animation={
+		name="skb_pulse_size"
+		start=0
+		duration=1
+		repeat=no
+		minValue=0
+		maxValue=1
+		curve={
+			0 0.78 0.5 1 1 0.82
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="skb_ring_alpha"
+		start=0
+		duration=1
+		repeat=no
+		minValue=0
+		maxValue=1
+		curve={
+			0 0 0.12 1 0.55 0.7 1 0
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="skb_ring_grow"
+		start=0
+		duration=1
+		repeat=no
+		minValue=0
+		maxValue=1
+		curve={
+			0 0.15 0.35 0.68 1 1
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="skb_spark_alpha"
+		start=0
+		duration=1
+		repeat=no
+		minValue=0
+		maxValue=1
+		curve={
+			0 1 0.45 0.8 1 0
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="skb_spark_shrink"
+		start=0
+		duration=1
+		repeat=no
+		minValue=0
+		maxValue=1
+		curve={
+			0 1 0.5 0.6 1 0.15
+		}
+		op="MUL"
+		time="life"
+	}
+}
+
+# 母星系开火瞬间高光脉冲（一次性爆发，模拟电影出膛过曝闪光）
+particle={
+	name="SW_starkiller_origin_flash_effect"
+	subsystem={
+		name="ignition_flash"
+		max_amount=2
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		spritesheet_animation=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/flare.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255
+			y=220
+			z=195
+			alpha=255,skb_flash_fade
+		}
 		position={
-			0 0 0 
 		}
-		direction={
-			0 1 0 
+		duration=0.08
+		life={ 1.3 0.1 }
+		emission=30
+		size={ 36.0,skb_flash_grow 4.0 }
+		rotation={ 0 180 }
+	}
+	subsystem={
+		name="ignition_streak"
+		max_amount=2
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		spritesheet_animation=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/lens_flare_sharp.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
 		}
-		local_force=yes
-		yaw=0
-		division=16
-		amount=5
+		color={
+			x=255
+			y=190
+			z=165
+			alpha=255,skb_flash_fade
+		}
+		position={
+		}
+		duration=0.06
+		life={ 1.5 0.1 }
+		emission=30
+		size={ 68.0,skb_flash_grow 6.0 }
+		rotation={ 0 0 }
+	}
+	subsystem={
+		name="ignition_ring"
+		max_amount=2
+		slave_particles=0
+		sort="depth"
+		emitter_type="point"
+		invert=no
+		trail=no
+		spritesheet_animation=no
+		local_space=yes
+		billboard=yes
+		hide=no
+		texture={
+			file="gfx/particles/kuat_skb_shock_ring.dds"
+			x=1
+			y=1
+			shader="ParticleAdditive"
+		}
+		color={
+			x=255
+			y=95
+			z=65
+			alpha=220,skb_flash_fade
+		}
+		position={
+		}
+		duration=0.08
+		life={ 1.1 0.08 }
+		emission=30
+		size={ 28.0,skb_flash_ring_grow 2.0 }
+		rotation={ 0 180 }
+	}
+	animation={
+		name="skb_flash_fade"
+		start=0
+		duration=1
+		repeat=no
+		minValue=0
+		maxValue=1
+		curve={
+			0 0 0.08 1 0.4 0.72 1 0
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="skb_flash_grow"
+		start=0
+		duration=1
+		repeat=no
+		minValue=0
+		maxValue=1
+		curve={
+			0 0.35 0.2 1 1 0.7
+		}
+		op="MUL"
+		time="life"
+	}
+	animation={
+		name="skb_flash_ring_grow"
+		start=0
+		duration=1
+		repeat=no
+		minValue=0
+		maxValue=1
+		curve={
+			0 0.1 0.35 0.72 1 1
+		}
+		op="MUL"
+		time="life"
 	}
 }

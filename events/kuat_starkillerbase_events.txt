@@ -89,7 +89,57 @@ country_event = {
 			finish_upgrade = yes
 			set_megastructure_flag = kuat_starkiller_marker_1_upgrade_@root
 		}
+		# 方案 B 电影级演出：在每个目标星系生成高空赤红裂隙与同轴主光束；仅在确认会毁星的分支切换临时猩红过载星类（银河地图同步亮红警示）
+		every_galaxy_planet = {
+			limit = { has_carrier_flag = starkiller_attack_built_target }
+			solar_system? = {
+				if = {
+					limit = { NOT = { has_star_flag = kuat_skb_overload_active } }
+					set_star_flag = kuat_skb_overload_active
+					kuat_starkiller_spawn_target_strike_fx = yes
+					if = {
+						limit = {
+							OR = {
+								NOT = { has_global_flag = has_origin_post_apocalyptic }
+								has_global_flag = kuat_post_origin_cover_the_starkiller
+							}
+							NOT = { has_star_flag = star_cracked }
+						}
+						set_star_class = sc_kuat_starkiller_overload
+					}
+				}
+			}
+		}
+		# T+4 天分裂副束锁定至多 4 颗行星并点燃表层；T+26 天恒星临爆向内塌缩；T+30 天执行超新星爆发与毁星结算
+		country_event = { id = kuat_starkiller.12 days = 4 }
+		country_event = { id = kuat_starkiller.13 days = 26 }
 		country_event = { id = kuat_starkiller.11 days = 30 }
+	}
+}
+
+# 电影级分幕：“一束裂多束”锁向目标行星并点燃表层
+country_event = {
+	id = kuat_starkiller.12
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		every_system = {
+			limit = { has_star_flag = kuat_skb_overload_active }
+			kuat_starkiller_spawn_split_beams = yes
+		}
+	}
+}
+
+# 电影级分幕：超新星引爆前夕恒星向内剧烈坍缩吸光
+country_event = {
+	id = kuat_starkiller.13
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		every_system = {
+			limit = { has_star_flag = kuat_skb_overload_active }
+			kuat_starkiller_spawn_implosion_fx = yes
+		}
 	}
 }
 
@@ -106,10 +156,18 @@ country_event = {
 			} }
 			every_galaxy_planet = {
 				limit = { has_carrier_flag = starkiller_attack_built_target }
-				solar_system? = { starkiller_country_destroyed_system_everything = { STARKILLER_DIPLO = yes } }	# 显式保留弑星者基地原有外交惩罚与宣战逻辑
+				solar_system? = {
+					kuat_starkiller_cleanup_system_fx = yes
+					starkiller_country_destroyed_system_everything = { STARKILLER_DIPLO = yes STARKILLER_NOVA = yes }	# 保留原有外交惩罚与宣战，启用弑星者专属白炽猩红超新星特效
+				}
 			}
 		}
 		else = {
+			# 后末世剧情免毁分支：清理临时裂隙、副束与过载标记
+			every_system = {
+				limit = { has_star_flag = kuat_skb_overload_active }
+				kuat_starkiller_cleanup_system_fx = yes
+			}
 			random_playable_country = {
 				limit =  { kuat_is_enable_post_apocalyptic_origin = yes }
 				prev? = {
@@ -132,6 +190,11 @@ country_event = {
 	is_triggered_only = yes
 	immediate = {
 		remove_global_flag = kuat_system_selector_1_opened
+		# 兜底清理仍带有临时过载标记星系内的残余环境特效
+		every_system = {
+			limit = { has_star_flag = kuat_skb_overload_active }
+			kuat_starkiller_cleanup_system_fx = yes
+		}
 		#Delete Target Marker
 		every_owned_megastructure = {
 			limit = { is_megastructure_type = kuat_starkillerbase_2 }
@@ -183,6 +246,8 @@ system_event = {
 		starkiller_country_destroyed_system_only_fleet = yes
 	}
 	after = {
+		# 清理本次清剿舰队打击生成的临时光束与裂隙特效（该路径不切换星类，避免无法还原原星类）
+		kuat_starkiller_cleanup_system_fx = yes
 		every_galaxy_planet = {
 			if = {
 				limit = { has_carrier_flag = starkillerbase_location }
@@ -284,6 +349,8 @@ system_event = {
 			finish_upgrade = yes
 			set_megastructure_flag = kuat_starkiller_marker_1_upgrade_@root.from.owner
 		}
+		# 同步展示高空裂隙与主光束特效（保持原星类不动，特效自带 duration 自动销毁）
+		kuat_starkiller_spawn_target_strike_fx = yes
 	}
 }
 

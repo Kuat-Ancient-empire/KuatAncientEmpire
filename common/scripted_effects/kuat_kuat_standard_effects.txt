@@ -259,6 +259,7 @@ create_exe_invasion_fleet = {
 
 # 弑星者基地毁星公共效果（要求 ROOT 为攻击方国家，作用域为目标星系）
 # 可选参数 STARKILLER_DIPLO = yes：保留弑星者基地原有外交好感惩罚与对火焰基地宣战逻辑；其他武器省略则跳过
+# 可选参数 STARKILLER_NOVA = yes：改用弑星者专属白炽猩红超新星与余烬爆发特效；省略则保留原有红巨星爆炸，向后兼容旧调用方
 starkiller_country_destroyed_system_everything = {
 	optimize_memory
 	set_update_modifiers_batch = begin
@@ -291,7 +292,12 @@ starkiller_country_destroyed_system_everything = {
 	fire_on_action = { on_action = on_destroy_star_system }
 	set_star_flag = star_cracked
 	set_star_class = sc_black_hole  
-	create_kuat_starbase_special_expolde_vanilla_boom = yes
+	[[STARKILLER_NOVA]
+		kuat_starkiller_system_supernova_fx = yes
+	]
+	[[!STARKILLER_NOVA]
+		create_kuat_starbase_special_expolde_vanilla_boom = yes
+	]
 	star = { change_pc = pc_black_hole }
 	every_system_planet = {
 		clear_deposits = yes
@@ -2230,6 +2236,187 @@ create_kuat_starbase_special_expolde_vanilla_boom = {
 		last_created_ambient_object = { set_location = { target = prev distance = 0 angle = random } }
 		create_ambient_object = { type = "red_giant_supernova_nebula" location = this entity_scale_to_size = yes scripted_scale = 1.4 }
 		last_created_ambient_object = { set_ambient_object_flag = destroyed_system_effect set_location = { target = prev distance = 0  angle = random  } }
+	}
+}
+
+# === 弑星者基地电影级毁星多幕特效脚本（作用域均为目标星系；所有临时物体均带 duration 防止永久残留） ===
+
+# 第一阶段：在目标星系高空生成亚空间赤红裂隙锚点，并从同一方向射入主光束至中央恒星
+kuat_starkiller_spawn_target_strike_fx = {
+	if = {
+		limit = { exists = star }
+		# 避免重复触发时堆积旧临时特效
+		kuat_starkiller_cleanup_system_fx = yes
+		star = {
+			create_ambient_object = {
+				type = "kuat_skb_rift_portal"
+				location = this
+				use_3d_location = yes
+				# 抬高并外移锚点（距星心 260、高 95），确保完全脱离巨型恒星与戴森球遮挡范围
+				entity_offset_height = { min = 95 max = 95 }
+				duration = 35
+			}
+			last_created_ambient_object = {
+				set_ambient_object_flag = kuat_skb_rift_anchor
+				set_ambient_object_flag = kuat_skb_temp_fx
+				set_location = { target = prev distance = 260 angle = 45 }
+				save_event_target_as = kuat_skb_local_rift
+			}
+			if = {
+				limit = { exists = event_target:kuat_skb_local_rift }
+				create_ambient_object = {
+					type = "kuat_skb_target_main_beam"
+					location = this
+					use_3d_location = yes
+					entity_face_object = event_target:kuat_skb_local_rift
+					duration = 35
+				}
+			}
+			else = {
+				create_ambient_object = {
+					type = "kuat_skb_target_main_beam"
+					location = this
+					use_3d_location = yes
+					duration = 35
+				}
+			}
+			last_created_ambient_object = {
+				set_ambient_object_flag = kuat_skb_temp_fx
+			}
+		}
+	}
+}
+
+# 第二阶段：“一束裂多束”——从同星系裂隙锚点方向向至多 4 颗行星（优先殖民地）射出分裂副束并点燃表层
+kuat_starkiller_spawn_split_beams = {
+	random_system_ambient_object = {
+		limit = { has_ambient_object_flag = kuat_skb_rift_anchor }
+		save_event_target_as = kuat_skb_local_rift
+	}
+	if = {
+		limit = { exists = event_target:kuat_skb_local_rift }
+		set_variable = { which = kuat_skb_split_count value = 0 }
+		# 优先锁定有殖民地/人口的目标行星；改用 while + random_system_planet（反编译确认 every_* 会先统一评估 limit 再执行体，变量计数无法在 limit 中实时截断）
+		while = {
+			limit = {
+				check_variable = { which = kuat_skb_split_count value < 4 }
+				any_system_planet = {
+					is_star = no
+					is_colony = yes
+					NOT = { has_planet_flag = kuat_skb_planet_struck }
+				}
+			}
+			change_variable = { which = kuat_skb_split_count value = 1 }
+			random_system_planet = {
+				limit = {
+					is_star = no
+					is_colony = yes
+					NOT = { has_planet_flag = kuat_skb_planet_struck }
+				}
+				set_planet_flag = kuat_skb_planet_struck
+				create_ambient_object = {
+					type = "kuat_skb_split_beam"
+					location = this
+					use_3d_location = yes
+					entity_face_object = event_target:kuat_skb_local_rift
+					duration = 30
+				}
+				last_created_ambient_object = { set_ambient_object_flag = kuat_skb_temp_fx }
+				create_ambient_object = {
+					type = "kuat_skb_planet_ignite"
+					location = this
+					use_3d_location = yes
+					duration = 30
+				}
+				last_created_ambient_object = { set_ambient_object_flag = kuat_skb_temp_fx }
+			}
+		}
+		# 若殖民地不足 4 颗，补选其他非恒星行星凑满多束齐射的电影构图（硬上限 4 颗）
+		while = {
+			limit = {
+				check_variable = { which = kuat_skb_split_count value < 4 }
+				any_system_planet = {
+					is_star = no
+					NOT = { has_planet_flag = kuat_skb_planet_struck }
+				}
+			}
+			change_variable = { which = kuat_skb_split_count value = 1 }
+			random_system_planet = {
+				limit = {
+					is_star = no
+					NOT = { has_planet_flag = kuat_skb_planet_struck }
+				}
+				set_planet_flag = kuat_skb_planet_struck
+				create_ambient_object = {
+					type = "kuat_skb_split_beam"
+					location = this
+					use_3d_location = yes
+					entity_face_object = event_target:kuat_skb_local_rift
+					duration = 30
+				}
+				last_created_ambient_object = { set_ambient_object_flag = kuat_skb_temp_fx }
+				create_ambient_object = {
+					type = "kuat_skb_planet_ignite"
+					location = this
+					use_3d_location = yes
+					duration = 30
+				}
+				last_created_ambient_object = { set_ambient_object_flag = kuat_skb_temp_fx }
+			}
+		}
+		clear_variable = kuat_skb_split_count
+	}
+}
+
+# 第三阶段：恒星临爆前向内坍缩吸光（在最终超新星结算前数日触发）
+kuat_starkiller_spawn_implosion_fx = {
+	if = {
+		limit = { exists = star }
+		star = {
+			create_ambient_object = {
+				type = "kuat_skb_star_implode"
+				location = this
+				use_3d_location = yes
+				duration = 10
+			}
+			last_created_ambient_object = { set_ambient_object_flag = kuat_skb_temp_fx }
+		}
+	}
+}
+
+# 终幕：白炽猩红超新星爆发 + 黑洞猩红余烬星云（仅在 STARKILLER_NOVA = yes 时替代原版红巨星爆炸）
+kuat_starkiller_system_supernova_fx = {
+	if = {
+		limit = { exists = star }
+		star = {
+			create_ambient_object = {
+				type = "kuat_skb_star_collapse"
+				play_animation_once = yes
+				location = this
+				use_3d_location = yes
+				duration = 12
+			}
+			create_ambient_object = {
+				type = "kuat_skb_aftermath"
+				location = this
+				use_3d_location = yes
+				duration = 45
+			}
+			last_created_ambient_object = { set_ambient_object_flag = destroyed_system_effect }
+		}
+	}
+}
+
+# 清理目标星系内所有弑星者临时光束/裂隙/燃爆环境物体与临时标记（防止中断或重复触发残留）
+kuat_starkiller_cleanup_system_fx = {
+	remove_star_flag = kuat_skb_overload_active
+	every_system_ambient_object = {
+		limit = { has_ambient_object_flag = kuat_skb_temp_fx }
+		destroy_ambient_object = this
+	}
+	every_system_planet = {
+		limit = { has_planet_flag = kuat_skb_planet_struck }
+		remove_planet_flag = kuat_skb_planet_struck
 	}
 }
 

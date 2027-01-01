@@ -33,25 +33,180 @@ entity = {
 
 ###############################################megastructure fire entity######################################################################
 
-#Starkiller Laser Beam
+#Starkiller Laser Beam — 电影《原力觉醒》双层 3D 滚动光束 + 炮口闪光环 + 高光脉冲（发射挂点 lazer_2）
 entity = { 
 	name = "starkillerbase_beamlaser_entity" #lazer beam effect entity	
+	# 网格 SphereShape3 半径约 4.10，挂点 lazer_2 位于 Z=3.45（凹陷发射盘底），将粒子外推至 0.72 以免被球体自身遮挡
+	locator = { name = "polar_effect_1" position = { 0 0 0.72 } }
+	# 翻转 180° 使沿 -Z 延伸的光束网格自炮口向外射入深空（+Z）
+	locator = { name = "beam_out_core" position = { 0 0 0 } rotation = { 0 180 0 } }
+	locator = { name = "beam_out_sheath" position = { 0 0 0 } rotation = { 0 180 0 } }
+	attach = { "beam_out_core" = "kuat_skb_origin_beam_core_entity" }
+	attach = { "beam_out_sheath" = "kuat_skb_origin_beam_sheath_entity" }
+	cull_radius = 20000
 	default_state = "idle"
 	state = { 
-		name = "idle" state_time = 1
-		event = { time = 0.0 node = "polar_effect_1" particle = "starbasekiller_SW_effect"  keep_particle = no trigger_once = yes  sound = { soundeffect = "pulsar_star_idle_hum" } }
+		name = "idle" state_time = 20 looping = yes
+		event = { time = 0.0 node = "polar_effect_1" particle = "starbasekiller_SW_effect" keep_particle = yes trigger_once = yes sound = { soundeffect = "pulsar_star_idle_hum" } }
+		event = { time = 0.0 node = "polar_effect_1" particle = "starkiller_origin_flash_particle" keep_particle = yes trigger_once = yes }
 	}
-	game_data = { uv_animation_speed = -0.1 uv_animation_direction = { 0.4 0.4 } bloom_factor = 0.5 }	
+	game_data = { uv_animation_speed = -0.1 uv_animation_direction = { 0.4 0.4 } bloom_factor = 0.85 }	
+}
+
+entity = {
+	name = "kuat_skb_origin_beam_core_entity"
+	pdxmesh = "kuat_skb_origin_beam_core_mesh"
+	scale = 0.013
+	cull_radius = 20000
+	game_data = {
+		uv_animation_speed = -2.4
+		uv_animation_direction = { 0.0 1.0 }
+	}
+}
+
+entity = {
+	name = "kuat_skb_origin_beam_sheath_entity"
+	pdxmesh = "kuat_skb_origin_beam_sheath_mesh"
+	scale = 0.022
+	cull_radius = 20000
+	game_data = {
+		uv_animation_speed = -1.6
+		uv_animation_direction = { 0.0 1.0 }
+	}
 }
 
 entity = {
 	name = "starkiller_market_fire_beam_base_entity"
+	locator = { name = "polar_effect_1" position = { 0 0 0 } }
+	attach = { "polar_effect_1" = "kuat_skb_star_wave_entity" }
+	cull_radius = 20000
 	default_state = "idle"
 	state = { 
-		name = "idle" state_time = 1
-		event = { time = 0.0 node = "polar_effect_1" particle = "starbasekiller_planet_SW_effect"  keep_particle = no trigger_once = yes  sound = { soundeffect = "pulsar_star_idle_hum" } }
+		name = "idle" state_time = 20 looping = yes
+		event = { time = 0.0 node = "polar_effect_1" particle = "starbasekiller_planet_SW_effect" keep_particle = yes trigger_once = yes sound = { soundeffect = "pulsar_star_idle_hum" } }
 	}
-	game_data = { uv_animation_speed = -0.1 uv_animation_direction = { 0.4 0.4 } bloom_factor = 0.5 }	
+	game_data = { uv_animation_speed = -0.1 uv_animation_direction = { 0.4 0.4 } bloom_factor = 0.8 }	
+}
+
+# === 弑星者基地目标星系毁灭电影级实体（主束、分裂副束、裂隙、热浪、行星燃爆、坍缩、余波） ===
+entity = {
+	name = "kuat_skb_aim_marker_entity"
+	cull_radius = 20000
+	default_state = "idle"
+	state = {
+		name = "idle" state_time = 10 looping = yes
+		event = { time = 0.0 particle = "starkiller_aim_marker_particle" keep_particle = yes trigger_once = yes }
+	}
+}
+
+entity = {
+	name = "kuat_skb_star_wave_entity"
+	pdxmesh = "kuat_skb_star_wave_mesh"
+	cull_radius = 20000
+	game_data = {
+		uv_animation_speed = -0.32
+		uv_animation_direction = { 0.0 1.0 }
+	}
+}
+
+entity = {
+	name = "kuat_skb_target_main_sheath_entity"
+	pdxmesh = "kuat_skb_target_main_sheath_mesh"
+	scale = 1.08
+	cull_radius = 20000
+	game_data = {
+		uv_animation_speed = 1.65
+		uv_animation_direction = { 0.0 1.0 }
+	}
+}
+
+entity = {
+	name = "kuat_skb_target_main_beam_entity"
+	pdxmesh = "kuat_skb_target_main_beam_mesh"
+	cull_radius = 20000
+	locator = { name = "core" position = { 0 0 0 } }
+	locator = { name = "sheath" position = { 0 0 0 } }
+	locator = { name = "hit" position = { 113.4 32.5 0 } }
+	attach = { "sheath" = "kuat_skb_target_main_sheath_entity" }
+	attach = { "core" = "kuat_skb_star_wave_entity" }
+	default_state = "idle"
+	state = {
+		name = "idle" state_time = 20 looping = yes
+		start_event = { trigger_once = yes sound = { soundeffect = "titan_laser_hit" } }
+		event = { time = 0.0 node = "core" particle = "starbasekiller_planet_SW_effect" keep_particle = yes trigger_once = yes }
+		event = { time = 0.0 node = "hit" particle = "starkiller_rift_particle" keep_particle = yes trigger_once = yes }
+	}
+	game_data = {
+		uv_animation_speed = 2.15
+		uv_animation_direction = { 0.0 1.0 }
+	}
+}
+
+entity = {
+	name = "kuat_skb_split_beam_entity"
+	pdxmesh = "kuat_skb_target_split_beam_mesh"
+	# 0.22 缩放后束宽约 72（贴合行星尺寸，不至于像过粗光柱吞没周围卫星），长度约 1320 仍可贯穿天幕
+	scale = 0.22
+	cull_radius = 20000
+	default_state = "idle"
+	state = {
+		name = "idle" state_time = 20 looping = yes
+		event = { time = 0.0 particle = "starkiller_split_impact_particle" keep_particle = yes trigger_once = yes }
+	}
+	game_data = {
+		uv_animation_speed = 2.4
+		uv_animation_direction = { 0.0 1.0 }
+	}
+}
+
+entity = {
+	name = "kuat_skb_rift_portal_entity"
+	cull_radius = 20000
+	default_state = "idle"
+	state = {
+		name = "idle" state_time = 20 looping = yes
+		event = { time = 0.0 particle = "starkiller_rift_particle" keep_particle = yes trigger_once = yes }
+	}
+}
+
+entity = {
+	name = "kuat_skb_planet_ignite_entity"
+	cull_radius = 20000
+	default_state = "idle"
+	state = {
+		name = "idle" state_time = 20 looping = yes
+		event = { time = 0.0 particle = "starkiller_split_impact_particle" keep_particle = yes trigger_once = yes }
+	}
+}
+
+entity = {
+	name = "kuat_skb_star_implode_entity"
+	cull_radius = 20000
+	default_state = "idle"
+	state = {
+		name = "idle" state_time = 10 looping = yes
+		event = { time = 0.0 particle = "starkiller_star_implode_particle" keep_particle = yes trigger_once = yes }
+	}
+}
+
+entity = {
+	name = "kuat_skb_star_collapse_entity"
+	cull_radius = 20000
+	default_state = "idle"
+	state = {
+		name = "idle" state_time = 10 looping = no
+		event = { time = 0.0 particle = "starkiller_star_collapse_particle" keep_particle = yes trigger_once = yes sound = { soundeffect = "ship_explosion" } }
+	}
+}
+
+entity = {
+	name = "kuat_skb_aftermath_entity"
+	cull_radius = 20000
+	default_state = "idle"
+	state = {
+		name = "idle" state_time = 20 looping = yes
+		event = { time = 0.0 particle = "starkiller_aftermath_particle" keep_particle = yes trigger_once = yes }
+	}
 }
 
 # entity = { 
@@ -92,11 +247,11 @@ entity = {
 # 	pdxmesh = "locator_mesh"
 # }
 
-#Marget fundation
+#Marget fundation — 替换为克制的猩红瞄准裂隙标记（不再使用缩小版环世界模型）
 entity = {
 	name = "starkiller_market_entity"
-	locator = { name = "wormhole_a" position = { 0 0 0 } rotation = { 0 0 0  } }
-	attach = { "wormhole_a" = "starkiller_ring_world_second_back_ration_entity" }
+	locator = { name = "wormhole_a" position = { 0 0 0 } rotation = { 0 0 0 } }
+	attach = { "wormhole_a" = "kuat_skb_aim_marker_entity" }
 }
 
 #Attack Portal
