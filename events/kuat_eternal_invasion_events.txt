@@ -2062,11 +2062,24 @@ event = {
 								is_same_value = event_target:CHECK_UTS02_LEADER
 							}
 						}
+						AND = {
+							exists = event_target:CHECK_ETERNAL_LEADER
+							exists = event_target:ETERNAL_LEADER
+							event_target:ETERNAL_LEADER = {
+								is_scope_type = species
+								is_same_value = event_target:CHECK_ETERNAL_LEADER
+							}
+						}
 					}
 				}
 				if = {
 					limit = {
 						OR = {
+							NOT = { exists = event_target:ETERNAL_PROUD }
+							NOT = { exists = event_target:ETERNAL_SERIOUS }
+							NOT = { exists = event_target:ETERNAL_ANGRY }
+							NOT = { exists = event_target:ETERNAL_BATTLE }
+							NOT = { exists = event_target:ETERNAL_FAREWELL }
 							AND = {
 								OR = { kuat_is_enable_eternal_origin = yes kuat_is_enable_post_apocalyptic_origin = yes }
 								OR = {
@@ -2085,6 +2098,7 @@ event = {
 									NOT = { exists = event_target:UTS02_GENTLE }
 									NOT = { exists = event_target:UTS02_BROKEN }
 									NOT = { exists = event_target:UTS02_GLITCH }
+									NOT = { exists = event_target:UTS02_SHELL }
 								}
 							}
 						}
@@ -2097,21 +2111,34 @@ event = {
 				limit = {
 					has_global_flag = disable_animal_trigger
 					OR = {
+						NOT = { exists = event_target:ETERNAL_PROUD }
+						NOT = { exists = event_target:ETERNAL_SERIOUS }
+						NOT = { exists = event_target:ETERNAL_ANGRY }
+						NOT = { exists = event_target:ETERNAL_BATTLE }
+						NOT = { exists = event_target:ETERNAL_FAREWELL }
 						AND = {
 							OR = { kuat_is_enable_eternal_origin = yes kuat_is_enable_post_apocalyptic_origin = yes }
 							NOT = { exists = event_target:UTS01_COLD }
 						}
 						AND = {
 							OR = { kuat_is_enable_shadow_origin = yes kuat_is_enable_post_apocalyptic_origin = yes }
-							NOT = { exists = event_target:UTS02_GLITCH }
+							OR = {
+								NOT = { exists = event_target:UTS02_GLITCH }
+								NOT = { exists = event_target:UTS02_SHELL }
+							}
 						}
 					}
 				}
 				kuat_clear_animal_action = { SCOPE = this }
 			}
-			# 若老存档已招募白羊座领袖且仍显示旧换色立绘，顺手刷新为新独立姿态
+			# 若老存档已招募完整复活白羊座领袖且仍显示旧换色立绘，顺手刷新为新独立姿态；
+			# 排除红丸 B 分支仿造白羊座空壳（保留旧换色立绘 kuat02 与双子座镜像反差）
 			every_owned_leader = {
-				limit = { has_leader_flag = kuat_eternal_leader_1 }
+				limit = {
+					has_leader_flag = kuat_eternal_leader_1
+					NOT = { has_leader_flag = kuat_eternal_leader_1_shell }
+					prev = { NOT = { has_country_flag = kuat_post_apocalyptic_Gemini_ennded_B } }
+				}
 				if = {
 					limit = {
 						OR = {
@@ -2119,7 +2146,10 @@ event = {
 							AND = {
 								exists = event_target:CHECK_UTS02_CALM
 								exists = event_target:UTS02_LEADER
-								event_target:UTS02_LEADER = { is_same_value = event_target:CHECK_UTS02_CALM }
+								event_target:UTS02_LEADER = {
+									is_scope_type = species
+									is_same_value = event_target:CHECK_UTS02_CALM
+								}
 							}
 						}
 					}

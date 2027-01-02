@@ -2069,7 +2069,12 @@ create_kuat_eternal_Aries_leader_effects = {
 			freeze_leader_age = yes
 			set_gender = female
 			set_leader_flag = kuat_eternal_leader_1
-			change_leader_portrait = kuat02_calm # 白羊座入队领袖使用新独立姿态沉静立绘
+			# 默认使用独立姿态沉静立绘；若传入 SHELL = yes（红丸碎片不足 B 分支仿造白羊座），则保留旧换色立绘 kuat02 以体现“相似的一朵花”空壳反差
+			change_leader_portrait = kuat02_calm
+			[[SHELL]
+				set_leader_flag = kuat_eternal_leader_1_shell
+				change_leader_portrait = kuat02
+			]
 		}
 	}
 }
@@ -2182,6 +2187,25 @@ kuat_bind_or_create_uts02_variant = {
 	}
 }
 
+kuat_bind_or_create_eternal_variant = {
+	optimize_memory
+	if = {
+		limit = { exists = event_target:CHECK_$TARGET$ }
+		clear_global_event_target = $TARGET$
+		random_galaxy_species = {
+			limit = { is_same_value = event_target:CHECK_$TARGET$ }
+			save_global_event_target_as = $TARGET$
+		}
+	}
+	else = {
+		kuat_kae_create_variant_species = {
+			PORTRAIT = $PORTRAIT$
+			FLAG = $TARGET$
+			TARGET = $TARGET$
+		}
+	}
+}
+
 kuat_generate_animal_action = {
 	optimize_memory
 	if = {
@@ -2221,10 +2245,11 @@ kuat_generate_animal_action = {
 			}
 		}
 		else = { kuat_Uts02_create_faction_species = yes }
-		# 白羊座 3 套额外情绪/动作差分立绘绑定
+		# 白羊座 4 套额外情绪/动作差分立绘绑定（含保留旧换色图 kuat02 作为红丸 B 分支仿造白羊座空壳）
 		kuat_bind_or_create_uts02_variant = { PORTRAIT = kuat02_gentle TARGET = UTS02_GENTLE }
 		kuat_bind_or_create_uts02_variant = { PORTRAIT = kuat02_broken TARGET = UTS02_BROKEN }
 		kuat_bind_or_create_uts02_variant = { PORTRAIT = kuat02_glitch TARGET = UTS02_GLITCH }
+		kuat_bind_or_create_uts02_variant = { PORTRAIT = kuat02 TARGET = UTS02_SHELL }
 	}
 	if = {
 		limit = { exists = event_target:CHECK_ETERNAL_LEADER }
@@ -2235,6 +2260,12 @@ kuat_generate_animal_action = {
 		}
 	}
 	else = { kuat_kae_create_faction_species = yes }
+	# 索伦元帅 5 套剧情情绪/动作差分立绘绑定
+	kuat_bind_or_create_eternal_variant = { PORTRAIT = eternal_center_proud TARGET = ETERNAL_PROUD }
+	kuat_bind_or_create_eternal_variant = { PORTRAIT = eternal_center_serious TARGET = ETERNAL_SERIOUS }
+	kuat_bind_or_create_eternal_variant = { PORTRAIT = eternal_center_angry TARGET = ETERNAL_ANGRY }
+	kuat_bind_or_create_eternal_variant = { PORTRAIT = eternal_center_battle TARGET = ETERNAL_BATTLE }
+	kuat_bind_or_create_eternal_variant = { PORTRAIT = eternal_center_farewell TARGET = ETERNAL_FAREWELL }
 }
 
 kuat_clear_animal_action = {
@@ -2271,16 +2302,31 @@ kuat_clear_animal_action = {
 		clear_global_event_target = UTS02_GENTLE
 		clear_global_event_target = UTS02_BROKEN
 		clear_global_event_target = UTS02_GLITCH
+		clear_global_event_target = UTS02_SHELL
 		# 关闭二次元立绘时，所有白羊座差分立绘统一回退为玩家统治者
 		$SCOPE$ = { ruler = {
 			save_global_event_target_as = UTS02_LEADER
 			save_global_event_target_as = UTS02_GENTLE
 			save_global_event_target_as = UTS02_BROKEN
 			save_global_event_target_as = UTS02_GLITCH
+			save_global_event_target_as = UTS02_SHELL
 		} }
 	}
 	clear_global_event_target = ETERNAL_LEADER
-	$SCOPE$ = { ruler = { save_global_event_target_as = ETERNAL_LEADER } }
+	clear_global_event_target = ETERNAL_PROUD
+	clear_global_event_target = ETERNAL_SERIOUS
+	clear_global_event_target = ETERNAL_ANGRY
+	clear_global_event_target = ETERNAL_BATTLE
+	clear_global_event_target = ETERNAL_FAREWELL
+	# 关闭二次元立绘时，所有索伦元帅差分立绘统一回退为玩家统治者
+	$SCOPE$ = { ruler = {
+		save_global_event_target_as = ETERNAL_LEADER
+		save_global_event_target_as = ETERNAL_PROUD
+		save_global_event_target_as = ETERNAL_SERIOUS
+		save_global_event_target_as = ETERNAL_ANGRY
+		save_global_event_target_as = ETERNAL_BATTLE
+		save_global_event_target_as = ETERNAL_FAREWELL
+	} }
 }
 
 #scope :solar
