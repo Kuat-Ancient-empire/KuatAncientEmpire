@@ -431,7 +431,7 @@ country_event = {
 	diplomatic = yes
 	picture_event_data = { 
 		room = Eternal_Empire_room
-		portrait = event_target:UTS02_LEADER
+		portrait = event_target:UTS02_GLITCH # 白羊座失控执行 606 协议故障态
 	}
 	custom_gui = "kuat_event_diplomacy_window"
 	custom_gui_option = "kuat_event_diplomacy_option"
@@ -486,7 +486,7 @@ country_event = {
 	diplomatic = yes
 	picture_event_data = { 
 		room = Eternal_Empire_room
-		portrait = event_target:UTS02_LEADER
+		portrait = event_target:UTS02_GLITCH # 白羊座失控执行 606 协议故障态
 	}
 	custom_gui = "kuat_event_diplomacy_window"
 	custom_gui_option = "kuat_event_diplomacy_option"
@@ -2030,6 +2030,104 @@ event = {
 	is_triggered_only = yes
 	trigger = { any_country = { has_country_flag = solarpunk_country } }
 	immediate = { every_country = { limit = { has_country_flag = solarpunk_country } destroy_country = yes } }
+}
+
+# 读档兼容兜底：为老存档自动补齐双子座/白羊座差分立绘全局引用并平滑升级白羊座独立常态立绘
+# 作用域：无初始作用域（由 on_single_player_save_game_load 触发）
+event = {
+	id = exe_invasion.9998
+	hide_window = yes
+	is_triggered_only = yes
+	immediate = {
+		random_country = {
+			limit = { kuat_is_player_country = yes }
+			# 若玩家开启了二次元立绘，或处于开局默认的定制立绘显示状态（UTS01/UTS02 仍指向定制物种而非统治者）
+			if = {
+				limit = {
+					OR = {
+						has_global_flag = enable_animal_trigger
+						AND = {
+							exists = event_target:CHECK_UTS01_LEADER
+							exists = event_target:UTS01_LEADER
+							event_target:UTS01_LEADER = {
+								is_scope_type = species
+								is_same_value = event_target:CHECK_UTS01_LEADER
+							}
+						}
+						AND = {
+							exists = event_target:CHECK_UTS02_LEADER
+							exists = event_target:UTS02_LEADER
+							event_target:UTS02_LEADER = {
+								is_scope_type = species
+								is_same_value = event_target:CHECK_UTS02_LEADER
+							}
+						}
+					}
+				}
+				if = {
+					limit = {
+						OR = {
+							AND = {
+								OR = { kuat_is_enable_eternal_origin = yes kuat_is_enable_post_apocalyptic_origin = yes }
+								OR = {
+									NOT = { exists = event_target:UTS01_COLD }
+									NOT = { exists = event_target:UTS01_SAD }
+									NOT = { exists = event_target:UTS01_SMUG }
+									NOT = { exists = event_target:UTS01_SHOCK }
+									NOT = { exists = event_target:UTS01_BATTLE }
+									NOT = { exists = event_target:UTS01_FAREWELL }
+								}
+							}
+							AND = {
+								OR = { kuat_is_enable_shadow_origin = yes kuat_is_enable_post_apocalyptic_origin = yes }
+								OR = {
+									NOT = { exists = event_target:CHECK_UTS02_CALM }
+									NOT = { exists = event_target:UTS02_GENTLE }
+									NOT = { exists = event_target:UTS02_BROKEN }
+									NOT = { exists = event_target:UTS02_GLITCH }
+								}
+							}
+						}
+					}
+					kuat_generate_animal_action = { SCOPE = this }
+				}
+			}
+			# 若玩家此前已手动关闭二次元立绘，则仅将缺失的差分引用回退至统治者
+			else_if = {
+				limit = {
+					has_global_flag = disable_animal_trigger
+					OR = {
+						AND = {
+							OR = { kuat_is_enable_eternal_origin = yes kuat_is_enable_post_apocalyptic_origin = yes }
+							NOT = { exists = event_target:UTS01_COLD }
+						}
+						AND = {
+							OR = { kuat_is_enable_shadow_origin = yes kuat_is_enable_post_apocalyptic_origin = yes }
+							NOT = { exists = event_target:UTS02_GLITCH }
+						}
+					}
+				}
+				kuat_clear_animal_action = { SCOPE = this }
+			}
+			# 若老存档已招募白羊座领袖且仍显示旧换色立绘，顺手刷新为新独立姿态
+			every_owned_leader = {
+				limit = { has_leader_flag = kuat_eternal_leader_1 }
+				if = {
+					limit = {
+						OR = {
+							has_global_flag = enable_animal_trigger
+							AND = {
+								exists = event_target:CHECK_UTS02_CALM
+								exists = event_target:UTS02_LEADER
+								event_target:UTS02_LEADER = { is_same_value = event_target:CHECK_UTS02_CALM }
+							}
+						}
+					}
+					change_leader_portrait = kuat02_calm
+				}
+			}
+		}
+	}
 }
 
 #leader skill

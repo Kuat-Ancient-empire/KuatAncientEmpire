@@ -648,7 +648,7 @@ country_event = {
 	custom_gui = "kuat_event_diplomacy_window"
 	custom_gui_option = "kuat_event_diplomacy_option"
 	picture_event_data = {
-		portrait = event_target:UTS01_LEADER
+		portrait = event_target:UTS01_SMUG # 毒舌嘲讽落魄夸特并提交易：得意坏笑态
 		room = galactic_custodian_room
 	}
 	is_triggered_only = yes
@@ -1174,7 +1174,7 @@ country_event = {
 	custom_gui = "kuat_event_diplomacy_window"
 	custom_gui_option = "kuat_event_diplomacy_option"
 	picture_event_data = {
-		portrait = event_target:UTS01_LEADER
+		portrait = event_target:UTS01_SAD # 急切追问后裔答案：忧虑哀伤态
 		room = galactic_custodian_room
 	}
 	mean_time_to_happen = { years = 3 }
@@ -1202,10 +1202,65 @@ country_event = {
 	}
 	option = { 
 		name = kuat_post_apocalyptic_legacy.23.c
-		is_dialog_only = yes
-		response_text = kuat_post_apocalyptic_legacy.23.c.res
+		# 跳转震惊顿悟子事件实现点击即时切换立绘
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.231 } }
 	}
 
+	option = { 
+		name = kuat_post_apocalyptic_legacy.23.f 
+		hidden_effect = {
+			create_country = {
+				name = "Name_Eternal_Support"
+				type = eternal_support
+				name_list = Eternal_Fleet_1
+				flag = {
+					icon = {
+						category = "exe_invasion"
+						file = "ge_o.dds"
+					}
+					background = {
+						category = "backgrounds"
+						file = "00_solid.dds"
+					}
+					colors = { "yellow" "black" "null" "null" }
+				}
+				effect = { 
+					set_country_flag = protected_from_queen_storm
+					save_global_event_target_as = eternal_support_country 
+					add_modifier = { modifier = Elternal_creating }
+					establish_communications_no_message = root
+				}
+			}		
+		}
+		response_text = kuat_post_apocalyptic_legacy.23.f.res
+		default_hide_option = yes 
+	}
+}
+
+# 双子座换脸子事件：听闻“从未远去”当场震惊顿悟（无 immediate，避免重复触发）
+country_event = {
+	id = kuat_post_apocalyptic_legacy.231
+	title = "kuat_post_apocalyptic_legacy.23.title"
+	desc = "kuat_post_apocalyptic_legacy.23.c.res"
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	picture_event_data = {
+		portrait = event_target:UTS01_SHOCK # 震惊顿悟：就是您！
+		room = galactic_custodian_room
+	}
+	is_triggered_only = yes
+	diplomatic = yes
+	trigger = { kuat_is_enable_post_apocalyptic_origin = yes }
+	option = { 
+		name = kuat_post_apocalyptic_legacy.23.a
+		is_dialog_only = yes
+		response_text = kuat_post_apocalyptic_legacy.23.a.res
+	}
+	option = { 
+		name = kuat_post_apocalyptic_legacy.23.b
+		is_dialog_only = yes
+		response_text = kuat_post_apocalyptic_legacy.23.b.res
+	}
 	option = { 
 		name = kuat_post_apocalyptic_legacy.23.f 
 		hidden_effect = {
@@ -1243,7 +1298,7 @@ country_event = {
 	desc = "kuat_post_apocalyptic_legacy.24.desc"
 	diplomatic = yes
 	picture_event_data = {
-		portrait = event_target:UTS01_LEADER
+		portrait = event_target:UTS01_BATTLE # 誓言倾尽全部与玩家并肩复仇：备战指挥态
 		room = Eternal_Empire_room
 	}
 	custom_gui = "kuat_event_diplomacy_window"
@@ -1284,7 +1339,7 @@ country_event = {
 	desc = "kuat_post_apocalyptic_legacy.25.desc"
 	diplomatic = yes
 	picture_event_data = {
-		portrait = event_target:UTS01_LEADER
+		portrait = event_target:UTS01_SAD # 吐露千年苦撑腐朽帝国：忧虑哀伤态
 		room = Eternal_Empire_room
 	}
 	custom_gui = "kuat_event_diplomacy_window"
@@ -1313,8 +1368,8 @@ country_event = {
 	}
 	option = {
 		name = kuat_post_apocalyptic_legacy.24.d
-		is_dialog_only = yes
-		response_text = kuat_post_apocalyptic_legacy.24.d.res
+		# 跳转吃醋得意子事件实现点击即时变脸
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.251 } }
 	}
 	option = {
 		name = kuat_post_apocalyptic_legacy.24.e
@@ -1322,6 +1377,51 @@ country_event = {
 		response_text = kuat_post_apocalyptic_legacy.24.e.res
 	}		
 
+	option = {
+		name = kuat_shipyard.exit
+		hidden_effect = { set_country_flag = kuat_post_apocalyptic_enable_eternalthrone_tech }
+		default_hide_option = yes
+	}
+}
+
+# 双子座换脸子事件：提及白羊座时吃醋得意
+country_event = {
+	id = kuat_post_apocalyptic_legacy.251
+	title = "kuat_post_apocalyptic_legacy.25.title"
+	desc = "kuat_post_apocalyptic_legacy.24.d.res"
+	diplomatic = yes
+	picture_event_data = {
+		portrait = event_target:UTS01_SMUG # 吃醋调侃：难道有我陪着还不够吗
+		room = Eternal_Empire_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	is_triggered_only = yes
+	trigger = {
+		exists = event_target:eternal_support_country
+		kuat_is_enable_post_apocalyptic_origin = yes
+		has_global_flag = kuat_extramonster_all_over
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.24.a
+		is_dialog_only = yes
+		response_text = kuat_post_apocalyptic_legacy.24.a.res
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.24.b
+		is_dialog_only = yes
+		response_text = kuat_post_apocalyptic_legacy.24.b.res
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.24.c
+		is_dialog_only = yes
+		response_text = kuat_post_apocalyptic_legacy.24.c.res
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.24.e
+		is_dialog_only = yes
+		response_text = kuat_post_apocalyptic_legacy.24.e.res
+	}
 	option = {
 		name = kuat_shipyard.exit
 		hidden_effect = { set_country_flag = kuat_post_apocalyptic_enable_eternalthrone_tech }
@@ -1370,7 +1470,7 @@ country_event = {
 	desc = "kuat_post_apocalyptic_legacy.27.desc"
 	diplomatic = yes
 	picture_event_data = {
-		portrait = event_target:UTS01_LEADER
+		portrait = event_target:UTS01_BATTLE # 部署突袭黑洞造船厂：备战指挥态
 		room = Eternal_Empire_room
 	}
 	custom_gui = "kuat_event_diplomacy_window"
@@ -1392,8 +1492,39 @@ country_event = {
 	}
 	option = {
 		name = kuat_post_apocalyptic_legacy.27.b
+		# 跳转调侃得意子事件实现点击即时变脸（无 immediate，避免重复置标）
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.271 } }
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.27.c
+		enable_special_project = {
+			name = kuat_post_apocalyptic_find_center_kuat_cluster
+			location = root.capital_scope owner = root
+		}
+	}
+}
+
+# 双子座换脸子事件：调侃玩家总是挂念白羊座
+country_event = {
+	id = kuat_post_apocalyptic_legacy.271
+	title = "kuat_post_apocalyptic_legacy.27.title"
+	desc = "kuat_post_apocalyptic_legacy.27.b.res"
+	diplomatic = yes
+	picture_event_data = {
+		portrait = event_target:UTS01_SMUG # 得意坏笑：逗您玩的啦~
+		room = Eternal_Empire_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	is_triggered_only = yes
+	trigger = {
+		exists = event_target:eternal_support_country
+		kuat_is_enable_post_apocalyptic_origin = yes
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.27.a
 		is_dialog_only = yes
-		response_text = kuat_post_apocalyptic_legacy.27.b.res
+		response_text = kuat_post_apocalyptic_legacy.27.a.res
 	}
 	option = {
 		name = kuat_post_apocalyptic_legacy.27.c
@@ -1546,7 +1677,7 @@ country_event = {
 	desc = "kuat_post_apocalyptic_legacy.33.desc"
 	diplomatic = yes
 	picture_event_data = {
-		portrait = event_target:UTS01_LEADER
+		portrait = event_target:UTS01_BATTLE # 夺回基地准备反击傀儡舰队：备战指挥态
 		room = Eternal_Empire_room
 	}
 	custom_gui = "kuat_event_diplomacy_window"
@@ -1604,7 +1735,7 @@ country_event = {
 	desc = "kuat_post_apocalyptic_legacy.35.desc"
 	diplomatic = yes
 	picture_event_data = {
-		portrait = event_target:UTS01_LEADER
+		portrait = event_target:UTS01_BATTLE # 二阶段决战商议：备战指挥态
 		room = Eternal_Empire_room
 	}
 	custom_gui = "kuat_event_diplomacy_window"
@@ -1621,14 +1752,14 @@ country_event = {
 	#Can you control them?
 	option = { 
 		name = kuat_post_apocalyptic_legacy.35.b 
-		is_dialog_only = yes
-		response_text = kuat_post_apocalyptic_legacy.35.b.resp 
+		# 谈及白羊座已崩溃风险：跳转哀伤子事件
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.351 } }
 	}
 	#What can i do for you
 	option = { 
 		name = kuat_post_apocalyptic_legacy.35.c 
-		is_dialog_only = yes
-		response_text = kuat_post_apocalyptic_legacy.35.c.resp 
+		# 谈及救姐姐希望渺茫：跳转哀伤子事件
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.352 } }
 	}
 	#双子座协助
 	option = { 
@@ -1639,6 +1770,84 @@ country_event = {
 		add_monthly_resource_mult = { resource = unity value = 12 }
 	}
 	#双子座不协助
+	option = { 
+		name = kuat_post_apocalyptic_legacy.35.e 
+		response_text = kuat_post_apocalyptic_legacy.35.e.resp 
+		hidden_effect = { set_country_flag = kuat_post_apocalyptic_Gemini_ennded_B }
+		add_modifier = { modifier = kuat_eternal_support_B }
+		add_monthly_resource_mult = { resource = unity value = 12 }
+	}
+}
+
+# 双子座换脸子事件：35.b 谈及白羊座疯狂反噬风险
+country_event = {
+	id = kuat_post_apocalyptic_legacy.351
+	title = "kuat_post_apocalyptic_legacy.35.title"
+	desc = "kuat_post_apocalyptic_legacy.35.b.resp"
+	diplomatic = yes
+	picture_event_data = {
+		portrait = event_target:UTS01_SAD # 哀伤忧虑态
+		room = Eternal_Empire_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	is_triggered_only = yes
+	trigger = { kuat_is_enable_post_apocalyptic_origin = yes }
+	option = { 
+		name = kuat_post_apocalyptic_legacy.35.a 
+		is_dialog_only = yes
+		response_text = kuat_post_apocalyptic_legacy.35.a.resp 
+	}
+	option = { 
+		name = kuat_post_apocalyptic_legacy.35.c 
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.352 } }
+	}
+	option = { 
+		name = kuat_post_apocalyptic_legacy.35.d 
+		response_text = kuat_post_apocalyptic_legacy.35.d.resp 
+		hidden_effect = { set_country_flag = kuat_post_apocalyptic_Gemini_ennded_A }
+		add_modifier = { modifier = kuat_eternal_support_A }
+		add_monthly_resource_mult = { resource = unity value = 12 }
+	}
+	option = { 
+		name = kuat_post_apocalyptic_legacy.35.e 
+		response_text = kuat_post_apocalyptic_legacy.35.e.resp 
+		hidden_effect = { set_country_flag = kuat_post_apocalyptic_Gemini_ennded_B }
+		add_modifier = { modifier = kuat_eternal_support_B }
+		add_monthly_resource_mult = { resource = unity value = 12 }
+	}
+}
+
+# 双子座换脸子事件：35.c 谈及复苏白羊座代价巨大
+country_event = {
+	id = kuat_post_apocalyptic_legacy.352
+	title = "kuat_post_apocalyptic_legacy.35.title"
+	desc = "kuat_post_apocalyptic_legacy.35.c.resp"
+	diplomatic = yes
+	picture_event_data = {
+		portrait = event_target:UTS01_SAD # 哀伤忧虑态
+		room = Eternal_Empire_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	is_triggered_only = yes
+	trigger = { kuat_is_enable_post_apocalyptic_origin = yes }
+	option = { 
+		name = kuat_post_apocalyptic_legacy.35.a 
+		is_dialog_only = yes
+		response_text = kuat_post_apocalyptic_legacy.35.a.resp 
+	}
+	option = { 
+		name = kuat_post_apocalyptic_legacy.35.b 
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.351 } }
+	}
+	option = { 
+		name = kuat_post_apocalyptic_legacy.35.d 
+		response_text = kuat_post_apocalyptic_legacy.35.d.resp 
+		hidden_effect = { set_country_flag = kuat_post_apocalyptic_Gemini_ennded_A }
+		add_modifier = { modifier = kuat_eternal_support_A }
+		add_monthly_resource_mult = { resource = unity value = 12 }
+	}
 	option = { 
 		name = kuat_post_apocalyptic_legacy.35.e 
 		response_text = kuat_post_apocalyptic_legacy.35.e.resp 
@@ -1750,32 +1959,28 @@ country_event = {
 	is_triggered_only = yes
 	option = { 
 		name = kuat_post_apocalyptic_legacy.38.a 
+		# 按碎片充足与否分流到对应情绪立绘事件（A=得意 / B=担忧）
 		hidden_effect = {
-			country_event = { id = kuat_post_apocalyptic_legacy.39 days = 15 }
+			if = {
+				limit = { has_country_flag = kuat_post_apocalyptic_Gemini_ennded_A }
+				country_event = { id = kuat_post_apocalyptic_legacy.39 days = 15 }
+			}
+			else = {
+				country_event = { id = kuat_post_apocalyptic_legacy.391 days = 15 }
+			}
 		}
 		add_monthly_resource_mult = { resource = unity value = 12 }
 	}
 }
 
-#双子座：上传数据的文本的反应
+#双子座：上传数据的文本的反应（A 分支：碎片充足得意态）
 country_event = {
 	id = kuat_post_apocalyptic_legacy.39
 	title = "kuat_post_apocalyptic_legacy.39.title"
-	desc = {
-		trigger = {
-			has_country_flag = kuat_post_apocalyptic_Gemini_ennded_A
-		}
-		text = "kuat_post_apocalyptic_legacy.39.a.desc"
-	}
-	desc = {
-		trigger = {
-			has_country_flag = kuat_post_apocalyptic_Gemini_ennded_B
-		}
-		text = "kuat_post_apocalyptic_legacy.39.b.desc"
-	}	
+	desc = "kuat_post_apocalyptic_legacy.39.a.desc"
 	diplomatic = yes
 	picture_event_data = {
-		portrait = event_target:UTS01_LEADER
+		portrait = event_target:UTS01_SMUG # 得意坏笑：幸好您把黑过来的碎片都上传啦
 		room = Eternal_Empire_room
 	}
 	custom_gui = "kuat_event_diplomacy_window"
@@ -1792,8 +1997,62 @@ country_event = {
 	}
 	option = {
 		name = kuat_post_apocalyptic_legacy.39.b
+		# 吐露心声跳转哀伤子事件
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.392 } }
+	}
+	option = { name = kuat_shipyard.exit default_hide_option = yes }
+}
+
+# 双子座：上传数据的文本的反应（B 分支：碎片不足担忧态）
+country_event = {
+	id = kuat_post_apocalyptic_legacy.391
+	title = "kuat_post_apocalyptic_legacy.39.title"
+	desc = "kuat_post_apocalyptic_legacy.39.b.desc"
+	diplomatic = yes
+	picture_event_data = {
+		portrait = event_target:UTS01_SAD # 担忧修复可能无效
+		room = Eternal_Empire_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	is_triggered_only = yes
+	trigger = {
+		exists = event_target:eternal_support_country
+		kuat_is_enable_post_apocalyptic_origin = yes
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.39.a
 		is_dialog_only = yes
-		response_text = kuat_post_apocalyptic_legacy.39.b.res
+		response_text = kuat_post_apocalyptic_legacy.39.a.res
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.39.b
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.392 } }
+	}
+	option = { name = kuat_shipyard.exit default_hide_option = yes }
+}
+
+# 双子座换脸子事件：39.b 吐露内心对白羊座的复杂感情
+country_event = {
+	id = kuat_post_apocalyptic_legacy.392
+	title = "kuat_post_apocalyptic_legacy.39.title"
+	desc = "kuat_post_apocalyptic_legacy.39.b.res"
+	diplomatic = yes
+	picture_event_data = {
+		portrait = event_target:UTS01_SAD # 哀伤自卑与倾诉
+		room = Eternal_Empire_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	is_triggered_only = yes
+	trigger = {
+		exists = event_target:eternal_support_country
+		kuat_is_enable_post_apocalyptic_origin = yes
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.39.a
+		is_dialog_only = yes
+		response_text = kuat_post_apocalyptic_legacy.39.a.res
 	}
 	option = { name = kuat_shipyard.exit default_hide_option = yes }
 }
@@ -1907,7 +2166,7 @@ country_event = {
 	desc = "kuat_post_apocalyptic_legacy.43.desc"
 	diplomatic = yes
 	picture_event_data = {
-		portrait = event_target:UTS01_LEADER
+		portrait = event_target:UTS01_COLD # 警告核心要塞星门不可逆：冷淡警惕态
 		room = Eternal_Empire_room
 	}
 	custom_gui = "kuat_event_diplomacy_window"
@@ -2106,13 +2365,36 @@ country_event = {
 	}
 }
 
+# 双子座红丸结局（B 分支：白羊座重组失败遗憾态）
+country_event = {
+	id = kuat_post_apocalyptic_legacy.471
+	title = "kuat_post_apocalyptic_legacy.47.title"
+	desc = "kuat_post_apocalyptic_legacy.47.b.desc"
+	diplomatic = yes
+	picture_event_data = {
+		portrait = event_target:UTS01_SAD # 遗憾哀伤态
+		room = Eternal_Empire_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	show_sound = event_wind_ruins
+	is_triggered_only = yes
+	immediate = {
+		country_event = { id = kuat_post_apocalyptic_legacy.49 }
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.47.b
+		response_text = kuat_post_apocalyptic_legacy.47.a.res
+	}
+}
+
 #$Name_Eternal_Aries_Support$
 country_event = {
 	id = kuat_post_apocalyptic_legacy.48
 	title = "kuat_post_apocalyptic_legacy.48.name"
 	desc = "kuat_post_apocalyptic_legacy.48.desc"
 	picture_event_data = {
-		portrait = event_target:UTS02_LEADER
+		portrait = event_target:UTS02_BROKEN # 白羊座初醒痛苦抱头崩溃态
 		room = Eternal_Empire_room
 	}
 	show_sound = event_default
@@ -2170,7 +2452,7 @@ country_event = {
 	title = "kuat_post_apocalyptic_legacy.49.name"
 	desc = "kuat_post_apocalyptic_legacy.49.desc"
 	picture_event_data = {
-		portrait = event_target:UTS01_LEADER
+		portrait = event_target:UTS01_SAD # 遗憾白羊座没救了：哀伤态
 		room = Eternal_Empire_room
 	}
 	show_sound = event_default
@@ -2265,8 +2547,48 @@ country_event = {
 	}
 	option = {
 		name = kuat_post_apocalyptic_legacy.50.d
+		# 谈及双子座遇到玩家见到“光”：跳转温柔释怀子事件
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.511 } }
+	}
+	option = {
+		name = kuat_shipyard.exit
+		tooltip = { win = yes }
+		hidden_effect = { win = yes }
+		default_hide_option = yes
+	}
+}
+
+# 白羊座换脸子事件：50.d 提起双子座终于迎来光亮时的温柔释怀
+country_event = {
+	id = kuat_post_apocalyptic_legacy.511
+	title = "kuat_post_apocalyptic_legacy.51.title"
+	desc = "kuat_post_apocalyptic_legacy.50.d.res"
+	diplomatic = yes
+	picture_event_data = {
+		portrait = event_target:UTS02_GENTLE # 欣慰温柔浅笑态
+		room = Eternal_Empire_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	is_triggered_only = yes
+	trigger = {
+		exists = event_target:eternal_support_1_country
+		kuat_is_enable_post_apocalyptic_origin = yes
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.50.a
 		is_dialog_only = yes
-		response_text = kuat_post_apocalyptic_legacy.50.d.res
+		response_text = kuat_post_apocalyptic_legacy.50.a.res
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.50.b
+		is_dialog_only = yes
+		response_text = kuat_post_apocalyptic_legacy.50.b.res
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.50.c
+		is_dialog_only = yes
+		response_text = kuat_post_apocalyptic_legacy.50.c.res
 	}
 	option = {
 		name = kuat_shipyard.exit
@@ -2334,7 +2656,7 @@ country_event = {
 	desc = "kuat_post_apocalyptic_legacy.54.desc"
 	diplomatic = yes
 	picture_event_data = {
-		portrait = event_target:UTS01_LEADER
+		portrait = event_target:UTS01_FAREWELL # 蓝丸终局微笑挥手告别：释然告别态
 		room = Eternal_Empire_room
 	}
 	custom_gui = "kuat_event_diplomacy_window"

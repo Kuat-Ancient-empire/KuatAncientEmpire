@@ -2069,7 +2069,7 @@ create_kuat_eternal_Aries_leader_effects = {
 			freeze_leader_age = yes
 			set_gender = female
 			set_leader_flag = kuat_eternal_leader_1
-			change_leader_portrait = kuat02
+			change_leader_portrait = kuat02_calm # 白羊座入队领袖使用新独立姿态沉静立绘
 		}
 	}
 }
@@ -2143,6 +2143,45 @@ kuat_destroy_colony = {
 	remove_carrier_flag = ruins_planet
 }
 
+# 绑定或创建单个立绘差分全局目标（辅助减少重复代码）
+kuat_bind_or_create_uts01_variant = {
+	optimize_memory
+	if = {
+		limit = { exists = event_target:CHECK_$TARGET$ }
+		clear_global_event_target = $TARGET$
+		random_galaxy_species = {
+			limit = { is_same_value = event_target:CHECK_$TARGET$ }
+			save_global_event_target_as = $TARGET$
+		}
+	}
+	else = {
+		kuat_Uts01_create_variant_species = {
+			PORTRAIT = $PORTRAIT$
+			FLAG = $TARGET$
+			TARGET = $TARGET$
+		}
+	}
+}
+
+kuat_bind_or_create_uts02_variant = {
+	optimize_memory
+	if = {
+		limit = { exists = event_target:CHECK_$TARGET$ }
+		clear_global_event_target = $TARGET$
+		random_galaxy_species = {
+			limit = { is_same_value = event_target:CHECK_$TARGET$ }
+			save_global_event_target_as = $TARGET$
+		}
+	}
+	else = {
+		kuat_Uts02_create_variant_species = {
+			PORTRAIT = $PORTRAIT$
+			FLAG = $TARGET$
+			TARGET = $TARGET$
+		}
+	}
+}
+
 kuat_generate_animal_action = {
 	optimize_memory
 	if = {
@@ -2159,21 +2198,33 @@ kuat_generate_animal_action = {
 			}
 		}
 		else = { kuat_Uts01_create_faction_species = yes }
+		# 双子座 6 套剧情情绪/动作差分立绘绑定
+		kuat_bind_or_create_uts01_variant = { PORTRAIT = kuat01_cold TARGET = UTS01_COLD }
+		kuat_bind_or_create_uts01_variant = { PORTRAIT = kuat01_sad TARGET = UTS01_SAD }
+		kuat_bind_or_create_uts01_variant = { PORTRAIT = kuat01_smug TARGET = UTS01_SMUG }
+		kuat_bind_or_create_uts01_variant = { PORTRAIT = kuat01_shock TARGET = UTS01_SHOCK }
+		kuat_bind_or_create_uts01_variant = { PORTRAIT = kuat01_battle TARGET = UTS01_BATTLE }
+		kuat_bind_or_create_uts01_variant = { PORTRAIT = kuat01_farewell TARGET = UTS01_FAREWELL }
 	}
 	if = {
 		limit = { $SCOPE$ = { OR = {
 			kuat_is_enable_shadow_origin = yes
 			kuat_is_enable_post_apocalyptic_origin = yes
 		} } }
+		# 以 CHECK_UTS02_CALM 判断是否已升级至独立姿态白羊座，确保老存档平滑升级
 		if = {
-			limit = { exists = event_target:CHECK_UTS02_LEADER }
+			limit = { exists = event_target:CHECK_UTS02_CALM }
 			clear_global_event_target = UTS02_LEADER
 			random_galaxy_species = {
-				limit = { is_same_value = event_target:CHECK_UTS02_LEADER }
+				limit = { is_same_value = event_target:CHECK_UTS02_CALM }
 				save_global_event_target_as = UTS02_LEADER
 			}
 		}
 		else = { kuat_Uts02_create_faction_species = yes }
+		# 白羊座 3 套额外情绪/动作差分立绘绑定
+		kuat_bind_or_create_uts02_variant = { PORTRAIT = kuat02_gentle TARGET = UTS02_GENTLE }
+		kuat_bind_or_create_uts02_variant = { PORTRAIT = kuat02_broken TARGET = UTS02_BROKEN }
+		kuat_bind_or_create_uts02_variant = { PORTRAIT = kuat02_glitch TARGET = UTS02_GLITCH }
 	}
 	if = {
 		limit = { exists = event_target:CHECK_ETERNAL_LEADER }
@@ -2194,7 +2245,22 @@ kuat_clear_animal_action = {
 			kuat_is_enable_post_apocalyptic_origin = yes
 		} } }
 		clear_global_event_target = UTS01_LEADER
-		$SCOPE$ = { ruler = { save_global_event_target_as = UTS01_LEADER } }
+		clear_global_event_target = UTS01_COLD
+		clear_global_event_target = UTS01_SAD
+		clear_global_event_target = UTS01_SMUG
+		clear_global_event_target = UTS01_SHOCK
+		clear_global_event_target = UTS01_BATTLE
+		clear_global_event_target = UTS01_FAREWELL
+		# 关闭二次元立绘时，所有双子座差分立绘统一回退为玩家统治者
+		$SCOPE$ = { ruler = {
+			save_global_event_target_as = UTS01_LEADER
+			save_global_event_target_as = UTS01_COLD
+			save_global_event_target_as = UTS01_SAD
+			save_global_event_target_as = UTS01_SMUG
+			save_global_event_target_as = UTS01_SHOCK
+			save_global_event_target_as = UTS01_BATTLE
+			save_global_event_target_as = UTS01_FAREWELL
+		} }
 	}
 	if = {
 		limit = { $SCOPE$ = { OR = {
@@ -2202,7 +2268,16 @@ kuat_clear_animal_action = {
 			kuat_is_enable_post_apocalyptic_origin = yes
 		} } }
 		clear_global_event_target = UTS02_LEADER
-		$SCOPE$ = { ruler = { save_global_event_target_as = UTS02_LEADER } }
+		clear_global_event_target = UTS02_GENTLE
+		clear_global_event_target = UTS02_BROKEN
+		clear_global_event_target = UTS02_GLITCH
+		# 关闭二次元立绘时，所有白羊座差分立绘统一回退为玩家统治者
+		$SCOPE$ = { ruler = {
+			save_global_event_target_as = UTS02_LEADER
+			save_global_event_target_as = UTS02_GENTLE
+			save_global_event_target_as = UTS02_BROKEN
+			save_global_event_target_as = UTS02_GLITCH
+		} }
 	}
 	clear_global_event_target = ETERNAL_LEADER
 	$SCOPE$ = { ruler = { save_global_event_target_as = ETERNAL_LEADER } }

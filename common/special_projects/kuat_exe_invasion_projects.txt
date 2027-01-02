@@ -735,7 +735,18 @@ special_project = {
 	tech_department = engineering_technology
 	icon = "gfx/interface/icons/situation_log/situation_log_kuat_quest.dds"
 	event_scope = planet_event
-	on_success = { from = { country_event = { id = kuat_post_apocalyptic_legacy.47 } } }
+	# 按二阶段是否收集齐白羊座意识碎片分流至对应情绪立绘事件（A=微笑成功 / B=哀伤遗憾）
+	on_success = {
+		from = {
+			if = {
+				limit = { has_country_flag = kuat_post_apocalyptic_Gemini_ennded_A }
+				country_event = { id = kuat_post_apocalyptic_legacy.47 }
+			}
+			else = {
+				country_event = { id = kuat_post_apocalyptic_legacy.471 }
+			}
+		}
+	}
 	on_fail = { }
 	situation_log_category = Kuat_Event_Crisis
 }
