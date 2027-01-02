@@ -12,14 +12,23 @@ country_event = {
 	custom_gui_option = "kuat_event_diplomacy_option"
 	is_triggered_only = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
+	immediate = {
+		change_variable = { which = eternal_bornus_var value = 150 }
+		# 开局即启动监视者怀疑度常驻局势，初始置于稳态区间 30（贯穿启示录至终局）
+		if = {
+			limit = { kuat_is_enable_apocalyptic_origin = yes }
+			set_variable = { which = kuat_watcher_suspicion value = 30 }
+			set_variable = { which = kuat_watcher_legacy_awakened value = 0 }
+			start_situation = { type = situation_apocalyptic_watcher_suspicion target = this }
+		}
+	}
 	option = {
 		name = kuat_diplomatic.1.a
 		response_text = kuat_diplomatic.1.a.res
 	}
 }
 
-#奇怪信号，汇报
+# 启示录起源：避难所 1 汇报（双面谍战：如实上交 vs 截留伪造）
 country_event = {
 	id = kuat_diplomatic.2
 	title = "kuat_diplomatic.2.title"
@@ -33,14 +42,43 @@ country_event = {
 	custom_gui_option = "kuat_event_diplomacy_option"
 	is_triggered_only = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
 	option = {
 		name = kuat_diplomatic.2.a
+		custom_tooltip = kuat_diplomatic.submit_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 150 }
+			kuat_change_watcher_suspicion = { AMOUNT = -10 }
+			add_monthly_resource_mult = { resource = physics_research value = 2 min = 150 max = 2500 }
+		}
 		response_text = kuat_diplomatic.2.a.res
+	}
+	option = {
+		name = kuat_diplomatic.2.b
+		custom_tooltip = kuat_diplomatic.withhold_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 40 }
+			kuat_change_watcher_suspicion = { AMOUNT = 20 }
+			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
+			add_monthly_resource_mult = { resource = unity value = 4 min = 250 max = 4000 }
+			add_monthly_resource_mult = { resource = society_research value = 3 min = 200 max = 3500 }
+		}
+		response_text = kuat_diplomatic.2.b.res
+	}
+	after = {
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 75 } NOT = { has_country_flag = kuat_watcher_alarm_fired } }
+				country_event = { id = kuat_diplomatic.31 days = 5 }
+			}
+			else_if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				country_event = { id = kuat_diplomatic.30 days = 5 }
+			}
+		}
 	}
 }
 
-#奇怪信号，汇报
+# 启示录起源：避难所 2 汇报（双面谍战：如实上交 vs 截留伪造）
 country_event = {
 	id = kuat_diplomatic.3
 	title = "kuat_diplomatic.3.title"
@@ -54,14 +92,43 @@ country_event = {
 	custom_gui_option = "kuat_event_diplomacy_option"
 	is_triggered_only = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
 	option = {
 		name = kuat_diplomatic.3.a
+		custom_tooltip = kuat_diplomatic.submit_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 150 }
+			kuat_change_watcher_suspicion = { AMOUNT = -10 }
+			add_monthly_resource_mult = { resource = engineering_research value = 2 min = 150 max = 2500 }
+		}
 		response_text = kuat_diplomatic.3.a.res
+	}
+	option = {
+		name = kuat_diplomatic.3.b
+		custom_tooltip = kuat_diplomatic.withhold_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 40 }
+			kuat_change_watcher_suspicion = { AMOUNT = 20 }
+			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
+			add_monthly_resource_mult = { resource = unity value = 4 min = 250 max = 4000 }
+			add_monthly_resource_mult = { resource = physics_research value = 3 min = 200 max = 3500 }
+		}
+		response_text = kuat_diplomatic.3.b.res
+	}
+	after = {
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 75 } NOT = { has_country_flag = kuat_watcher_alarm_fired } }
+				country_event = { id = kuat_diplomatic.31 days = 5 }
+			}
+			else_if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				country_event = { id = kuat_diplomatic.30 days = 5 }
+			}
+		}
 	}
 }
 
-#奇怪信号，汇报
+# 启示录起源：避难所 3 汇报（双面谍战：如实上交 vs 截留伪造）
 country_event = {
 	id = kuat_diplomatic.4
 	title = "kuat_diplomatic.4.title"
@@ -75,10 +142,39 @@ country_event = {
 	custom_gui_option = "kuat_event_diplomacy_option"
 	is_triggered_only = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
 	option = {
 		name = kuat_diplomatic.4.a
+		custom_tooltip = kuat_diplomatic.submit_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 150 }
+			kuat_change_watcher_suspicion = { AMOUNT = -10 }
+			add_monthly_resource_mult = { resource = society_research value = 2 min = 150 max = 2500 }
+		}
 		response_text = kuat_diplomatic.4.a.res
+	}
+	option = {
+		name = kuat_diplomatic.4.b
+		custom_tooltip = kuat_diplomatic.withhold_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 40 }
+			kuat_change_watcher_suspicion = { AMOUNT = 20 }
+			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
+			add_monthly_resource_mult = { resource = unity value = 4 min = 300 max = 4500 }
+			add_monthly_resource_mult = { resource = engineering_research value = 3 min = 200 max = 3500 }
+		}
+		response_text = kuat_diplomatic.4.b.res
+	}
+	after = {
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 75 } NOT = { has_country_flag = kuat_watcher_alarm_fired } }
+				country_event = { id = kuat_diplomatic.31 days = 5 }
+			}
+			else_if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				country_event = { id = kuat_diplomatic.30 days = 5 }
+			}
+		}
 	}
 }
 
@@ -166,7 +262,7 @@ country_event = {
 	}
 }
 
-#奇怪信号，汇报
+# 启示录起源：A 要塞汇报（双面谍战：交出先祖堡垒图纸 vs 私藏截留）
 country_event = {
 	id = kuat_diplomatic.9
 	title = "kuat_diplomatic.9.title"
@@ -180,14 +276,43 @@ country_event = {
 	custom_gui_option = "kuat_event_diplomacy_option"
 	is_triggered_only = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
 	option = {
 		name = kuat_diplomatic.9.a
+		custom_tooltip = kuat_diplomatic.submit_major_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 200 }
+			kuat_change_watcher_suspicion = { AMOUNT = -10 }
+			add_resource = { alloys = 500 }
+		}
 		response_text = kuat_diplomatic.9.a.res
+	}
+	option = {
+		name = kuat_diplomatic.9.b
+		custom_tooltip = kuat_diplomatic.withhold_major_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 50 }
+			kuat_change_watcher_suspicion = { AMOUNT = 25 }
+			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
+			add_monthly_resource_mult = { resource = engineering_research value = 5 min = 400 max = 6000 }
+			add_monthly_resource_mult = { resource = unity value = 5 min = 350 max = 5000 }
+		}
+		response_text = kuat_diplomatic.9.b.res
+	}
+	after = {
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 75 } NOT = { has_country_flag = kuat_watcher_alarm_fired } }
+				country_event = { id = kuat_diplomatic.31 days = 5 }
+			}
+			else_if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				country_event = { id = kuat_diplomatic.30 days = 5 }
+			}
+		}
 	}
 }
 
-#奇怪信号，汇报
+# 启示录起源：B 要塞汇报（双面谍战：上交秘密研究 vs 暗中截留）
 country_event = {
 	id = kuat_diplomatic.10
 	title = "kuat_diplomatic.10.title"
@@ -201,14 +326,43 @@ country_event = {
 	custom_gui_option = "kuat_event_diplomacy_option"
 	is_triggered_only = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
 	option = {
 		name = kuat_diplomatic.10.a
+		custom_tooltip = kuat_diplomatic.submit_major_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 200 }
+			kuat_change_watcher_suspicion = { AMOUNT = -10 }
+			add_resource = { energy = 1000 }
+		}
 		response_text = kuat_diplomatic.10.a.res
+	}
+	option = {
+		name = kuat_diplomatic.10.b
+		custom_tooltip = kuat_diplomatic.withhold_major_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 50 }
+			kuat_change_watcher_suspicion = { AMOUNT = 25 }
+			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
+			add_monthly_resource_mult = { resource = physics_research value = 5 min = 400 max = 6000 }
+			add_monthly_resource_mult = { resource = society_research value = 4 min = 300 max = 5000 }
+		}
+		response_text = kuat_diplomatic.10.b.res
+	}
+	after = {
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 75 } NOT = { has_country_flag = kuat_watcher_alarm_fired } }
+				country_event = { id = kuat_diplomatic.31 days = 5 }
+			}
+			else_if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				country_event = { id = kuat_diplomatic.30 days = 5 }
+			}
+		}
 	}
 }
 
-#奇怪信号，汇报
+# 启示录起源：C 要塞汇报（双面谍战：上交全部遗产 vs 篡改清单藏匿）
 country_event = {
 	id = kuat_diplomatic.11
 	title = "kuat_diplomatic.11.title"
@@ -222,14 +376,43 @@ country_event = {
 	custom_gui_option = "kuat_event_diplomacy_option"
 	is_triggered_only = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
 	option = {
 		name = kuat_diplomatic.11.a
+		custom_tooltip = kuat_diplomatic.submit_major_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 200 }
+			kuat_change_watcher_suspicion = { AMOUNT = -10 }
+			add_resource = { alloys = 800 }
+		}
 		response_text = kuat_diplomatic.11.a.res
+	}
+	option = {
+		name = kuat_diplomatic.11.b
+		custom_tooltip = kuat_diplomatic.withhold_major_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 50 }
+			kuat_change_watcher_suspicion = { AMOUNT = 25 }
+			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
+			add_resource = { alloys = 1200 }
+			add_monthly_resource_mult = { resource = unity value = 5 min = 400 max = 6000 }
+		}
+		response_text = kuat_diplomatic.11.b.res
+	}
+	after = {
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 75 } NOT = { has_country_flag = kuat_watcher_alarm_fired } }
+				country_event = { id = kuat_diplomatic.31 days = 5 }
+			}
+			else_if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				country_event = { id = kuat_diplomatic.30 days = 5 }
+			}
+		}
 	}
 }
 
-#奇怪信号，汇报
+# 启示录起源：漩涡设施汇报（双面谍战：服从迎战 vs 暗留后手）
 country_event = {
 	id = kuat_diplomatic.12
 	title = "kuat_diplomatic.12.title"
@@ -243,14 +426,43 @@ country_event = {
 	custom_gui_option = "kuat_event_diplomacy_option"
 	is_triggered_only = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
 	option = {
 		name = kuat_diplomatic.12.a
+		custom_tooltip = kuat_diplomatic.submit_major_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 200 }
+			kuat_change_watcher_suspicion = { AMOUNT = -10 }
+			add_resource = { energy = 1500 }
+		}
 		response_text = kuat_diplomatic.12.a.res
+	}
+	option = {
+		name = kuat_diplomatic.12.b
+		custom_tooltip = kuat_diplomatic.withhold_major_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 50 }
+			kuat_change_watcher_suspicion = { AMOUNT = 25 }
+			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
+			add_monthly_resource_mult = { resource = physics_research value = 5 min = 500 max = 8000 }
+			add_monthly_resource_mult = { resource = engineering_research value = 5 min = 500 max = 8000 }
+		}
+		response_text = kuat_diplomatic.12.b.res
+	}
+	after = {
+		hidden_effect = {
+			if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 75 } NOT = { has_country_flag = kuat_watcher_alarm_fired } }
+				country_event = { id = kuat_diplomatic.31 days = 5 }
+			}
+			else_if = {
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				country_event = { id = kuat_diplomatic.30 days = 5 }
+			}
+		}
 	}
 }
 
-#弑星者基地_文案改动，支持监视者路线
+# 启示录起源：D 要塞 / 弑星者基地引子汇报（结算进入契约盘点）
 country_event = {
 	id = kuat_diplomatic.13
 	title = "kuat_diplomatic.13.title"
@@ -264,10 +476,40 @@ country_event = {
 	custom_gui_option = "kuat_event_diplomacy_option"
 	is_triggered_only = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
 	option = {
 		name = kuat_diplomatic.13.a
+		custom_tooltip = kuat_diplomatic.submit_major_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 200 }
+			kuat_change_watcher_suspicion = { AMOUNT = -10 }
+		}
 		response_text = kuat_diplomatic.13.a.res
+	}
+	option = {
+		name = kuat_diplomatic.13.b
+		custom_tooltip = kuat_diplomatic.withhold_major_tt
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = 50 }
+			kuat_change_watcher_suspicion = { AMOUNT = 25 }
+			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
+			add_monthly_resource_mult = { resource = unity value = 6 min = 500 max = 8000 }
+		}
+		response_text = kuat_diplomatic.13.b.res
+	}
+	after = {
+		hidden_effect = {
+			# 若玩家一路毫无保留、怀疑度极低且毫无觉醒底牌，监护方判定已无威胁与留存价值，直接动用弑星者基地实施全图清洗
+			if = {
+				limit = {
+					check_variable = { which = kuat_watcher_suspicion value <= 15 }
+					check_variable = { which = kuat_watcher_legacy_awakened value < 1 }
+				}
+				country_event = { id = kuat_diplomatic.33 days = 5 }
+			}
+			else = {
+				country_event = { id = kuat_diplomatic.32 days = 3 }
+			}
+		}
 	}
 }
 
@@ -288,6 +530,7 @@ country_event = {
 	trigger = { kuat_is_player_country = yes }
 	immediate = {
 		change_variable = { which = eternal_bornus_var value = 150 }
+		kuat_change_watcher_suspicion = { AMOUNT = 10 }
 		random_system = {
 			limit = { has_star_flag = myst_system_5 }
 			if = {
@@ -356,7 +599,10 @@ country_event = {
 	custom_gui_option = "kuat_event_diplomacy_option"
 	is_triggered_only = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
+	immediate = {
+		change_variable = { which = eternal_bornus_var value = 150 }
+		kuat_change_watcher_suspicion = { AMOUNT = 5 }
+	}
 	option = {
 		name = kuat_diplomatic.15.a
 		response_text = kuat_diplomatic.15.a.res
@@ -378,7 +624,10 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
+	immediate = {
+		change_variable = { which = eternal_bornus_var value = 150 }
+		kuat_change_watcher_suspicion = { AMOUNT = 15 }
+	}
 	option = {
 		name = kuat_diplomatic.16.a
 		response_text = kuat_diplomatic.16.a.res
@@ -400,7 +649,10 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
+	immediate = {
+		change_variable = { which = eternal_bornus_var value = 150 }
+		kuat_change_watcher_suspicion = { AMOUNT = 10 }
+	}
 	option = {
 		name = kuat_diplomatic.17.a
 		response_text = kuat_diplomatic.17.a.res
@@ -422,7 +674,10 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
+	immediate = {
+		change_variable = { which = eternal_bornus_var value = 150 }
+		kuat_end_watcher_suspicion_situation = yes
+	}
 	option = {
 		name = kuat_diplomatic.18.a
 		response_text = kuat_diplomatic.18.a.res
@@ -459,10 +714,17 @@ country_event = {
 	is_triggered_only = yes
 	fire_only_once = yes
 	trigger = { kuat_is_player_country = yes }
-	immediate = { change_variable = { which = eternal_bornus_var value = 150 } }
+	immediate = {
+		change_variable = { which = eternal_bornus_var value = 150 }
+		kuat_change_watcher_suspicion = { AMOUNT = 20 }
+	}
 	option = {
 		name = kuat_diplomatic.19.a
 		response_text = kuat_diplomatic.19.a.res
+		hidden_effect = {
+			# 独立反抗路线收尾：拒绝夸特并再次战胜永恒舰队后，进入契约解除/孤途誓约结算
+			country_event = { id = kuat_diplomatic.35 days = 5 }
+		}
 	}
 }
 
@@ -489,4 +751,409 @@ country_event = {
 		}
 	}
 	option = { name = kuat_shipyard.exit default_hide_option = yes }
+}
+
+# === 启示录起源：监视者怀疑度动态事件与阶段盘点 ===
+# 怀疑度 >= 50：监护方突击审计（可花信用点/能量疏通，或硬扛减速惩罚）
+country_event = {
+	id = kuat_diplomatic.30
+	title = kuat_diplomatic.30.title
+	desc = kuat_diplomatic.30.desc
+	diplomatic = yes
+	picture_event_data = {
+		portrait = root.ruler
+		room = galactic_custodian_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { kuat_is_enable_apocalyptic_origin = yes }
+	immediate = { set_country_flag = kuat_watcher_audit_fired }
+	option = {
+		name = kuat_diplomatic.30.a
+		custom_tooltip = kuat_diplomatic.30.a.tt
+		allow = { check_variable = { which = eternal_bornus_var value >= 350 } }
+		hidden_effect = {
+			change_variable = { which = eternal_bornus_var value = -350 }
+			kuat_change_watcher_suspicion = { AMOUNT = -25 }
+		}
+		response_text = kuat_diplomatic.30.a.res
+	}
+	option = {
+		name = kuat_diplomatic.30.b
+		custom_tooltip = kuat_diplomatic.30.b.tt
+		allow = { has_resource = { type = energy amount >= 6000 } }
+		add_resource = { energy = -6000 }
+		hidden_effect = {
+			kuat_change_watcher_suspicion = { AMOUNT = -20 }
+		}
+		response_text = kuat_diplomatic.30.b.res
+	}
+	option = {
+		name = kuat_diplomatic.30.c
+		custom_tooltip = kuat_diplomatic.30.c.tt
+		add_modifier = { modifier = kuat_mod_watcher_audit_penalty years = 15 }
+		hidden_effect = {
+			kuat_change_watcher_suspicion = { AMOUNT = 20 }
+		}
+		response_text = kuat_diplomatic.30.c.res
+	}
+}
+
+# 怀疑度 >= 75：监视者清算警报（扣除部分信用点，但激发断链遗民增益）
+country_event = {
+	id = kuat_diplomatic.31
+	title = kuat_diplomatic.31.title
+	desc = kuat_diplomatic.31.desc
+	diplomatic = yes
+	picture_event_data = {
+		portrait = root.ruler
+		room = galactic_custodian_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { kuat_is_enable_apocalyptic_origin = yes }
+	immediate = {
+		set_country_flag = kuat_watcher_alarm_fired
+		change_variable = { which = eternal_bornus_var value = -350 }
+		if = { limit = { check_variable = { which = eternal_bornus_var value < 0 } } set_variable = { which = eternal_bornus_var value = 0 } }
+	}
+	option = {
+		name = kuat_diplomatic.31.a
+		custom_tooltip = kuat_diplomatic.31.a.tt
+		add_modifier = { modifier = kuat_mod_watcher_unchained years = 20 }
+		add_monthly_resource_mult = { resource = unity value = 6 min = 400 max = 8000 }
+		response_text = kuat_diplomatic.31.a.res
+	}
+}
+
+# D 要塞汇报后的阶段盘点：按遗民觉醒度给出三档截然不同的结语
+country_event = {
+	id = kuat_diplomatic.32
+	title = kuat_diplomatic.32.title
+	desc = {
+		trigger = { check_variable = { which = kuat_watcher_legacy_awakened value >= 3 } }
+		text = kuat_diplomatic.32.desc.awakened
+	}
+	desc = {
+		trigger = {
+			check_variable = { which = kuat_watcher_legacy_awakened value >= 1 }
+			check_variable = { which = kuat_watcher_legacy_awakened value < 3 }
+		}
+		text = kuat_diplomatic.32.desc.balanced
+	}
+	desc = {
+		trigger = { check_variable = { which = kuat_watcher_legacy_awakened value < 1 } }
+		text = kuat_diplomatic.32.desc.loyal
+	}
+	diplomatic = yes
+	picture_event_data = {
+		portrait = root.ruler
+		room = galactic_custodian_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { kuat_is_enable_apocalyptic_origin = yes }
+	option = {
+		name = kuat_diplomatic.32.a
+		trigger = { check_variable = { which = kuat_watcher_legacy_awakened value >= 3 } }
+		add_modifier = { modifier = kuat_mod_watcher_unchained years = 25 }
+		add_monthly_resource_mult = { resource = physics_research value = 6 min = 600 max = 10000 }
+		add_monthly_resource_mult = { resource = engineering_research value = 6 min = 600 max = 10000 }
+	}
+	option = {
+		name = kuat_diplomatic.32.b
+		trigger = {
+			check_variable = { which = kuat_watcher_legacy_awakened value >= 1 }
+			check_variable = { which = kuat_watcher_legacy_awakened value < 3 }
+		}
+		hidden_effect = { change_variable = { which = eternal_bornus_var value = 150 } }
+		add_monthly_resource_mult = { resource = unity value = 5 min = 400 max = 6000 }
+		add_resource = { alloys = 1000 }
+	}
+	option = {
+		name = kuat_diplomatic.32.c
+		trigger = { check_variable = { which = kuat_watcher_legacy_awakened value < 1 } }
+		hidden_effect = { change_variable = { which = eternal_bornus_var value = 300 } }
+		add_resource = { alloys = 1500 energy = 2000 }
+	}
+}
+
+# 怀疑度极低且无任何觉醒底牌：监护方直接动用弑星者基地发射毁灭光束（播放同款开火音效并引向全图毁灭）
+country_event = {
+	id = kuat_diplomatic.33
+	title = kuat_diplomatic.33.title
+	desc = kuat_diplomatic.33.desc
+	diplomatic = yes
+	picture_event_data = {
+		portrait = root.ruler
+		room = galactic_custodian_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	show_sound = event_yellow_alert
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { kuat_is_enable_apocalyptic_origin = yes }
+	immediate = { kuat_end_watcher_suspicion_situation = yes }
+	option = {
+		name = kuat_diplomatic.33.a
+		response_text = kuat_diplomatic.33.a.res
+		if = {
+			limit = { exists = event_target:starkillerbase_location }
+			play_sound = {
+				sound = swfo_starkillerbase_fire
+				location = event_target:starkillerbase_location
+			}
+		}
+		else = {
+			play_sound = {
+				sound = swfo_starkillerbase_fire
+				location = root.capital_scope
+			}
+		}
+		hidden_effect = {
+			country_event = { id = kuat_diplomatic.34 days = 30 }
+		}
+	}
+}
+
+# 弑星者全图清洗执行（对齐 exe_kuat_return.164 演出与毁灭逻辑）
+country_event = {
+	id = kuat_diplomatic.34
+	title = kuat_diplomatic.34.title
+	desc = kuat_diplomatic.34.desc
+	diplomatic = yes
+	picture_event_data = { room = astral_rift_vir_exploding_room }
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	show_sound = event_red_alert
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { kuat_is_enable_apocalyptic_origin = yes }
+	option = {
+		name = kuat_diplomatic.34.a
+	}
+	after = {
+		set_update_modifiers_batch = begin
+		every_system = { kuat_destroy_star_system = yes }
+		set_update_modifiers_batch = end
+	}
+}
+
+# === 独立反抗路线收尾：拒绝夸特安排后的契约解除与孤途誓约 ===
+country_event = {
+	id = kuat_diplomatic.35
+	title = kuat_diplomatic.35.title
+	desc = kuat_diplomatic.35.desc
+	diplomatic = yes
+	picture_event_data = {
+		portrait = root.ruler
+		room = galactic_custodian_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	show_sound = event_mystic_reveal
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { kuat_is_enable_apocalyptic_origin = yes }
+	immediate = {
+		kuat_end_watcher_suspicion_situation = yes
+		set_country_flag = kuat_watcher_independent_ending
+	}
+	option = {
+		name = kuat_diplomatic.35.a
+		add_modifier = { modifier = kuat_mod_watcher_unchained years = 30 }
+		add_monthly_resource_mult = { resource = unity value = 12 min = 2000 max = 50000 }
+		add_monthly_resource_mult = { resource = physics_research value = 8 min = 1500 max = 30000 }
+		add_monthly_resource_mult = { resource = engineering_research value = 8 min = 1500 max = 30000 }
+		response_text = kuat_diplomatic.35.a.res
+	}
+}
+
+# === 监督者不同时期的多样动态反馈事件池（由常驻局势 on_monthly 低频触发） ===
+# 阶段 1（0–15 弃子清洗区）：嘉许与寒意
+situation_event = {
+	id = kuat_diplomatic.40
+	title = kuat_diplomatic.40.title
+	desc = kuat_diplomatic.40.desc
+	picture = GFX_evt_galactic_senate
+	show_sound = event_conversation
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		is_situation_type = situation_apocalyptic_watcher_suspicion
+		current_stage = stage_1
+	}
+	option = {
+		name = kuat_diplomatic.40.a
+		owner? = {
+			change_variable = { which = eternal_bornus_var value = 60 }
+			add_resource = { energy = 1500 }
+			kuat_change_watcher_suspicion = { AMOUNT = -5 }
+		}
+	}
+	option = {
+		name = kuat_diplomatic.40.b
+		owner? = {
+			kuat_change_watcher_suspicion = { AMOUNT = 15 }
+			add_monthly_resource_mult = { resource = unity value = 3 min = 300 max = 4000 }
+		}
+	}
+}
+
+# 阶段 2（15–50 履约稳态区）：日常例行问询
+situation_event = {
+	id = kuat_diplomatic.41
+	title = kuat_diplomatic.41.title
+	desc = kuat_diplomatic.41.desc
+	picture = GFX_evt_galactic_senate
+	show_sound = event_conversation
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		is_situation_type = situation_apocalyptic_watcher_suspicion
+		current_stage = stage_2
+	}
+	option = {
+		name = kuat_diplomatic.41.a
+		owner? = {
+			add_resource = { alloys = 800 }
+			kuat_change_watcher_suspicion = { AMOUNT = -5 }
+		}
+	}
+	option = {
+		name = kuat_diplomatic.41.b
+		owner? = {
+			kuat_change_watcher_suspicion = { AMOUNT = 10 }
+			add_monthly_resource_mult = { resource = society_research value = 4 min = 300 max = 5000 }
+		}
+	}
+}
+
+# 阶段 2（15–50 履约稳态区）：先祖血脉试探
+situation_event = {
+	id = kuat_diplomatic.42
+	title = kuat_diplomatic.42.title
+	desc = kuat_diplomatic.42.desc
+	picture = GFX_evt_galactic_senate
+	show_sound = event_conversation
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		is_situation_type = situation_apocalyptic_watcher_suspicion
+		current_stage = stage_2
+	}
+	option = {
+		name = kuat_diplomatic.42.a
+		owner? = {
+			change_variable = { which = eternal_bornus_var value = 50 }
+			kuat_change_watcher_suspicion = { AMOUNT = -8 }
+		}
+	}
+	option = {
+		name = kuat_diplomatic.42.b
+		owner? = {
+			kuat_change_watcher_suspicion = { AMOUNT = 12 }
+			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
+			add_monthly_resource_mult = { resource = unity value = 5 min = 400 max = 6000 }
+		}
+	}
+}
+
+# 阶段 3（50–75 严密核查区）：航道封检与补给削减
+situation_event = {
+	id = kuat_diplomatic.43
+	title = kuat_diplomatic.43.title
+	desc = kuat_diplomatic.43.desc
+	picture = GFX_evt_galactic_senate
+	show_sound = event_yellow_alert
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		is_situation_type = situation_apocalyptic_watcher_suspicion
+		current_stage = stage_3
+	}
+	option = {
+		name = kuat_diplomatic.43.a
+		allow = { owner? = { has_resource = { type = energy amount >= 1500 } } }
+		owner? = {
+			add_resource = { energy = -1500 }
+			kuat_change_watcher_suspicion = { AMOUNT = -10 }
+		}
+	}
+	option = {
+		name = kuat_diplomatic.43.b
+		owner? = {
+			kuat_change_watcher_suspicion = { AMOUNT = 10 }
+			add_resource = { alloys = 1200 }
+			add_monthly_resource_mult = { resource = engineering_research value = 4 min = 400 max = 6000 }
+		}
+	}
+}
+
+# 阶段 3（50–75 严密核查区）：忠诚测试通令
+situation_event = {
+	id = kuat_diplomatic.44
+	title = kuat_diplomatic.44.title
+	desc = kuat_diplomatic.44.desc
+	picture = GFX_evt_galactic_senate
+	show_sound = event_yellow_alert
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		is_situation_type = situation_apocalyptic_watcher_suspicion
+		current_stage = stage_3
+	}
+	option = {
+		name = kuat_diplomatic.44.a
+		owner? = {
+			add_resource = { unity = -800 }
+			kuat_change_watcher_suspicion = { AMOUNT = -15 }
+		}
+	}
+	option = {
+		name = kuat_diplomatic.44.b
+		owner? = {
+			kuat_change_watcher_suspicion = { AMOUNT = 15 }
+			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
+			add_monthly_resource_mult = { resource = physics_research value = 6 min = 600 max = 9000 }
+		}
+	}
+}
+
+# 阶段 4（75–100 清算红线区）：最后通牒的回响
+situation_event = {
+	id = kuat_diplomatic.45
+	title = kuat_diplomatic.45.title
+	desc = kuat_diplomatic.45.desc
+	picture = GFX_evt_galactic_senate
+	show_sound = event_red_alert
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = {
+		is_situation_type = situation_apocalyptic_watcher_suspicion
+		current_stage = stage_4
+	}
+	option = {
+		name = kuat_diplomatic.45.a
+		allow = { owner? = { has_resource = { type = energy amount >= 2500 } has_resource = { type = unity amount >= 1000 } } }
+		owner? = {
+			add_resource = { energy = -2500 unity = -1000 }
+			kuat_change_watcher_suspicion = { AMOUNT = -15 }
+		}
+	}
+	option = {
+		name = kuat_diplomatic.45.b
+		owner? = {
+			kuat_change_watcher_suspicion = { AMOUNT = 10 }
+			add_resource = { alloys = 2000 }
+			add_monthly_resource_mult = { resource = unity value = 6 min = 800 max = 12000 }
+		}
+	}
 }

@@ -1255,3 +1255,137 @@ sit_zakuul_consciousness = {
 		hidden_effect = { destroy_situation = this }
 	}
 }
+
+# === 启示录起源专属：监视者怀疑度常驻局势（贯穿开局至终局，进度与 kuat_watcher_suspicion 同步） ===
+situation_apocalyptic_watcher_suspicion = {
+	picture = GFX_evt_galactic_senate
+	complete_icon_frame = GFX_situation_outcome_frame_red
+	complete_icon = GFX_situation_outcome_negative
+	fail_icon_frame = GFX_situation_outcome_frame_red
+	fail_icon = GFX_situation_outcome_negative
+	# 双向常驻仪表盘：到达两端不自动销毁，直至终局事件手动收尾
+	on_progress_complete = {
+		hidden_effect = {
+			owner? = {
+				if = {
+					limit = { NOT = { has_country_flag = kuat_watcher_alarm_fired } }
+					country_event = { id = kuat_diplomatic.31 days = 2 }
+				}
+			}
+		}
+	}
+	on_start = {
+		hidden_effect = { add_situation_progress = 30 }
+	}
+	# 四段审查区间：0-15 弃子清洗区 / 15-50 履约稳态区 / 50-75 严密核查区 / 75-100 清算红线区
+	stages = {
+		stage_1 = {
+			icon = GFX_situation_stage_1
+			icon_background = GFX_situation_stage_frame_red
+			end = 15
+			custom_tooltip = sit_watcher_stage_1_tt
+		}
+		stage_2 = {
+			icon = GFX_situation_stage_2
+			icon_background = GFX_situation_stage_frame_blue
+			end = 50
+			custom_tooltip = sit_watcher_stage_2_tt
+		}
+		stage_3 = {
+			icon = GFX_situation_stage_3
+			icon_background = GFX_situation_stage_frame_red
+			end = 75
+			on_first_enter = {
+				hidden_effect = {
+					owner? = {
+						if = {
+							limit = { NOT = { has_country_flag = kuat_watcher_audit_fired } }
+							country_event = { id = kuat_diplomatic.30 days = 2 }
+						}
+					}
+				}
+			}
+			custom_tooltip = sit_watcher_stage_3_tt
+		}
+		stage_4 = {
+			icon = GFX_situation_stage_4
+			icon_background = GFX_situation_stage_frame_red
+			end = 100
+			on_first_enter = {
+				hidden_effect = {
+					owner? = {
+						if = {
+							limit = { NOT = { has_country_flag = kuat_watcher_alarm_fired } }
+							country_event = { id = kuat_diplomatic.31 days = 2 }
+						}
+					}
+				}
+			}
+			custom_tooltip = sit_watcher_stage_4_tt
+		}
+	}
+	# 策略一：恭顺履约（压低怀疑度，需警惕滑入弃子清洗红区）
+	approach = {
+		name = "sit_watcher_approach_compliant"
+		icon = GFX_situation_approach_encurage_conversation
+		icon_background = GFX_situation_approach_bg_green
+		resources = {
+			category = situations
+			upkeep = {
+				unity = 5
+			}
+		}
+		on_select = { custom_tooltip = sit_watcher_approach_compliant_tt }
+	}
+	# 策略二：维持均衡（默认，不主动偏移，纯由剧情抉择推动）
+	approach = {
+		name = "sit_watcher_approach_balanced"
+		icon = GFX_situation_approach_scales
+		icon_background = GFX_situation_approach_bg_yellow
+		default = yes
+		on_select = { custom_tooltip = sit_watcher_approach_balanced_tt }
+	}
+	# 策略三：暗蓄底牌（主动抬高怀疑度以避开弃子清洗，并换取少量凝聚力与科研）
+	approach = {
+		name = "sit_watcher_approach_defiant"
+		icon = GFX_situation_approach_fist
+		icon_background = GFX_situation_approach_bg_red
+		resources = {
+			category = situations
+			upkeep = {
+				energy = 15
+			}
+			produces = {
+				unity = 8
+				physics_research = 5
+				engineering_research = 5
+			}
+		}
+		on_select = { custom_tooltip = sit_watcher_approach_defiant_tt }
+	}
+	# 月度进度保持为 0，由事件 kuat_situation.200 与剧本抉择统一同步推动，确保与变量严格一致
+	monthly_progress = {
+		base = 0
+	}
+	on_monthly = {
+		events = {
+			kuat_situation.200
+		}
+		random_events = {
+			940 = 0
+			10 = kuat_diplomatic.40
+			10 = kuat_diplomatic.41
+			10 = kuat_diplomatic.42
+			10 = kuat_diplomatic.43
+			10 = kuat_diplomatic.44
+			10 = kuat_diplomatic.45
+		}
+	}
+	abort_trigger = {
+		NOT = { exists = owner }
+	}
+	situation_log_category = Kuat_Event_Situation
+	on_abort = {
+		hidden_effect = { destroy_situation = this }
+	}
+}

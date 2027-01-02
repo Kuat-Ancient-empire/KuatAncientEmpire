@@ -404,7 +404,29 @@ country_event = {
 country_event = {
 	id = kuat_origin.9
 	title = kuat_origin.9.title
-	desc = kuat_origin.9.desc
+	# 依据怀疑度四档区间动态切换监护方主菜单态度
+	desc = {
+		trigger = { check_variable = { which = kuat_watcher_suspicion value <= 15 } }
+		text = kuat_origin.9.desc.low
+	}
+	desc = {
+		trigger = {
+			check_variable = { which = kuat_watcher_suspicion value > 15 }
+			check_variable = { which = kuat_watcher_suspicion value < 50 }
+		}
+		text = kuat_origin.9.desc
+	}
+	desc = {
+		trigger = {
+			check_variable = { which = kuat_watcher_suspicion value >= 50 }
+			check_variable = { which = kuat_watcher_suspicion value < 75 }
+		}
+		text = kuat_origin.9.desc.high
+	}
+	desc = {
+		trigger = { check_variable = { which = kuat_watcher_suspicion value >= 75 } }
+		text = kuat_origin.9.desc.critical
+	}
 	picture_event_data = {
 		portrait = root.ruler
 		room = galactic_custodian_room
@@ -470,6 +492,10 @@ country_event = {
 		name = kuat_origin.10.a
 		allow = {
 			custom_tooltip = {
+				fail_text = kuat_origin.10.suspicion_lock
+				check_variable = { which = kuat_watcher_suspicion value < 75 }
+			}
+			custom_tooltip = {
 				fail_text = kuat_origin.10.a.fail
 				check_variable = { which = eternal_bornus_var value >= 30 }
 			}
@@ -498,6 +524,10 @@ country_event = {
 		name = kuat_origin.10.b
 		allow = {
 			custom_tooltip = {
+				fail_text = kuat_origin.10.suspicion_lock
+				check_variable = { which = kuat_watcher_suspicion value < 75 }
+			}
+			custom_tooltip = {
 				fail_text = kuat_origin.10.b.fail
 				check_variable = { which = eternal_bornus_var value >= 30 }
 			}
@@ -524,6 +554,10 @@ country_event = {
 	option = {
 		name = kuat_origin.10.d
 		allow = {
+			custom_tooltip = {
+				fail_text = kuat_origin.10.suspicion_lock
+				check_variable = { which = kuat_watcher_suspicion value < 75 }
+			}
 			custom_tooltip = {
 				fail_text = kuat_origin.10.b.fail
 				check_variable = { which = eternal_bornus_var value >= 30 }
@@ -552,6 +586,10 @@ country_event = {
 	option = {
 		name = kuat_origin.10.c
 		allow = {
+			custom_tooltip = {
+				fail_text = kuat_origin.10.suspicion_heavy_lock
+				check_variable = { which = kuat_watcher_suspicion value < 50 }
+			}
 			custom_tooltip = {
 				fail_text = kuat_origin.10.c.fail
 				check_variable = { which = eternal_bornus_var value >= 90 }
@@ -689,6 +727,10 @@ country_event = {
 	option = {
 		name = kuat_origin.14.a
 		allow = {
+			custom_tooltip = {
+				fail_text = kuat_origin.10.suspicion_lock
+				check_variable = { which = kuat_watcher_suspicion value < 75 }
+			}
 			custom_tooltip = {
 				fail_text = kuat_origin.10.b.fail
 				check_variable = { which = eternal_bornus_var value > 500 }

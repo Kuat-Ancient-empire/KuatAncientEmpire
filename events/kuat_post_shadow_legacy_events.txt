@@ -2869,3 +2869,207 @@ country_event = {
 		win = yes
 	}
 }
+
+# === 后启示录起源专属：索伦密钥授权接管 + 现场勘验排障（跳过 A/B/C 漫长土著考古） ===
+# A 设施勘验：恒星本不该坍缩成黑洞（ETERNAL_SERIOUS → 取证保留现场 / 强启秘库收编蓝图）
+country_event = {
+	id = kuat_post_apocalyptic_legacy.60
+	title = kuat_post_apocalyptic_legacy.60.title
+	desc = kuat_post_apocalyptic_legacy.60.desc
+	diplomatic = yes
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	picture_event_data = {
+		portrait = event_target:ETERNAL_SERIOUS
+		room = galactic_custodian_room
+	}
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { kuat_is_enable_post_apocalyptic_origin = yes }
+	immediate = {
+		set_country_flag = fire_the_legacy_kuat_stage_5
+		set_country_flag = Kuat_A_facility_area_over
+		if = { limit = { NOT = { has_technology = tech_hyper_drive_1 } } give_technology = { tech = tech_hyper_drive_1 message = no } }
+		if = { limit = { NOT = { has_technology = tech_hyper_drive_2 } } give_technology = { tech = tech_hyper_drive_2 message = no } }
+		if = { limit = { NOT = { has_technology = tech_hyper_drive_3 } } give_technology = { tech = tech_hyper_drive_3 message = no } }
+		add_research_option = tech_gateway_activation
+		# 保留并立刻交付原 A 区二次考古解锁的三张轻巡/护航/防卫舰设计
+		create_ship_design = { design = "Name_boss_Horriwer" }
+		add_ship_design = last_created_design
+		create_ship_design = { design = "Name_boss_Gladiator" }
+		add_ship_design = last_created_design
+		create_ship_design = { design = "Name_boss_Cavelry" }
+		add_ship_design = last_created_design
+		if = {
+			limit = { exists = event_target:will_be_add_ringworld }
+			event_target:will_be_add_ringworld = { change_pc = pc_ringworld_habitable }
+		}
+		add_timeline_event = {
+			type = timeline_origin
+			override_id = timeline_event_kuat_leagacy_06
+			override_tooltip = "TIMELINE_EVENT_KUAT_LEGACY_06_TOOLTIP"
+			override_types = { }
+			override_text = { "text:TIMELINE_EVENT_KUAT_LEGACY_06" }
+			override_texture = { "background:GFX_evt_ship_in_orbit_3" }
+			targets = { }
+		}
+		kuat_create_toasto_message = { KEY = kuat_find_memory_cluds TARGET = this RECIPIENT = this }
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.60.a
+		custom_tooltip = kuat_post_apocalyptic_legacy.60.a.tt
+		allow = { has_resource = { type = energy amount >= 250 } }
+		add_resource = { energy = -250 }
+		add_modifier = { modifier = kuat_mod_post_trace_forensics years = 15 }
+		add_monthly_resource_mult = { resource = physics_research value = 4 min = 300 max = 5000 }
+		small_artifact_reward = yes
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.5 days = 5 random = 5 } }
+		response_text = kuat_post_apocalyptic_legacy.60.a.res
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.60.b
+		custom_tooltip = kuat_post_apocalyptic_legacy.60.b.tt
+		allow = { has_resource = { type = alloys amount >= 200 } }
+		add_resource = { alloys = -200 }
+		add_monthly_resource_mult = { resource = engineering_research value = 5 min = 350 max = 6000 }
+		add_monthly_resource_mult = { resource = unity value = 4 min = 250 max = 4500 }
+		small_artifact_reward = yes
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.5 days = 5 random = 5 } }
+		response_text = kuat_post_apocalyptic_legacy.60.b.res
+	}
+}
+
+# B 设施勘验：控制 AI 里的永恒帝国访问指纹（ETERNAL_ANGRY → 转录指纹 / 覆写夺回）
+country_event = {
+	id = kuat_post_apocalyptic_legacy.61
+	title = kuat_post_apocalyptic_legacy.61.title
+	desc = kuat_post_apocalyptic_legacy.61.desc
+	diplomatic = yes
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	picture_event_data = {
+		portrait = event_target:ETERNAL_ANGRY
+		room = galactic_custodian_room
+	}
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { kuat_is_enable_post_apocalyptic_origin = yes }
+	immediate = {
+		set_country_flag = fire_the_legacy_kuat_stage_6
+		set_country_flag = Kuat_B_facility_area_over
+		give_technology = { tech = tech_kuat_databank message = no }
+		give_technology = { tech = tech_kuat_reactor message = no }
+		give_technology = { tech = tech_kuat_THRUSTER message = no }
+		give_technology = { tech = tech_exe_jump_drive message = no }
+		# 保留并立刻交付原 B 区二次考古解锁的三张主力舰设计
+		create_ship_design = { design = "Name_boss_HIGH_EMPIRE" }
+		add_ship_design = last_created_design
+		create_ship_design = { design = "Name_boss_Xyston" }
+		add_ship_design = last_created_design
+		create_ship_design = { design = "Name_boss_Resugrant" }
+		add_ship_design = last_created_design
+		if = {
+			limit = { exists = event_target:will_be_add_habitable_damaged }
+			event_target:will_be_add_habitable_damaged = { change_pc = pc_ringworld_habitable add_deposit = d_str_kuat_spring }
+		}
+		add_timeline_event = {
+			type = timeline_origin
+			override_id = timeline_event_kuat_leagacy_05
+			override_tooltip = "TIMELINE_EVENT_KUAT_LEGACY_05_TOOLTIP"
+			override_types = { }
+			override_text = { "text:TIMELINE_EVENT_KUAT_LEGACY_05" }
+			override_texture = { "background:GFX_evt_ship_in_orbit_3" }
+			targets = { }
+		}
+		kuat_create_toasto_message = { KEY = kuat_find_memory_cluds TARGET = this RECIPIENT = this }
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.61.a
+		custom_tooltip = kuat_post_apocalyptic_legacy.61.a.tt
+		add_modifier = { modifier = kuat_mod_post_trace_forensics years = 15 }
+		add_monthly_resource_mult = { resource = society_research value = 4 min = 300 max = 5500 }
+		add_monthly_resource_mult = { resource = physics_research value = 4 min = 300 max = 5500 }
+		small_artifact_reward = yes
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.6 days = 5 random = 5 } }
+		response_text = kuat_post_apocalyptic_legacy.61.a.res
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.61.b
+		custom_tooltip = kuat_post_apocalyptic_legacy.61.b.tt
+		allow = { has_resource = { type = energy amount >= 300 } }
+		add_resource = { energy = -300 influence = 100 }
+		add_monthly_resource_mult = { resource = unity value = 5 min = 400 max = 6500 }
+		small_artifact_reward = yes
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.6 days = 5 random = 5 } }
+		response_text = kuat_post_apocalyptic_legacy.61.b.res
+	}
+}
+
+# C 设施勘验：自启护盾与恩多迪亚留给真正夸特的识别后门（ETERNAL_SERIOUS → 旧徽认主 / 过载强拆）
+country_event = {
+	id = kuat_post_apocalyptic_legacy.62
+	title = kuat_post_apocalyptic_legacy.62.title
+	desc = kuat_post_apocalyptic_legacy.62.desc
+	diplomatic = yes
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	picture_event_data = {
+		portrait = event_target:ETERNAL_SERIOUS
+		room = galactic_custodian_room
+	}
+	is_triggered_only = yes
+	fire_only_once = yes
+	trigger = { kuat_is_enable_post_apocalyptic_origin = yes }
+	immediate = {
+		set_country_flag = fire_the_legacy_kuat_stage_7
+		give_technology = { tech = tech_kuat_shield message = no }
+		# 保留并立刻交付原 C 区解锁的三张战列巡洋舰设计
+		create_ship_design = { design = "Name_boss_X308_Balletor" }
+		add_ship_design = last_created_design
+		create_ship_design = { design = "Name_boss_X308_Titan" }
+		add_ship_design = last_created_design
+		create_ship_design = { design = "NAME_KUAT_Tyrant" }
+		add_ship_design = last_created_design
+		if = {
+			limit = { exists = event_target:will_be_add_ringworld_shielded }
+			event_target:will_be_add_ringworld_shielded = { change_pc = pc_ringworld_habitable add_deposit = d_str_kuat_spring }
+		}
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.62.a
+		custom_tooltip = kuat_post_apocalyptic_legacy.62.a.tt
+		large_artifact_reward = yes
+		add_monthly_resource_mult = { resource = unity value = 5 min = 450 max = 7000 }
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.621 } }
+	}
+	option = {
+		name = kuat_post_apocalyptic_legacy.62.b
+		custom_tooltip = kuat_post_apocalyptic_legacy.62.b.tt
+		allow = { has_resource = { type = energy amount >= 400 } }
+		add_resource = { energy = -400 }
+		large_artifact_reward = yes
+		add_monthly_resource_mult = { resource = physics_research value = 5 min = 450 max = 7000 }
+		add_monthly_resource_mult = { resource = engineering_research value = 5 min = 450 max = 7000 }
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.11 days = 3 random = 3 } }
+		response_text = kuat_post_apocalyptic_legacy.62.b.res
+	}
+}
+
+# C 设施认主延伸：播放恩多迪亚看守总理“甘当薪柴”全息遗言（索伦切为赞赏致敬态 ETERNAL_PROUD）
+country_event = {
+	id = kuat_post_apocalyptic_legacy.621
+	title = kuat_post_apocalyptic_legacy.621.title
+	desc = kuat_post_apocalyptic_legacy.621.desc
+	diplomatic = yes
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	picture_event_data = {
+		portrait = event_target:ETERNAL_PROUD
+		room = galactic_custodian_room
+	}
+	is_triggered_only = yes
+	option = {
+		name = kuat_post_apocalyptic_legacy.621.a
+		hidden_effect = { country_event = { id = kuat_post_apocalyptic_legacy.11 days = 3 random = 3 } }
+	}
+}

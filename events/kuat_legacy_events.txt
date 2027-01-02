@@ -636,8 +636,9 @@ ship_event = {
 	custom_gui = "kuat_event_m_window"
 	custom_gui_option = "kuat_event_option"
 	trigger = {
-		fromfrom? = { 
-			has_country_flag = fire_the_legacy_kuat_stage_4 
+		fromfrom? = {
+			kuat_is_enable_eternal_origin = no
+			has_country_flag = fire_the_legacy_kuat_stage_4
 			NOT = { has_country_flag = fired_the_legacy_kuat_stage_4 }
 		}
 		from? = { has_star_flag = myst_system_1 }
@@ -654,10 +655,17 @@ ship_event = {
 	}
 	option = {
 		name = kuat_legacy.21.a
-		from? = { random_system_planet = {
-			limit = { has_carrier_flag = kuat_A_system_event_planet }
-			create_archaeological_site = kuat_lagacy_4
-		} }
+		# 后启示录起源跳过 A 区四阶段考古挖掘，直接进入索伦密钥勘验排障
+		if = {
+			limit = { exists = owner owner? = { kuat_is_enable_post_apocalyptic_origin = yes } }
+			hidden_effect = { owner? = { country_event = { id = kuat_post_apocalyptic_legacy.60 } } }
+		}
+		else = {
+			from? = { random_system_planet = {
+				limit = { has_carrier_flag = kuat_A_system_event_planet }
+				create_archaeological_site = kuat_lagacy_4
+			} }
+		}
 	}
 }
 
@@ -859,6 +867,7 @@ country_event = {
 	custom_gui_option = "kuat_event_option"
 	trigger = {
 		is_ai = no
+		kuat_is_enable_shadow_origin = yes
 		has_country_flag = fire_the_legacy_kuat_stage_5
 		#event_target:will_be_add_ringworld = { kuat_has_researcher = yes }
 	}
@@ -2161,8 +2170,9 @@ ship_event = {
 	custom_gui = "kuat_event_window"
 	custom_gui_option = "kuat_event_option"
 	trigger = {
-		fromfrom? = { 
-			has_country_flag = fire_the_legacy_kuat_stage_5 
+		fromfrom? = {
+			kuat_is_enable_eternal_origin = no
+			has_country_flag = fire_the_legacy_kuat_stage_5
 			NOT = { has_country_flag = fired_the_legacy_kuat_stage_5 }
 		}
 		from? = { has_star_flag = myst_system_2 }
@@ -2179,10 +2189,17 @@ ship_event = {
 	}
 	option = {
 		name = kuat_legacy.25.a
-		from? = { random_system_planet = {
-			limit = { has_carrier_flag = kuat_B_system_event_planet }
-			create_archaeological_site = kuat_lagacy_7
-		} }
+		# 后启示录起源跳过 B 区四阶段考古挖掘，直接进入永恒帝国访客记录勘验
+		if = {
+			limit = { exists = owner owner? = { kuat_is_enable_post_apocalyptic_origin = yes } }
+			hidden_effect = { owner? = { country_event = { id = kuat_post_apocalyptic_legacy.61 } } }
+		}
+		else = {
+			from? = { random_system_planet = {
+				limit = { has_carrier_flag = kuat_B_system_event_planet }
+				create_archaeological_site = kuat_lagacy_7
+			} }
+		}
 	}
 }
 
@@ -2437,6 +2454,7 @@ country_event = {
 	custom_gui_option = "kuat_event_option"
 	trigger = {
 		is_ai = no
+		kuat_is_enable_shadow_origin = yes
 		has_country_flag = fire_the_legacy_kuat_stage_6
 		#event_target:will_be_add_habitable_damaged = { kuat_has_researcher = yes }
 	}
@@ -2568,8 +2586,9 @@ ship_event = {
 	custom_gui = "kuat_event_window"
 	custom_gui_option = "kuat_event_option"
 	trigger = {
-		fromfrom? = { 
-			has_country_flag = fire_the_legacy_kuat_stage_6 
+		fromfrom? = {
+			kuat_is_enable_eternal_origin = no
+			has_country_flag = fire_the_legacy_kuat_stage_6
 			NOT = { has_country_flag = fired_the_legacy_kuat_stage_6 }
 		}
 		from? = { has_star_flag = myst_system_3 }
@@ -2584,7 +2603,14 @@ ship_event = {
 			} 
 		}
 	}
-	option = { name = kuat_legacy.25.a }
+	option = {
+		name = kuat_legacy.25.a
+		# 后启示录起源跳过 C 区破盾项目与四阶段考古，直接进入护盾后门认主/强拆
+		if = {
+			limit = { exists = owner owner? = { kuat_is_enable_post_apocalyptic_origin = yes } }
+			hidden_effect = { owner? = { country_event = { id = kuat_post_apocalyptic_legacy.62 } } }
+		}
+	}
 }
 
 carrier_event = {
@@ -2612,7 +2638,11 @@ carrier_event = {
 	trigger = {
 		NOT = { has_global_flag = executor_build.8012.fired }
 		has_carrier_flag = kuat_C_system_event_planet
-		from? = { has_country_flag = fire_the_legacy_kuat_stage_6 }
+		from? = {
+			has_country_flag = fire_the_legacy_kuat_stage_6
+			kuat_is_enable_eternal_origin = no
+			kuat_is_enable_post_apocalyptic_origin = no
+		}
 	}
 	immediate = {
 		enable_special_project = {
@@ -2880,7 +2910,10 @@ country_event = {
 	picture_event_data = { room = contingency_planet_room }
 	custom_gui = "kuat_event_window"
 	custom_gui_option = "kuat_event_option"
-	trigger = { has_country_flag = fire_the_legacy_kuat_stage_7 }
+	trigger = {
+		kuat_is_enable_shadow_origin = yes
+		has_country_flag = fire_the_legacy_kuat_stage_7
+	}
 	mean_time_to_happen = { months = 1 }
 	immediate = { 
 		if = {
@@ -2981,8 +3014,9 @@ ship_event = {
 	custom_gui = "kuat_event_window"
 	custom_gui_option = "kuat_event_option"
 	trigger = {
-		fromfrom? = { 
-			has_country_flag = fire_the_legacy_kuat_stage_7 
+		fromfrom? = {
+			kuat_is_enable_eternal_origin = no
+			has_country_flag = fire_the_legacy_kuat_stage_7
 			NOT = { has_country_flag = fired_the_legacy_kuat_stage_7 }
 		}
 		from? = { has_star_flag = myst_system_4 }
@@ -3006,7 +3040,10 @@ carrier_event = {
 	hide_window = yes
 	trigger = {
 		has_carrier_flag = myst_system_4
-		from? = { has_country_flag = fire_the_legacy_kuat_stage_7 }
+		from? = {
+			has_country_flag = fire_the_legacy_kuat_stage_7
+			kuat_is_enable_eternal_origin = no
+		}
 	}
 	immediate = {  
 		if = {

@@ -579,6 +579,7 @@ starkiller_country_destroyed_system_only_fleet = {
 	set_update_modifiers_batch = end
 }
 kuat_arkship_exodus_jump_system_effects = {
+	optimize_memory
 	# Apply VFX
 	create_kuat_starbase_special_expolde_vanilla_boom = yes
 	# Damage every ship in the system
@@ -2364,6 +2365,7 @@ create_kuat_starbase_special_expolde_vanilla_boom = {
 
 # 第一阶段：在目标星系高空生成亚空间赤红裂隙锚点，并从同一方向射入主光束至中央恒星
 kuat_starkiller_spawn_target_strike_fx = {
+	optimize_memory
 	if = {
 		limit = { exists = star }
 		# 避免重复触发时堆积旧临时特效
@@ -2410,6 +2412,7 @@ kuat_starkiller_spawn_target_strike_fx = {
 
 # 第二阶段：“一束裂多束”——从同星系裂隙锚点方向向至多 4 颗行星（优先殖民地）射出分裂副束并点燃表层
 kuat_starkiller_spawn_split_beams = {
+	optimize_memory
 	random_system_ambient_object = {
 		limit = { has_ambient_object_flag = kuat_skb_rift_anchor }
 		save_event_target_as = kuat_skb_local_rift
@@ -2491,6 +2494,7 @@ kuat_starkiller_spawn_split_beams = {
 
 # 第三阶段：恒星临爆前向内坍缩吸光（在最终超新星结算前数日触发）
 kuat_starkiller_spawn_implosion_fx = {
+	optimize_memory
 	if = {
 		limit = { exists = star }
 		star = {
@@ -2507,6 +2511,7 @@ kuat_starkiller_spawn_implosion_fx = {
 
 # 终幕：白炽猩红超新星爆发 + 黑洞猩红余烬星云（仅在 STARKILLER_NOVA = yes 时替代原版红巨星爆炸）
 kuat_starkiller_system_supernova_fx = {
+	optimize_memory
 	if = {
 		limit = { exists = star }
 		star = {
@@ -2530,6 +2535,7 @@ kuat_starkiller_system_supernova_fx = {
 
 # 清理目标星系内所有弑星者临时光束/裂隙/燃爆环境物体与临时标记（防止中断或重复触发残留）
 kuat_starkiller_cleanup_system_fx = {
+	optimize_memory
 	remove_star_flag = kuat_skb_overload_active
 	every_system_ambient_object = {
 		limit = { has_ambient_object_flag = kuat_skb_temp_fx }
@@ -2637,6 +2643,7 @@ kuat_on_psionic_aura_spawned = {
 }
 
 kuat_execution_all_system_protecal_flags = {
+	optimize_memory
 	$type$_star_flag = cannot_be_hit_by_aow_starfall_spear 
 	$type$_star_flag = kuat_cannot_be_hit_by_starkillerbase
 	$type$_star_flag = spth_no_star_killer_target_system
@@ -2644,6 +2651,7 @@ kuat_execution_all_system_protecal_flags = {
 }
 
 kuat_starbase_jump_in_system = {
+	optimize_memory
 	solar_system? = {
 		if = {
 			limit = { $Ship$ = { is_ship_size = exe_megastructure_starbase } }
@@ -2711,6 +2719,7 @@ kuat_starbase_jump_in_system = {
 # 星系作用域；参数：OWNER（归属国家）、ANGLE/DISTANCE（相对恒星的角度与距离；225/38 对齐原版巨型船坞恒星侧上方偏移）
 # 调用示例：kuat_dc_ded_base = { OWNER = root ANGLE = 225 DISTANCE = 38 }
 kuat_dc_ded_base = {
+	optimize_memory
 	create_fleet = {
 		name = "kuat_dc_ded_fortizar"
 		settings = { spawn_debris = no can_disband = no }
@@ -2769,6 +2778,7 @@ kuat_dc_ded_base = {
 # 通过差量变量追踪避免重复叠加，且不会清除猎兵/旗舰等系统施加的同类型修正
 # ROOT = 科巴洛斯所属国家，当前作用域 = 目标舰船
 kuat_dc_guardian_apply = {
+	optimize_memory
 	if = {
 		limit = { NOT = { has_modifier = basic_$MOD$ } }
 		clear_variable = basic_$MOD$_value
@@ -2831,6 +2841,7 @@ kuat_dc_guardian_apply = {
 
 # 移除监护协议在单个修正项上施加的差量（保留其他系统写入的 basic_* 修正值）
 kuat_dc_guardian_clear_mod = {
+	optimize_memory
 	if = {
 		limit = { NOT = { check_variable = { which = kuat_dc_$ROLE$_delta_$MOD$ value = 0 } } }
 		if = {
@@ -2852,6 +2863,7 @@ kuat_dc_guardian_clear_mod = {
 
 # 对友军执行监护：按编队强度抵消多项负面修正，并解除混乱/恐惧状态
 kuat_dc_guardian_guard_ship = {
+	optimize_memory
 	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_fire_rate_mult GUARD = yes }
 	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_weapon_damage GUARD = yes }
 	kuat_dc_guardian_apply = { ROLE = guard MOD = ship_weapon_range_mult GUARD = yes }
@@ -2868,6 +2880,7 @@ kuat_dc_guardian_guard_ship = {
 
 # 对敌军执行压制：按编队强度削减多项正面修正
 kuat_dc_guardian_press_ship = {
+	optimize_memory
 	kuat_dc_guardian_apply = { ROLE = press MOD = ship_fire_rate_mult PRESS = yes }
 	kuat_dc_guardian_apply = { ROLE = press MOD = ship_weapon_damage PRESS = yes }
 	kuat_dc_guardian_apply = { ROLE = press MOD = ship_evasion_mult PRESS = yes }
@@ -2878,6 +2891,7 @@ kuat_dc_guardian_press_ship = {
 
 # 清除监护协议写入友军的监护差量（不误清其他来源修正）
 kuat_dc_guardian_clear_guard = {
+	optimize_memory
 	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_fire_rate_mult }
 	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_weapon_damage }
 	kuat_dc_guardian_clear_mod = { ROLE = guard MOD = ship_weapon_range_mult }
@@ -2892,6 +2906,7 @@ kuat_dc_guardian_clear_guard = {
 
 # 清除监护协议写入敌军的压制差量（不误清其他来源修正）
 kuat_dc_guardian_clear_press = {
+	optimize_memory
 	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_fire_rate_mult }
 	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_weapon_damage }
 	kuat_dc_guardian_clear_mod = { ROLE = press MOD = ship_evasion_mult }
@@ -2902,6 +2917,7 @@ kuat_dc_guardian_clear_press = {
 
 # ROOT = 所属国家，当前作用域 = 星系：统计在线科巴洛斯数量并计算、封顶双侧强度
 kuat_dc_guardian_count = {
+	optimize_memory
 	root = {
 		set_variable = { which = kuat_dc_guard_strength value = 0 }
 		set_variable = { which = kuat_dc_press_strength value = 0 }
@@ -2931,6 +2947,7 @@ kuat_dc_guardian_count = {
 
 # 舰船作用域：切断科巴洛斯指挥链（仅切换设计与追加失联惩罚，保持舰队编组位置不变）
 kuat_dc_hoplite_sever = {
+	optimize_memory
 	if = {
 		limit = {
 			is_ship_size = kuat_dc_drifter_frigate_1
@@ -2960,6 +2977,7 @@ kuat_dc_hoplite_sever = {
 
 # 舰船作用域：恢复科巴洛斯指挥链，按失联前旗标还原对应玩家/敌方原光环形态设计
 kuat_dc_hoplite_restore = {
+	optimize_memory
 	if = {
 		limit = {
 			is_ship_size = kuat_dc_drifter_frigate_1
@@ -3021,6 +3039,7 @@ kuat_dc_hoplite_restore = {
 # 恒星作用域：在恒星旁创建固定方位的不可见标记；参数 SHIP = 发射无畏舰
 # 改用固定标记 + 配对编号变量 kuat_dc_oblivion_id（替代 @$SHIP$ 动态标记），避免每换新舰永久占用槽位
 kuat_dc_oblivion_set_aim = {
+	optimize_memory
 	$SHIP$ = { save_event_target_as = kuat_dc_oblivion_match_ship }
 	create_ambient_object = {
 		type = "kuat_dc_oblivion_marker"
@@ -3042,6 +3061,7 @@ kuat_dc_oblivion_set_aim = {
 
 # 恒星作用域：生成并绑定充能/命中光束环境物体；参数 TYPE = 环境物体类型，SHIP = 发射无畏舰
 kuat_dc_oblivion_star_effect = {
+	optimize_memory
 	$SHIP$ = { save_event_target_as = kuat_dc_oblivion_match_ship }
 	solar_system = {
 		random_system_ambient_object = {
@@ -3090,6 +3110,7 @@ kuat_dc_oblivion_star_effect = {
 # 同时在目标恒星挂载 5 天巡检兜底事件 kuat_extramonster_expand.64，防止脚本直接删舰留下残留
 # 调用示例：kuat_dc_oblivion_fire = { DAYS = @kuat_dc_oblivion_charge }
 kuat_dc_oblivion_fire = {
+	optimize_memory
 	if = {
 		limit = {
 			kuat_dc_oblivion_is_ready = yes
@@ -3177,6 +3198,7 @@ kuat_dc_oblivion_fire = {
 
 # 舰船作用域：自动筛选一个非首都敌对星系（优先有殖民地的星系）并启动充能
 kuat_dc_oblivion_pick_and_fire = {
+	optimize_memory
 	if = {
 		limit = { kuat_dc_oblivion_is_ready = yes }
 		save_event_target_as = kuat_dc_oblivion_shooter
@@ -3205,6 +3227,7 @@ kuat_dc_oblivion_pick_and_fire = {
 
 # 星系作用域：清理目标星标与全部活跃光束/定位标记（不依赖开火舰船是否仍然存活）
 kuat_dc_oblivion_clear_system = {
+	optimize_memory
 	remove_star_flag = kuat_dc_oblivion_targeted
 	clear_variable = kuat_dc_oblivion_id
 	every_system_ambient_object = {
@@ -3220,6 +3243,7 @@ kuat_dc_oblivion_clear_system = {
 
 # 清理指定发射舰在本次打击中留下的全部目标星标与环境特效；参数 SHIP = 发射无畏舰
 kuat_dc_oblivion_clear = {
+	optimize_memory
 	if = {
 		limit = { exists = $SHIP$ }
 		$SHIP$ = { save_event_target_as = kuat_dc_oblivion_match_ship }
@@ -3243,6 +3267,7 @@ kuat_dc_oblivion_clear = {
 
 # 舰船作用域：前两次教学/预警发射专用——绝不瞄准玩家或受保护星系，优先选 AI 默认国非首都星系，无则退回无主星系
 kuat_dc_oblivion_pick_safe_and_fire = {
+	optimize_memory
 	if = {
 		limit = { kuat_dc_oblivion_is_ready = yes }
 		save_event_target_as = kuat_dc_oblivion_shooter
@@ -3288,6 +3313,7 @@ kuat_dc_oblivion_pick_safe_and_fire = {
 # 确保朱庇特星门星系存在（复用 kuat_dc_drifter_outpost_system，初始生成关闭态星门 kuat_dc_jove_gate_closed）
 # 保留系统保护旗标防止被常规武器误毁，并通过 hyperlane 接入星图以便玩家查看关闭/开启两态变化
 kuat_dc_ensure_jove_gate_system = {
+	optimize_memory
 	if = {
 		limit = { NOT = { exists = event_target:kuat_dc_jove_gate_system } }
 		if = {
@@ -3404,6 +3430,7 @@ kuat_dc_ensure_jove_gate_system = {
 
 # 巨构作用域：先在阻塞节点原位播放一次性崩解消散特效，再移除该节点
 kuat_dc_remove_jove_node_with_fx = {
+	optimize_memory
 	create_ambient_object = {
 		type = "kuat_dc_jove_node_clear_fx"
 		play_animation_once = yes
@@ -3415,6 +3442,7 @@ kuat_dc_remove_jove_node_with_fx = {
 
 # 按槽位移除朱庇特星门外围指定阻塞节点（SLOT = 1/2/3），并播放崩解特效
 kuat_dc_clear_one_jove_node = {
+	optimize_memory
 	if = {
 		limit = { exists = event_target:kuat_dc_jove_gate_system }
 		event_target:kuat_dc_jove_gate_system = {
@@ -3431,6 +3459,7 @@ kuat_dc_clear_one_jove_node = {
 
 # 兜底移除朱庇特星门星系内所有剩余阻塞节点（均播放崩解特效）
 kuat_dc_clear_all_jove_nodes = {
+	optimize_memory
 	if = {
 		limit = { exists = event_target:kuat_dc_jove_gate_system }
 		event_target:kuat_dc_jove_gate_system = {
@@ -3445,6 +3474,7 @@ kuat_dc_clear_all_jove_nodes = {
 # 激活朱庇特星门双向通道：打完 6 个外围节点解封 Boss 星系时调用
 # 在星门星系清除剩余阻塞节点（伴随崩解特效）、将关闭态星门替换为开启态，同时在 Boss 星系补放开启态星门并开放 bypass 通行旗标
 kuat_dc_activate_jove_gate_channel = {
+	optimize_memory
 	set_global_flag = kuat_dc_boss_system_unlocked
 	kuat_dc_ensure_jove_gate_system = yes
 	kuat_dc_clear_all_jove_nodes = yes
@@ -3507,6 +3537,7 @@ kuat_dc_activate_jove_gate_channel = {
 # 可选标志参数：SAFE = yes（只打 AI/无人星系）、THREAT = yes（按敌对默认逻辑挑目标）、GATE_ABORT = yes（瞄准朱庇特星门，结算时中断并唤醒星门）
 # NOTIFY_STAGE_1/2 = yes（向全体人类玩家弹阶段情报/预警）
 kuat_dc_crisis_trigger_oblivion = {
+	optimize_memory
 	if = {
 		limit = {
 			NOT = { has_global_flag = kuat_dc_oblivion_stage_$STAGE$_fired }
@@ -3628,6 +3659,7 @@ kuat_dc_crisis_trigger_oblivion = {
 # 注意：event_target:kuat_dc_jove_outpost 为单值全局/临时引用，若同时生成多座哨站会被后者覆盖，多哨站场景请按舰队标记检索
 # 调用示例：kuat_dc_spawn_jove_outpost = { OWNER = root }
 kuat_dc_spawn_jove_outpost = {
+	optimize_memory
 	if = {
 		limit = { exists = starbase }
 		log = "kuat_dc: kuat_dc_spawn_jove_outpost skipped, the system already has a starbase"
@@ -3669,5 +3701,33 @@ kuat_dc_spawn_jove_outpost = {
 				}
 			}
 		}
+	}
+}
+
+# === 启示录起源：监视者怀疑度变量与常驻局势实时同步效果 ===
+# 作用域：Country。统一调整怀疑度变量（钳制至 0..100）并同步推动常驻局势进度条。
+kuat_change_watcher_suspicion = {
+	optimize_memory
+	change_variable = { which = kuat_watcher_suspicion value = $AMOUNT$ }
+	if = {
+		limit = { check_variable = { which = kuat_watcher_suspicion value < 0 } }
+		set_variable = { which = kuat_watcher_suspicion value = 0 }
+	}
+	if = {
+		limit = { check_variable = { which = kuat_watcher_suspicion value > 100 } }
+		set_variable = { which = kuat_watcher_suspicion value = 100 }
+	}
+	random_situation = {
+		limit = { is_situation_type = situation_apocalyptic_watcher_suspicion }
+		add_situation_progress = $AMOUNT$
+	}
+}
+
+# 作用域：Country。在启示录各终局节点结束并销毁监视者怀疑度常驻局势。
+kuat_end_watcher_suspicion_situation = {
+	optimize_memory
+	random_situation = {
+		limit = { is_situation_type = situation_apocalyptic_watcher_suspicion }
+		destroy_situation = this
 	}
 }
