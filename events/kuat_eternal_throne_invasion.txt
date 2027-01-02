@@ -879,9 +879,14 @@ country_event = {
 	is_triggered_only = yes
 	immediate = {
 		set_country_flag = kuat_galatic_empire_e_area_gateway_project_completed
-		event_target:global_event_country = {
-			set_variable = { which = kuat_galatic_empire_ge_invasion_warning_counter value = 0 }
-			country_event = { id = kuat_galatic_empire_ge_invasion.201 days = @kuat_galatic_empire_ge_invasion_warning_delay_time random = @kuat_galatic_empire_ge_invasion_warning_delay_random }
+		# 若已由反叛终局提前启动预警倒计时，避免重复叠加第二轮倒计时
+		if = {
+			limit = { NOT = { has_global_flag = kuat_watcher_crisis_countdown_started } }
+			set_global_flag = kuat_watcher_crisis_countdown_started
+			event_target:global_event_country = {
+				set_variable = { which = kuat_galatic_empire_ge_invasion_warning_counter value = 0 }
+				country_event = { id = kuat_galatic_empire_ge_invasion.201 days = @kuat_galatic_empire_ge_invasion_warning_delay_time random = @kuat_galatic_empire_ge_invasion_warning_delay_random }
+			}
 		}
 		if = {
 			limit = { kuat_is_enable_eternal_origin = yes }
