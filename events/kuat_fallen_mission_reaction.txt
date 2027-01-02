@@ -805,8 +805,14 @@ country_event = { #没有科技，不得不撤退
 		name = kuat_fallen_mission_reaction.22.accept 
 		end_event_chain = kuat_mission_total_chain
 		hidden_effect = {
-			# 未能帮监护方取得夸特科技，怀疑度轻微上升
-			kuat_change_watcher_suspicion = { AMOUNT = 5 }
+			# 仅在监视者怀疑度常驻局势仍在运行时推动进度，避免终局销毁后空跑
+			if = {
+				limit = {
+					kuat_is_enable_apocalyptic_origin = yes
+					any_situation = { is_situation_type = situation_apocalyptic_watcher_suspicion }
+				}
+				kuat_change_watcher_suspicion = { AMOUNT = 5 }
+			}
 			set_global_flag = exe_invasion_ban_hidden
 			every_country = {
 				limit = { OR = {
@@ -837,8 +843,14 @@ country_event = { #NOTHING
 		name = kuat_fallen_mission_reaction.23.accept 
 		end_event_chain = kuat_mission_total_chain
 		hidden_effect = {
-			# 夸特失去兴趣暂缓施压，监护方怀疑度略微回落
-			kuat_change_watcher_suspicion = { AMOUNT = -5 }
+			# 仅在监视者怀疑度常驻局势仍在运行时推动进度，避免终局销毁后空跑
+			if = {
+				limit = {
+					kuat_is_enable_apocalyptic_origin = yes
+					any_situation = { is_situation_type = situation_apocalyptic_watcher_suspicion }
+				}
+				kuat_change_watcher_suspicion = { AMOUNT = -5 }
+			}
 		}
 		add_monthly_resource_mult = { resource = alloys value = 12 max = 1000000 }
 		add_monthly_resource_mult = { resource = minerals value = 12 max = 1000000 }

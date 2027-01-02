@@ -1275,7 +1275,11 @@ situation_apocalyptic_watcher_suspicion = {
 		}
 	}
 	on_start = {
-		hidden_effect = { add_situation_progress = 30 }
+		hidden_effect = {
+			add_situation_progress = 30
+			# 标记开局已从 0 跃迁至稳态 30，避免首次进入 stage_1 时误弹弃子警告
+			owner? = { set_country_flag = kuat_watcher_init_done }
+		}
 	}
 	# 四段审查区间：0-15 弃子清洗区 / 15-50 履约稳态区 / 50-75 严密核查区 / 75-100 清算红线区
 	stages = {
@@ -1299,7 +1303,7 @@ situation_apocalyptic_watcher_suspicion = {
 				hidden_effect = {
 					owner? = {
 						if = {
-							limit = { NOT = { has_country_flag = kuat_watcher_audit_fired } }
+							limit = { NOT = { has_country_flag = kuat_watcher_audit_cooldown } }
 							country_event = { id = kuat_diplomatic.30 days = 2 }
 						}
 					}
@@ -1372,13 +1376,13 @@ situation_apocalyptic_watcher_suspicion = {
 			kuat_situation.200
 		}
 		random_events = {
-			940 = 0
-			10 = kuat_diplomatic.40
-			10 = kuat_diplomatic.41
-			10 = kuat_diplomatic.42
-			10 = kuat_diplomatic.43
-			10 = kuat_diplomatic.44
-			10 = kuat_diplomatic.45
+			820 = 0
+			30 = kuat_diplomatic.40
+			30 = kuat_diplomatic.41
+			30 = kuat_diplomatic.42
+			30 = kuat_diplomatic.43
+			30 = kuat_diplomatic.44
+			30 = kuat_diplomatic.45
 		}
 	}
 	abort_trigger = {

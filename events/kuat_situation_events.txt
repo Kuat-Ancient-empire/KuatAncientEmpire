@@ -3669,5 +3669,17 @@ situation_event = {
 			limit = { current_situation_approach = sit_watcher_approach_defiant }
 			owner? = { kuat_change_watcher_suspicion = { AMOUNT = 1 } }
 		}
+		# 真正从稳态跌入弃子清洗区（0–15）时必弹一次 .40《嘉许与寒意》警示
+		if = {
+			limit = {
+				current_stage = stage_1
+				owner? = {
+					has_country_flag = kuat_watcher_init_done
+					NOT = { has_country_flag = kuat_watcher_low_warn_fired }
+				}
+			}
+			owner? = { set_country_flag = kuat_watcher_low_warn_fired }
+			situation_event = { id = kuat_diplomatic.40 }
+		}
 	}
 }

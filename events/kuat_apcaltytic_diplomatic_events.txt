@@ -71,7 +71,7 @@ country_event = {
 				country_event = { id = kuat_diplomatic.31 days = 5 }
 			}
 			else_if = {
-				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_cooldown } }
 				country_event = { id = kuat_diplomatic.30 days = 5 }
 			}
 		}
@@ -121,7 +121,7 @@ country_event = {
 				country_event = { id = kuat_diplomatic.31 days = 5 }
 			}
 			else_if = {
-				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_cooldown } }
 				country_event = { id = kuat_diplomatic.30 days = 5 }
 			}
 		}
@@ -171,7 +171,7 @@ country_event = {
 				country_event = { id = kuat_diplomatic.31 days = 5 }
 			}
 			else_if = {
-				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_cooldown } }
 				country_event = { id = kuat_diplomatic.30 days = 5 }
 			}
 		}
@@ -305,7 +305,7 @@ country_event = {
 				country_event = { id = kuat_diplomatic.31 days = 5 }
 			}
 			else_if = {
-				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_cooldown } }
 				country_event = { id = kuat_diplomatic.30 days = 5 }
 			}
 		}
@@ -355,7 +355,7 @@ country_event = {
 				country_event = { id = kuat_diplomatic.31 days = 5 }
 			}
 			else_if = {
-				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_cooldown } }
 				country_event = { id = kuat_diplomatic.30 days = 5 }
 			}
 		}
@@ -405,7 +405,7 @@ country_event = {
 				country_event = { id = kuat_diplomatic.31 days = 5 }
 			}
 			else_if = {
-				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_cooldown } }
 				country_event = { id = kuat_diplomatic.30 days = 5 }
 			}
 		}
@@ -455,7 +455,7 @@ country_event = {
 				country_event = { id = kuat_diplomatic.31 days = 5 }
 			}
 			else_if = {
-				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_fired } }
+				limit = { check_variable = { which = kuat_watcher_suspicion value >= 50 } NOT = { has_country_flag = kuat_watcher_audit_cooldown } }
 				country_event = { id = kuat_diplomatic.30 days = 5 }
 			}
 		}
@@ -888,7 +888,7 @@ country_event = {
 }
 
 # === 启示录起源：监视者怀疑度动态事件与阶段盘点 ===
-# 怀疑度 >= 50：监护方突击审计（可花信用点/能量疏通，或硬扛减速惩罚）
+# 怀疑度 >= 50：监护方突击审计（5 年冷却，可反复触发；可花信用点/能量疏通，或硬扛重度制裁）
 country_event = {
 	id = kuat_diplomatic.30
 	title = kuat_diplomatic.30.title
@@ -900,10 +900,13 @@ country_event = {
 	}
 	custom_gui = "kuat_event_diplomacy_window"
 	custom_gui_option = "kuat_event_diplomacy_option"
+	show_sound = event_yellow_alert
 	is_triggered_only = yes
-	fire_only_once = yes
-	trigger = { kuat_is_enable_apocalyptic_origin = yes }
-	immediate = { set_country_flag = kuat_watcher_audit_fired }
+	trigger = {
+		kuat_is_enable_apocalyptic_origin = yes
+		NOT = { has_country_flag = kuat_watcher_audit_cooldown }
+	}
+	immediate = { set_timed_country_flag = { flag = kuat_watcher_audit_cooldown days = 1800 } }
 	option = {
 		name = kuat_diplomatic.30.a
 		custom_tooltip = kuat_diplomatic.30.a.tt
@@ -947,6 +950,7 @@ country_event = {
 	}
 	custom_gui = "kuat_event_diplomacy_window"
 	custom_gui_option = "kuat_event_diplomacy_option"
+	show_sound = event_red_alert
 	is_triggered_only = yes
 	fire_only_once = yes
 	trigger = { kuat_is_enable_apocalyptic_origin = yes }
@@ -1175,22 +1179,32 @@ country_event = {
 	}
 }
 
-# === 监督者不同时期的多样动态反馈事件池（由常驻局势 on_monthly 低频触发） ===
+# === 监督者不同时期的多样动态反馈事件池（由常驻局势 on_monthly 触发，阶段 1 首次跌入必弹 .40） ===
 # 阶段 1（0–15 弃子清洗区）：嘉许与寒意
 situation_event = {
 	id = kuat_diplomatic.40
 	title = kuat_diplomatic.40.title
 	desc = kuat_diplomatic.40.desc
-	picture = GFX_evt_galactic_senate
-	show_sound = event_conversation
+	diplomatic = yes
+	picture_event_data = {
+		portrait = owner.ruler
+		room = galactic_custodian_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
+	show_sound = event_yellow_alert
 	is_triggered_only = yes
 	fire_only_once = yes
 	trigger = {
 		is_situation_type = situation_apocalyptic_watcher_suspicion
 		current_stage = stage_1
 	}
+	immediate = {
+		owner? = { set_country_flag = kuat_watcher_low_warn_fired }
+	}
 	option = {
 		name = kuat_diplomatic.40.a
+		response_text = kuat_diplomatic.40.a.res
 		owner? = {
 			change_variable = { which = eternal_bornus_var value = 60 }
 			add_resource = { energy = 1500 }
@@ -1199,6 +1213,7 @@ situation_event = {
 	}
 	option = {
 		name = kuat_diplomatic.40.b
+		response_text = kuat_diplomatic.40.b.res
 		owner? = {
 			kuat_change_watcher_suspicion = { AMOUNT = 15 }
 			add_monthly_resource_mult = { resource = unity value = 3 min = 300 max = 4000 }
@@ -1211,7 +1226,13 @@ situation_event = {
 	id = kuat_diplomatic.41
 	title = kuat_diplomatic.41.title
 	desc = kuat_diplomatic.41.desc
-	picture = GFX_evt_galactic_senate
+	diplomatic = yes
+	picture_event_data = {
+		portrait = owner.ruler
+		room = galactic_custodian_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
 	show_sound = event_conversation
 	is_triggered_only = yes
 	fire_only_once = yes
@@ -1221,6 +1242,7 @@ situation_event = {
 	}
 	option = {
 		name = kuat_diplomatic.41.a
+		response_text = kuat_diplomatic.41.a.res
 		owner? = {
 			add_resource = { alloys = 800 }
 			kuat_change_watcher_suspicion = { AMOUNT = -5 }
@@ -1228,6 +1250,7 @@ situation_event = {
 	}
 	option = {
 		name = kuat_diplomatic.41.b
+		response_text = kuat_diplomatic.41.b.res
 		owner? = {
 			kuat_change_watcher_suspicion = { AMOUNT = 10 }
 			add_monthly_resource_mult = { resource = society_research value = 4 min = 300 max = 5000 }
@@ -1240,7 +1263,13 @@ situation_event = {
 	id = kuat_diplomatic.42
 	title = kuat_diplomatic.42.title
 	desc = kuat_diplomatic.42.desc
-	picture = GFX_evt_galactic_senate
+	diplomatic = yes
+	picture_event_data = {
+		portrait = owner.ruler
+		room = galactic_custodian_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
 	show_sound = event_conversation
 	is_triggered_only = yes
 	fire_only_once = yes
@@ -1250,6 +1279,7 @@ situation_event = {
 	}
 	option = {
 		name = kuat_diplomatic.42.a
+		response_text = kuat_diplomatic.42.a.res
 		owner? = {
 			change_variable = { which = eternal_bornus_var value = 50 }
 			kuat_change_watcher_suspicion = { AMOUNT = -8 }
@@ -1257,6 +1287,7 @@ situation_event = {
 	}
 	option = {
 		name = kuat_diplomatic.42.b
+		response_text = kuat_diplomatic.42.b.res
 		owner? = {
 			kuat_change_watcher_suspicion = { AMOUNT = 12 }
 			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
@@ -1270,7 +1301,13 @@ situation_event = {
 	id = kuat_diplomatic.43
 	title = kuat_diplomatic.43.title
 	desc = kuat_diplomatic.43.desc
-	picture = GFX_evt_galactic_senate
+	diplomatic = yes
+	picture_event_data = {
+		portrait = owner.ruler
+		room = galactic_custodian_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
 	show_sound = event_yellow_alert
 	is_triggered_only = yes
 	fire_only_once = yes
@@ -1280,6 +1317,7 @@ situation_event = {
 	}
 	option = {
 		name = kuat_diplomatic.43.a
+		response_text = kuat_diplomatic.43.a.res
 		allow = { owner? = { has_resource = { type = energy amount >= 1500 } } }
 		owner? = {
 			add_resource = { energy = -1500 }
@@ -1288,6 +1326,7 @@ situation_event = {
 	}
 	option = {
 		name = kuat_diplomatic.43.b
+		response_text = kuat_diplomatic.43.b.res
 		owner? = {
 			kuat_change_watcher_suspicion = { AMOUNT = 10 }
 			add_resource = { alloys = 1200 }
@@ -1301,7 +1340,13 @@ situation_event = {
 	id = kuat_diplomatic.44
 	title = kuat_diplomatic.44.title
 	desc = kuat_diplomatic.44.desc
-	picture = GFX_evt_galactic_senate
+	diplomatic = yes
+	picture_event_data = {
+		portrait = owner.ruler
+		room = galactic_custodian_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
 	show_sound = event_yellow_alert
 	is_triggered_only = yes
 	fire_only_once = yes
@@ -1311,6 +1356,7 @@ situation_event = {
 	}
 	option = {
 		name = kuat_diplomatic.44.a
+		response_text = kuat_diplomatic.44.a.res
 		owner? = {
 			add_resource = { unity = -800 }
 			kuat_change_watcher_suspicion = { AMOUNT = -15 }
@@ -1318,6 +1364,7 @@ situation_event = {
 	}
 	option = {
 		name = kuat_diplomatic.44.b
+		response_text = kuat_diplomatic.44.b.res
 		owner? = {
 			kuat_change_watcher_suspicion = { AMOUNT = 15 }
 			change_variable = { which = kuat_watcher_legacy_awakened value = 1 }
@@ -1331,7 +1378,13 @@ situation_event = {
 	id = kuat_diplomatic.45
 	title = kuat_diplomatic.45.title
 	desc = kuat_diplomatic.45.desc
-	picture = GFX_evt_galactic_senate
+	diplomatic = yes
+	picture_event_data = {
+		portrait = owner.ruler
+		room = galactic_custodian_room
+	}
+	custom_gui = "kuat_event_diplomacy_window"
+	custom_gui_option = "kuat_event_diplomacy_option"
 	show_sound = event_red_alert
 	is_triggered_only = yes
 	fire_only_once = yes
@@ -1341,6 +1394,7 @@ situation_event = {
 	}
 	option = {
 		name = kuat_diplomatic.45.a
+		response_text = kuat_diplomatic.45.a.res
 		allow = { owner? = { has_resource = { type = energy amount >= 2500 } has_resource = { type = unity amount >= 1000 } } }
 		owner? = {
 			add_resource = { energy = -2500 unity = -1000 }
@@ -1349,6 +1403,7 @@ situation_event = {
 	}
 	option = {
 		name = kuat_diplomatic.45.b
+		response_text = kuat_diplomatic.45.b.res
 		owner? = {
 			kuat_change_watcher_suspicion = { AMOUNT = 10 }
 			add_resource = { alloys = 2000 }
